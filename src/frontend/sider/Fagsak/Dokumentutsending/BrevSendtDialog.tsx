@@ -28,7 +28,7 @@ export function BrevSendtDialog({ settErBrevSendtDialog√Öpen, erBrevSendtDialog√
                             Se saksoversikt
                         </Button>
                         <Button
-                            variant={'secondary'}
+                            variant={'primary'}
                             key={'oppgavebenken'}
                             size={'medium'}
                             onClick={() => navigate('/oppgaver')}

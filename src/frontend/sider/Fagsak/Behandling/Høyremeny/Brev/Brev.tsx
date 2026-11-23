@@ -40,7 +40,7 @@ export function Brev() {
                         <Button variant={'secondary'} size={'medium'} onClick={navigerTilSaksoversikt}>
                             Se saksoversikt
                         </Button>
-                        <Button variant={'secondary'} size={'medium'} onClick={navigerTilOppgaver}>
+                        <Button variant={'primary'} size={'medium'} onClick={navigerTilOppgaver}>
                             Se oppgavebenk
                         </Button>
                     </Dialog.Footer>

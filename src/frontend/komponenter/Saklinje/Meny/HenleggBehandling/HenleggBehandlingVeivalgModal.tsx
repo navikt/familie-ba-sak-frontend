@@ -61,7 +61,7 @@ function Innhold({ årsak }: InnholdProps) {
                 <Button variant={'secondary'} size={'medium'} onClick={gåTilSaksoversikt}>
                     Se saksoversikt
                 </Button>
-                <Button variant={'secondary'} size={'medium'} onClick={gåTilOppgaver}>
+                <Button variant={'primary'} size={'medium'} onClick={gåTilOppgaver}>
                     Se oppgavebenk
                 </Button>
             </Dialog.Footer>

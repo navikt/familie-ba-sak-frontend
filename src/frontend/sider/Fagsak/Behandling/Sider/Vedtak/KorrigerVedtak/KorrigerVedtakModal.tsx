@@ -3,7 +3,7 @@ import { useAngreKorrigertVedtak } from '@hooks/useAngreKorrigertVedtak';
 import { useBehandlingId } from '@hooks/useBehandlingId';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { ArrowUndoIcon } from '@navikt/aksel-icons';
-import { BodyLong, Button, Fieldset, Dialog, VStack } from '@navikt/ds-react';
+import { BodyLong, Box, Button, Dialog, Fieldset, VStack } from '@navikt/ds-react';
 import { BegrunnelseFelt } from '@sider/Fagsak/Behandling/Sider/Vedtak/KorrigerVedtak/BegrunnelseFelt';
 import { useKorrigertVedtakContext } from '@sider/Fagsak/Behandling/Sider/Vedtak/KorrigerVedtak/KorrigertVedtakContext';
 import {
@@ -81,18 +81,6 @@ export function KorrigerVedtakModal({ lukkModal }: Props) {
                 <Dialog.Footer>
                     {!erLesevisning && (
                         <>
-                            <Button
-                                form={KORRIGER_VEDTAK_FORM_ID}
-                                type={'submit'}
-                                variant={'primary'}
-                                loading={isSubmitting}
-                                disabled={isSubmitting || angreKorrigertVedtakIsPending}
-                            >
-                                {korrigertVedtak ? 'Oppdater' : 'Legg til'}
-                            </Button>
-                            <Button onClick={lukkModal} variant={'tertiary'}>
-                                Avbryt
-                            </Button>
                             {visAngreKnapp && (
                                 <Button
                                     size={'small'}
@@ -105,6 +93,20 @@ export function KorrigerVedtakModal({ lukkModal }: Props) {
                                     Fjern korrigering
                                 </Button>
                             )}
+                            <Box marginInline={'auto space-0'} asChild>
+                                <Button onClick={lukkModal} variant={'tertiary'}>
+                                    Avbryt
+                                </Button>
+                            </Box>
+                            <Button
+                                form={KORRIGER_VEDTAK_FORM_ID}
+                                type={'submit'}
+                                variant={'primary'}
+                                loading={isSubmitting}
+                                disabled={isSubmitting || angreKorrigertVedtakIsPending}
+                            >
+                                {korrigertVedtak ? 'Oppdater' : 'Legg til'}
+                            </Button>
                         </>
                     )}
                     {erLesevisning && (

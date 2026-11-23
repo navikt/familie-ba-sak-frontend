@@ -33,11 +33,11 @@ export function TilbakekrevingsbehandlingOpprettetModal({ lukkModal }: Props) {
                     </BodyLong>
                 </Dialog.Body>
                 <Dialog.Footer>
-                    <Button variant={'primary'} onClick={navigerTilOppgaver}>
-                        Gå til oppgavebenken
-                    </Button>
                     <Button variant={'secondary'} onClick={navigerTilSaksoversikt}>
                         Gå til saksoversikten
+                    </Button>
+                    <Button variant={'primary'} onClick={navigerTilOppgaver}>
+                        Gå til oppgavebenken
                     </Button>
                 </Dialog.Footer>
             </Dialog.Popup>
