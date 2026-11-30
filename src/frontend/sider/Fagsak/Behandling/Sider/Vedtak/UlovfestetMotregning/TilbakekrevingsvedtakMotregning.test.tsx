@@ -10,6 +10,7 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagTilbakekrevingsvedtakMotregning } from '@testutils/testdata/tilbakekrevingsvedtakMotregningTestdata';
 import { render, TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import type { TilbakekrevingsvedtakMotregningDTO } from '@typer/tilbakekrevingsvedtakMotregning';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -21,7 +22,7 @@ import { useTilbakekrevingsvedtakMotregningContext } from './Tilbakekrevingsvedt
 const TILBAKEKREVINGSVEDTAK_MOTREGNING_URL =
     '/familie-ba-sak/api/behandling/:behandlingId/tilbakekrevingsvedtak-motregning';
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 
 const tilbakekrevingsvedtakMotregning = lagTilbakekrevingsvedtakMotregning({
     samtykke: true,

@@ -1,5 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { hentMigreringsdato } from '@api/hentMigreringsdato';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -12,7 +13,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 
 describe('hentMigreringsdato', () => {
     test('skal hente migreringsdato for behandlingen', async () => {

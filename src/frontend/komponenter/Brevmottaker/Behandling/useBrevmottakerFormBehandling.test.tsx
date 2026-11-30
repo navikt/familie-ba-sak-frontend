@@ -9,6 +9,7 @@ import { server } from '@testutils/mocks/node';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { Brevmottakertype } from '@typer/brevmottaker';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -18,9 +19,10 @@ import { useBrevmottakerFormBehandling } from './useBrevmottakerFormBehandling';
 
 vi.mock('@sider/Fagsak/Behandling/BehandlingContext');
 
+const behandlingId = BehandlingId.fra(42);
 const OPPRETT_BREVMOTTAKER_URL = '/familie-ba-sak/api/brevmottaker/:behandlingId';
-const behandling = lagBehandling({ behandlingId: 42 });
-const oppdatertBehandling = lagBehandling({ behandlingId: 42, brevmottakere: [lagBrevmottakerBehandling()] });
+const behandling = lagBehandling({ behandlingId });
+const oppdatertBehandling = lagBehandling({ behandlingId, brevmottakere: [lagBrevmottakerBehandling()] });
 const settÅpenBehandling = vi.fn();
 const settToast = vi.fn();
 let queryClient: QueryClient;
@@ -90,7 +92,7 @@ describe('useBrevmottakerFormBehandling', () => {
                 landkode: 'NO',
             },
         });
-        expect(queryClient.getQueryData(queryKeys.behandling(42))).toEqual(oppdatertBehandling);
+        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toEqual(oppdatertBehandling);
         expect(settÅpenBehandling).toHaveBeenCalledWith(oppdatertBehandling);
         expect(settToast).toHaveBeenCalledWith(ToastTyper.BREVMOTTAKER_LAGRET, {
             alertType: AlertType.SUCCESS,
@@ -127,7 +129,7 @@ describe('useBrevmottakerFormBehandling', () => {
 
         // Assert
         expect(result.current.rootFeilmelding).toBe('Brevmottakeren kunne ikke lagres.');
-        expect(queryClient.getQueryData(queryKeys.behandling(42))).toBeUndefined();
+        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toBeUndefined();
         expect(settÅpenBehandling).not.toHaveBeenCalled();
         expect(settToast).not.toHaveBeenCalled();
         expect(onSubmitSuccess).not.toHaveBeenCalled();

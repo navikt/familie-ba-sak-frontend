@@ -11,6 +11,7 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagKorrigertEtterbetaling } from '@testutils/testdata/korrigertEtterbetalingTestdata';
 import { render, TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { type IRestKorrigertEtterbetaling, KorrigertEtterbetalingÅrsak } from '@typer/vedtak';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -21,7 +22,7 @@ import { useKorrigertEtterbetalingContext } from './KorrigertEtterbetalingContex
 
 const KORRIGERT_ETTERBETALING_URL = '/familie-ba-sak/api/korrigertetterbetaling/behandling/:behandlingId';
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 
 const korrigertEtterbetaling = lagKorrigertEtterbetaling({
     årsak: KorrigertEtterbetalingÅrsak.MOTREGNING,

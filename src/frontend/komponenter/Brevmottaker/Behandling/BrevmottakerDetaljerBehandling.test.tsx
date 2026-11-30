@@ -10,6 +10,7 @@ import { server } from '@testutils/mocks/node';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { render, TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { BrevmottakerDetaljerBehandling } from './BrevmottakerDetaljerBehandling';
@@ -17,9 +18,10 @@ import { BrevmottakerDetaljerBehandling } from './BrevmottakerDetaljerBehandling
 vi.mock('@hooks/useErLesevisning');
 vi.mock('@sider/Fagsak/Behandling/BehandlingContext');
 
+const behandlingId = BehandlingId.fra(42);
 const SLETT_BREVMOTTAKER_URL = '/familie-ba-sak/api/brevmottaker/:behandlingId/:brevmottakerId';
 const brevmottaker = lagBrevmottakerBehandling({ id: 7 });
-const behandling = lagBehandling({ behandlingId: 42, brevmottakere: [brevmottaker] });
+const behandling = lagBehandling({ behandlingId, brevmottakere: [brevmottaker] });
 const oppdatertBehandling = lagBehandling({ ...behandling, brevmottakere: [] });
 const settÅpenBehandling = vi.fn();
 const settToast = vi.fn();
@@ -74,7 +76,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
 
         // Assert
         await waitFor(() => {
-            expect(queryClient.getQueryData(queryKeys.behandling(42))).toEqual(oppdatertBehandling);
+            expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toEqual(oppdatertBehandling);
             expect(settÅpenBehandling).toHaveBeenCalledWith(oppdatertBehandling);
             expect(settToast).toHaveBeenCalledWith(ToastTyper.BREVMOTTAKER_FJERNET, {
                 alertType: AlertType.SUCCESS,
@@ -112,7 +114,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
         try {
             await user.click(fjernKnapp);
             await waitFor(() => expect(fjernKnapp).toBeDisabled());
-            expect(queryClient.getQueryData(queryKeys.behandling(42))).toBeUndefined();
+            expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toBeUndefined();
             expect(settÅpenBehandling).not.toHaveBeenCalled();
             expect(settToast).not.toHaveBeenCalled();
         } finally {
@@ -120,7 +122,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
         }
 
         await waitFor(() => expect(fjernKnapp).toBeEnabled());
-        expect(queryClient.getQueryData(queryKeys.behandling(42))).toEqual(oppdatertBehandling);
+        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toEqual(oppdatertBehandling);
         expect(settÅpenBehandling).toHaveBeenCalledWith(oppdatertBehandling);
     });
 
@@ -146,7 +148,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
         // Assert
         expect(await screen.findByText('Brevmottakeren kunne ikke fjernes.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Fjern fullmektig' })).toBeEnabled();
-        expect(queryClient.getQueryData(queryKeys.behandling(42))).toBeUndefined();
+        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toBeUndefined();
         expect(settÅpenBehandling).not.toHaveBeenCalled();
         expect(settToast).not.toHaveBeenCalled();
     });

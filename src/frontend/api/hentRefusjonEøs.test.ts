@@ -1,6 +1,7 @@
 import { apiClient } from '@api/client/apiClient';
 import { hentRefusjonEøs } from '@api/hentRefusjonEøs';
 import { lagRefusjonEøs } from '@testutils/testdata/refusjonEøsTestdata';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -13,7 +14,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 
 const refusjonEøsPerioder = [lagRefusjonEøs()];
 

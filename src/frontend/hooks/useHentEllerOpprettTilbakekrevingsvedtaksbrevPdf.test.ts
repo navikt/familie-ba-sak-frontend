@@ -1,6 +1,7 @@
 import { hentEllerOpprettTilbakekrevingsvedtaksbrev } from '@api/hentEllerOpprettTilbakekrevingsvedtaksbrev';
 import { renderHook, waitFor } from '@testing-library/react';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { opprettPdfBlob } from '@utils/blob';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -8,6 +9,8 @@ import { useHentEllerOpprettTilbakekrevingsvedtaksbrevPdf } from './useHentEller
 
 vi.mock('@api/hentEllerOpprettTilbakekrevingsvedtaksbrev');
 vi.mock('@utils/blob');
+
+const behandlingId = BehandlingId.fra(123);
 
 const bytes = 'JVBERi0xLjQK'; // base64-encodet "%PDF-1.4"
 const blob = new Blob([bytes], { type: 'application/pdf' });
@@ -35,13 +38,11 @@ describe('useHentEllerOpprettTilbakekrevingsvedtaksbrevPdf', () => {
             });
 
             // Act
-            result.current.mutate({ behandlingId: 123, httpMethod });
+            result.current.mutate({ behandlingId, httpMethod });
 
             // Assert
             await waitFor(() => expect(result.current.isSuccess).toBe(true));
-            expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith(httpMethod, {
-                behandlingId: 123,
-            });
+            expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith(httpMethod, { behandlingId });
         }
     );
 
@@ -55,7 +56,7 @@ describe('useHentEllerOpprettTilbakekrevingsvedtaksbrevPdf', () => {
         });
 
         // Act
-        result.current.mutate({ behandlingId: 123, httpMethod: 'GET' });
+        result.current.mutate({ behandlingId, httpMethod: 'GET' });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -75,13 +76,13 @@ describe('useHentEllerOpprettTilbakekrevingsvedtaksbrevPdf', () => {
         });
 
         // Act
-        result.current.mutate({ behandlingId: 123, httpMethod: 'POST' });
+        result.current.mutate({ behandlingId, httpMethod: 'POST' });
 
         // Assert
         await waitFor(() =>
             expect(onSuccess).toHaveBeenCalledWith(
                 objectUrl,
-                { behandlingId: 123, httpMethod: 'POST' },
+                { behandlingId, httpMethod: 'POST' },
                 undefined,
                 expect.any(Object)
             )
@@ -97,7 +98,7 @@ describe('useHentEllerOpprettTilbakekrevingsvedtaksbrevPdf', () => {
         });
 
         // Act
-        result.current.mutate({ behandlingId: 123, httpMethod: 'GET' });
+        result.current.mutate({ behandlingId, httpMethod: 'GET' });
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));
@@ -118,7 +119,7 @@ describe('useHentEllerOpprettTilbakekrevingsvedtaksbrevPdf', () => {
         });
 
         // Act
-        result.current.mutate({ behandlingId: 123, httpMethod: 'GET' });
+        result.current.mutate({ behandlingId, httpMethod: 'GET' });
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));

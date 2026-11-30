@@ -3,6 +3,7 @@ import { useKorrigerEtterbetaling } from '@hooks/useKorrigerEtterbetaling';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagKorrigertEtterbetaling } from '@testutils/testdata/korrigertEtterbetalingTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/korrigerEtterbetaling');
@@ -11,7 +12,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 const korrigertEtterbetaling = lagKorrigertEtterbetaling();
 
 const payload = {

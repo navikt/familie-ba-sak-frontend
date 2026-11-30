@@ -1,5 +1,6 @@
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BehandlingId } from '@typer/behandling';
 import { FagsakId } from '@typer/fagsak';
 import { beforeEach, describe, expect, test } from 'vitest';
 
@@ -9,8 +10,8 @@ const ident = '12345678910';
 const annenIdent = '10987654321';
 const fagsakId = FagsakId.fra(1);
 const annenFagsakId = FagsakId.fra(2);
-const behandlingId = 10;
-const annenBehandlingId = 20;
+const behandlingId = BehandlingId.fra(10);
+const annenBehandlingId = BehandlingId.fra(20);
 const vedtaksperiodeId = 100;
 const annenVedtaksperiodeId = 200;
 

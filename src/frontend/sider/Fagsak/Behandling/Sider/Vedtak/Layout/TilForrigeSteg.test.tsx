@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { BehandlingId } from '@typer/behandling';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TilForrigeSteg } from './TilForrigeSteg';
@@ -14,10 +15,12 @@ vi.mock('@hooks/useBehandlingId', () => ({ useBehandlingId: useBehandlingIdMock 
 vi.mock('@hooks/useFagsakId', () => ({ useFagsakId: useFagsakIdMock }));
 vi.mock('react-router', () => ({ useNavigate: () => useNavigateMock }));
 
+const behandlingId = BehandlingId.fra(456);
+
 beforeEach(() => {
     vi.clearAllMocks();
     useFagsakIdMock.mockReturnValue('123');
-    useBehandlingIdMock.mockReturnValue(456);
+    useBehandlingIdMock.mockReturnValue(behandlingId);
 });
 
 describe('TilForrigeSteg', () => {
@@ -37,6 +40,6 @@ describe('TilForrigeSteg', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Forrige steg' }));
 
         // Assert
-        expect(useNavigateMock).toHaveBeenCalledWith('/fagsak/123/456/simulering');
+        expect(useNavigateMock).toHaveBeenCalledWith(`/fagsak/123/${behandlingId}/simulering`);
     });
 });

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
 import { render } from '@testutils/testrender';
-import { BehandlerRolle, BehandlingSteg } from '@typer/behandling';
+import { BehandlerRolle, BehandlingId, BehandlingSteg } from '@typer/behandling';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -15,6 +15,7 @@ vi.mock('@hooks/useBehandling');
 vi.mock('@hooks/useSaksbehandler');
 vi.mock('@api/hentEllerOpprettTilbakekrevingsvedtaksbrev');
 
+const behandlingId = BehandlingId.fra(123);
 const bytes = 'JVBERi0xLjQK'; // base64-encodet "%PDF-1.4"
 const objectUrl = 'blob:http://localhost/abc-123';
 
@@ -26,9 +27,7 @@ function Wrapper({ children }: PropsWithChildren) {
 beforeEach(() => {
     // jsdom implementerer ikke createObjectURL, så den må stubbes
     window.URL.createObjectURL = vi.fn().mockReturnValue(objectUrl);
-    vi.mocked(useBehandling).mockReturnValue(
-        lagBehandling({ behandlingId: 123, steg: BehandlingSteg.SEND_TIL_BESLUTTER })
-    );
+    vi.mocked(useBehandling).mockReturnValue(lagBehandling({ behandlingId, steg: BehandlingSteg.SEND_TIL_BESLUTTER }));
     vi.mocked(useSaksbehandler).mockReturnValue(lagSaksbehandler({ rolle: BehandlerRolle.SAKSBEHANDLER }));
 });
 
@@ -79,7 +78,7 @@ describe('ForhåndsvisTilbakekrevingsvedtaksbrev', () => {
 
     test('kaller apiet med POST for saksbehandler og behandlingen er før beslutte vedtak-steget', async () => {
         vi.mocked(useBehandling).mockReturnValue(
-            lagBehandling({ behandlingId: 123, steg: BehandlingSteg.SEND_TIL_BESLUTTER })
+            lagBehandling({ behandlingId, steg: BehandlingSteg.SEND_TIL_BESLUTTER })
         );
         vi.mocked(useSaksbehandler).mockReturnValue(lagSaksbehandler({ rolle: BehandlerRolle.SAKSBEHANDLER }));
         vi.mocked(hentEllerOpprettTilbakekrevingsvedtaksbrev).mockResolvedValue(bytes);
@@ -89,12 +88,12 @@ describe('ForhåndsvisTilbakekrevingsvedtaksbrev', () => {
         await user.click(screen.getByRole('button', { name: 'Vis tilbakekrevingsvedtaksbrev' }));
 
         await screen.findByTitle('Tilbakekrevingsvedtaksbrev');
-        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('POST', { behandlingId: 123 });
+        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('POST', { behandlingId });
     });
 
     test('kaller apiet med GET for veileder og behandlingen er før beslutte vedtak-steget', async () => {
         vi.mocked(useBehandling).mockReturnValue(
-            lagBehandling({ behandlingId: 123, steg: BehandlingSteg.SEND_TIL_BESLUTTER })
+            lagBehandling({ behandlingId, steg: BehandlingSteg.SEND_TIL_BESLUTTER })
         );
         vi.mocked(useSaksbehandler).mockReturnValue(lagSaksbehandler({ rolle: BehandlerRolle.VEILEDER }));
         vi.mocked(hentEllerOpprettTilbakekrevingsvedtaksbrev).mockResolvedValue(bytes);
@@ -104,13 +103,11 @@ describe('ForhåndsvisTilbakekrevingsvedtaksbrev', () => {
         await user.click(screen.getByRole('button', { name: 'Vis tilbakekrevingsvedtaksbrev' }));
 
         await screen.findByTitle('Tilbakekrevingsvedtaksbrev');
-        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('GET', { behandlingId: 123 });
+        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('GET', { behandlingId });
     });
 
     test('kaller apiet med POST for beslutter og behandlingen er på beslutte vedtak-steget', async () => {
-        vi.mocked(useBehandling).mockReturnValue(
-            lagBehandling({ behandlingId: 123, steg: BehandlingSteg.BESLUTTE_VEDTAK })
-        );
+        vi.mocked(useBehandling).mockReturnValue(lagBehandling({ behandlingId, steg: BehandlingSteg.BESLUTTE_VEDTAK }));
         vi.mocked(useSaksbehandler).mockReturnValue(lagSaksbehandler({ rolle: BehandlerRolle.BESLUTTER }));
         vi.mocked(hentEllerOpprettTilbakekrevingsvedtaksbrev).mockResolvedValue(bytes);
 
@@ -119,12 +116,12 @@ describe('ForhåndsvisTilbakekrevingsvedtaksbrev', () => {
         await user.click(screen.getByRole('button', { name: 'Vis tilbakekrevingsvedtaksbrev' }));
 
         await screen.findByTitle('Tilbakekrevingsvedtaksbrev');
-        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('POST', { behandlingId: 123 });
+        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('POST', { behandlingId });
     });
 
     test('kaller apiet med GET for beslutter, men behandlingen er forbi beslutte vedtak-steget', async () => {
         vi.mocked(useBehandling).mockReturnValue(
-            lagBehandling({ behandlingId: 123, steg: BehandlingSteg.IVERKSETT_MOT_OPPDRAG })
+            lagBehandling({ behandlingId, steg: BehandlingSteg.IVERKSETT_MOT_OPPDRAG })
         );
         vi.mocked(useSaksbehandler).mockReturnValue(lagSaksbehandler({ rolle: BehandlerRolle.BESLUTTER }));
         vi.mocked(hentEllerOpprettTilbakekrevingsvedtaksbrev).mockResolvedValue(bytes);
@@ -134,13 +131,11 @@ describe('ForhåndsvisTilbakekrevingsvedtaksbrev', () => {
         await user.click(screen.getByRole('button', { name: 'Vis tilbakekrevingsvedtaksbrev' }));
 
         await screen.findByTitle('Tilbakekrevingsvedtaksbrev');
-        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('GET', { behandlingId: 123 });
+        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('GET', { behandlingId });
     });
 
     test('kaller apiet med GET for saksbehandler og behandlingen er på beslutte vedtak-steget', async () => {
-        vi.mocked(useBehandling).mockReturnValue(
-            lagBehandling({ behandlingId: 123, steg: BehandlingSteg.BESLUTTE_VEDTAK })
-        );
+        vi.mocked(useBehandling).mockReturnValue(lagBehandling({ behandlingId, steg: BehandlingSteg.BESLUTTE_VEDTAK }));
         vi.mocked(useSaksbehandler).mockReturnValue(lagSaksbehandler({ rolle: BehandlerRolle.SAKSBEHANDLER }));
         vi.mocked(hentEllerOpprettTilbakekrevingsvedtaksbrev).mockResolvedValue(bytes);
 
@@ -149,6 +144,6 @@ describe('ForhåndsvisTilbakekrevingsvedtaksbrev', () => {
         await user.click(screen.getByRole('button', { name: 'Vis tilbakekrevingsvedtaksbrev' }));
 
         await screen.findByTitle('Tilbakekrevingsvedtaksbrev');
-        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('GET', { behandlingId: 123 });
+        expect(hentEllerOpprettTilbakekrevingsvedtaksbrev).toHaveBeenCalledWith('GET', { behandlingId });
     });
 });

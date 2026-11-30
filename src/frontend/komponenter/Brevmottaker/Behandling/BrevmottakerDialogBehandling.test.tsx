@@ -11,6 +11,7 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagPerson } from '@testutils/testdata/personTestdata';
 import { render, TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { type BrevmottakerBehandling, Brevmottakertype } from '@typer/brevmottaker';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -21,6 +22,7 @@ import { BrevmottakerDialogBehandling } from './BrevmottakerDialogBehandling';
 vi.mock('@hooks/useErLesevisning');
 vi.mock('@sider/Fagsak/Behandling/BehandlingContext');
 
+const behandlingId = BehandlingId.fra(42);
 const OPPRETT_BREVMOTTAKER_URL = '/familie-ba-sak/api/brevmottaker/:behandlingId';
 const UTENLANDSK_ADRESSE_INFO = 'Ved utenlandsk adresse skal postnummer og poststed legges i adresselinjene.';
 const settÅpenBehandling = vi.fn();
@@ -50,7 +52,7 @@ describe('BrevmottakerDialogBehandling', () => {
         queryClient = new QueryClient();
         vi.mocked(useErLesevisning).mockReturnValue(false);
         vi.mocked(useBehandlingContext).mockReturnValue({
-            behandling: lagBehandling({ behandlingId: 42 }),
+            behandling: lagBehandling({ behandlingId }),
             settÅpenBehandling,
         });
     });
@@ -268,7 +270,7 @@ describe('BrevmottakerDialogBehandling', () => {
         expect(screen.getByText('Navn er påkrevd.')).toBeInTheDocument();
         expect(screen.getByText('Land er påkrevd.')).toBeInTheDocument();
         expect(screen.getByText('Adresselinje 1 er påkrevd.')).toBeInTheDocument();
-        expect(queryClient.getQueryData(queryKeys.behandling(42))).toBeUndefined();
+        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toBeUndefined();
         expect(settÅpenBehandling).not.toHaveBeenCalled();
     });
 
@@ -279,7 +281,7 @@ describe('BrevmottakerDialogBehandling', () => {
         server.use(
             http.post(OPPRETT_BREVMOTTAKER_URL, async ({ params, request }) => {
                 forespørsel({ params, body: await request.json() });
-                return HttpResponse.json(byggSuksessRessurs(lagBehandling({ behandlingId: 42 })));
+                return HttpResponse.json(byggSuksessRessurs(lagBehandling({ behandlingId })));
             })
         );
 
@@ -314,7 +316,7 @@ describe('BrevmottakerDialogBehandling', () => {
                 landkode: 'NO',
             },
         });
-        expect(queryClient.getQueryData(queryKeys.behandling(42))).toEqual(lagBehandling({ behandlingId: 42 }));
+        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toEqual(lagBehandling({ behandlingId }));
         expect(settÅpenBehandling).toHaveBeenCalledOnce();
         expect(hentLukkKnappIFooter(screen)).toBeEnabled();
     });
@@ -349,7 +351,7 @@ describe('BrevmottakerDialogBehandling', () => {
         // Assert
         expect(await screen.findByText('Brevmottakeren kunne ikke lagres.')).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Navn' })).toHaveValue('Vera Verge');
-        expect(queryClient.getQueryData(queryKeys.behandling(42))).toBeUndefined();
+        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toBeUndefined();
         expect(settÅpenBehandling).not.toHaveBeenCalled();
     });
 
