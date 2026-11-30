@@ -5,6 +5,7 @@ import { BrevmottakerDialogProvider } from '@komponenter/Brevmottaker/Felles/Bre
 import { Heading } from '@navikt/ds-react';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { BrevmottakereBehandlingProvider } from '@sider/Fagsak/Behandling/BrevmottakereBehandlingContext';
+import { TotrinnskontrollProvider } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { BrevmottakereFagsakProvider } from '@sider/Fagsak/BrevmottakereFagsakContext';
 import { BrukerProvider } from '@sider/Fagsak/BrukerContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
@@ -74,8 +75,10 @@ function Wrapper({
                                 element={
                                     <BehandlingProvider behandling={behandling}>
                                         <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
-                                            <HenleggBehandlingModal />
-                                            <BrevmottakerDialogProvider>{children}</BrevmottakerDialogProvider>
+                                            <TotrinnskontrollProvider totrinnskontroll={null}>
+                                                <HenleggBehandlingModal />
+                                                <BrevmottakerDialogProvider>{children}</BrevmottakerDialogProvider>
+                                            </TotrinnskontrollProvider>
                                         </BrevmottakereBehandlingProvider>
                                     </BehandlingProvider>
                                 }

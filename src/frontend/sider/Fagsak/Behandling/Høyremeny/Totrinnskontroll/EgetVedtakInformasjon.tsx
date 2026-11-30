@@ -1,5 +1,5 @@
-import { useBehandling } from '@hooks/useBehandling';
 import { BodyShort, Detail, VStack } from '@navikt/ds-react';
+import { useTotrinnskontroll } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
 
 function formaterOpprettetTidspunkt(opprettetTidspunkt: string | undefined) {
@@ -11,9 +11,8 @@ function formaterOpprettetTidspunkt(opprettetTidspunkt: string | undefined) {
 }
 
 export function EgetVedtakInformasjon() {
-    const behandling = useBehandling();
+    const totrinnskontroll = useTotrinnskontroll();
 
-    const totrinnskontroll = behandling.totrinnskontroll;
     const totrinnskontrollSaksbehandler = totrinnskontroll?.saksbehandler ?? 'UKJENT SAKSBEHANDLER';
     const opprettetTidspunkt = totrinnskontroll?.opprettetTidspunkt;
 

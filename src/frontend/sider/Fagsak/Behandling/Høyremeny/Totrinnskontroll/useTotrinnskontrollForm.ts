@@ -8,6 +8,7 @@ import { Tab, useTabContext } from '@sider/Fagsak/Behandling/Høyremeny/TabConte
 import { useTotrinnskontrollModalContext } from '@sider/Fagsak/Behandling/Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { useKontrollsiderContext } from '@sider/Fagsak/Behandling/KontrollsiderContext';
 import { KontrollertStatus } from '@sider/Fagsak/Behandling/Sider/sider';
+import { useTotrinnskontroll } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 import { useForm } from 'react-hook-form';
@@ -27,6 +28,7 @@ export function useTotrinnskontrollForm() {
     const queryClient = useQueryClient();
 
     const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const totrinnskontroll = useTotrinnskontroll();
     const { settTab } = useTabContext();
     const { åpneModal } = useTotrinnskontrollModalContext();
     const { kontrollsider, settIkkeKontrollerteSiderTilManglerKontroll } = useKontrollsiderContext();
@@ -53,7 +55,7 @@ export function useTotrinnskontrollForm() {
 
     async function onSubmit(values: TotrinnskontrollFormValues): Promise<void> {
         try {
-            const egetVedtak = behandling.totrinnskontroll?.saksbehandlerId === saksbehandler.navIdent;
+            const egetVedtak = totrinnskontroll?.saksbehandlerId === saksbehandler.navIdent;
 
             const harSideSomIkkeErKontrollert = kontrollsider.some(
                 side => side.kontrollertStatus !== KontrollertStatus.KONTROLLERT

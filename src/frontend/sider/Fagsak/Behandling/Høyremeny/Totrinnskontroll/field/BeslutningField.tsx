@@ -1,16 +1,16 @@
-import { useBehandling } from '@hooks/useBehandling';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { Radio, RadioGroup, Stack } from '@navikt/ds-react';
 import {
     TotrinnskontrollFormField,
     type TotrinnskontrollFormValues,
 } from '@sider/Fagsak/Behandling/Høyremeny/Totrinnskontroll/useTotrinnskontrollForm';
+import { useTotrinnskontroll } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 import { useController, useFormContext } from 'react-hook-form';
 
 export function BeslutningField() {
     const saksbehandler = useSaksbehandler();
-    const behandling = useBehandling();
+    const totrinnskontroll = useTotrinnskontroll();
 
     const { control } = useFormContext<TotrinnskontrollFormValues>();
 
@@ -32,7 +32,6 @@ export function BeslutningField() {
         },
     });
 
-    const totrinnskontroll = behandling.totrinnskontroll;
     const egetVedtak = totrinnskontroll?.saksbehandlerId === saksbehandler.navIdent;
 
     return (
