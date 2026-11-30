@@ -1,14 +1,15 @@
 import { BodyLong, BodyShort, Box, HStack, Loader, LocalAlert, Table, Tooltip } from '@navikt/ds-react';
 import { RessursStatus } from '@navikt/familie-typer';
 import {
-    type GjelderFilter,
-    gjelderFilter,
-    type OppgavetypeFilter,
-    oppgaveTypeFilter,
-    PrioritetFilter,
+    hentBehandlingstemanavn,
+    hentBehandlingstypenavn,
+    hentEnhetsnavn,
+    hentFolkeregisterident,
+    hentOppgavetypenavn,
+    hentPrioritetsnavn,
 } from '@typer/oppgave';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
-import { hentFnrFraOppgaveIdenter } from '@utils/oppgave';
+import { useMemo } from 'react';
 
 import { oppgaveSideLimit, useOppgavebenkContext } from './OppgavebenkContext';
 import { OppgaveDirektelenke } from './OppgaveDirektelenke';
@@ -16,13 +17,18 @@ import Styles from './OppgaveList.module.css';
 import { OppgavelisteNavigator } from './OppgavelisteNavigator';
 import { OppgavelisteSaksbehandler } from './OppgavelisteSaksbehandler';
 import { usePaginationContext } from './PaginationContext';
-import { intDatoTilNorskDato, Sorteringsnøkkel } from './utils';
+import { Sorteringsnøkkel, sorterOppgaver } from './sortering';
 
 export function OppgaveList() {
-    const { oppgaver, sorterteOppgaverader, sortering, settOgLagreSortering } = useOppgavebenkContext();
-    const { page } = usePaginationContext();
+    const { oppgaver, sortering, settOgLagreSortering } = useOppgavebenkContext();
+    const { page, setPage } = usePaginationContext();
 
-    const oppgaverPåDenneSiden = sorterteOppgaverader.slice((page - 1) * oppgaveSideLimit, page * oppgaveSideLimit);
+    const sorterteOppgaver = useMemo(
+        () => (oppgaver.status === RessursStatus.SUKSESS ? sorterOppgaver(oppgaver.data.oppgaver, sortering) : []),
+        [oppgaver, sortering]
+    );
+
+    const oppgaverPåDenneSiden = sorterteOppgaver.slice((page - 1) * oppgaveSideLimit, page * oppgaveSideLimit);
 
     return (
         <Box as={'section'}>
@@ -30,7 +36,12 @@ export function OppgaveList() {
             <Box as={'div'} className={Styles.tableWrapper}>
                 <Table
                     sort={sortering}
-                    onSortChange={(nøkkel?: string) => nøkkel && settOgLagreSortering(nøkkel as Sorteringsnøkkel)}
+                    onSortChange={(nøkkel?: string) => {
+                        if (nøkkel) {
+                            settOgLagreSortering(nøkkel as Sorteringsnøkkel);
+                            setPage(1, { replace: true });
+                        }
+                    }}
                 >
                     <Table.Header>
                         <Table.Row>
@@ -64,79 +75,69 @@ export function OppgaveList() {
                             <Table.ColumnHeader sortKey={Sorteringsnøkkel.TILORDNET_RESSURS} sortable>
                                 Saksbehandler
                             </Table.ColumnHeader>
-                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.HANDLINGER} sortable>
-                                Handlinger
-                            </Table.ColumnHeader>
+                            <Table.ColumnHeader>Handlinger</Table.ColumnHeader>
                         </Table.Row>
                     </Table.Header>
                     <Table.Body>
-                        {oppgaverPåDenneSiden.map(rad => (
-                            <Table.Row key={rad.id}>
+                        {oppgaverPåDenneSiden.map(oppgave => (
+                            <Table.Row key={oppgave.id}>
                                 <Table.DataCell>
                                     <Tooltip
                                         content={isoStringTilFormatertString({
-                                            isoString: rad.opprettetTidspunkt,
+                                            isoString: oppgave.opprettetTidspunkt,
                                             tilFormat: Datoformat.DATO_TID,
                                         })}
                                     >
                                         <BodyLong>
-                                            {rad.opprettetTidspunkt
-                                                ? intDatoTilNorskDato(rad.opprettetTidspunkt)
-                                                : 'Ukjent'}
+                                            {isoStringTilFormatertString({
+                                                isoString: oppgave.opprettetTidspunkt,
+                                                tilFormat: Datoformat.DATO_FORKORTTET,
+                                                defaultString: 'Ukjent',
+                                            })}
                                         </BodyLong>
                                     </Tooltip>
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <Tooltip content={rad.oppgavetype || 'Ukjent'}>
-                                        <BodyLong>
-                                            {rad.oppgavetype
-                                                ? (oppgaveTypeFilter[rad.oppgavetype as OppgavetypeFilter]?.navn ??
-                                                  rad.oppgavetype)
-                                                : 'Ukjent'}
-                                        </BodyLong>
+                                    <Tooltip content={oppgave.oppgavetype || 'Ukjent'}>
+                                        <BodyLong>{hentOppgavetypenavn(oppgave)}</BodyLong>
                                     </Tooltip>
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <Tooltip content={rad.behandlingstema || 'Ikke satt'}>
-                                        <BodyLong>
-                                            {rad.behandlingstema
-                                                ? (gjelderFilter[rad.behandlingstema as GjelderFilter]?.navn ??
-                                                  rad.behandlingstema)
-                                                : 'Ikke satt'}
-                                        </BodyLong>
+                                    <Tooltip content={oppgave.behandlingstema || 'Ikke satt'}>
+                                        <BodyLong>{hentBehandlingstemanavn(oppgave)}</BodyLong>
                                     </Tooltip>
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <BodyLong>{rad.behandlingstype}</BodyLong>
+                                    <BodyLong>{hentBehandlingstypenavn(oppgave)}</BodyLong>
                                 </Table.DataCell>
                                 <Table.DataCell>
                                     <BodyLong>
-                                        {rad.fristFerdigstillelse
-                                            ? intDatoTilNorskDato(rad.fristFerdigstillelse)
-                                            : 'Ukjent'}
+                                        {isoStringTilFormatertString({
+                                            isoString: oppgave.fristFerdigstillelse,
+                                            tilFormat: Datoformat.DATO_FORKORTTET,
+                                            defaultString: 'Ukjent',
+                                        })}
                                     </BodyLong>
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <BodyLong>
-                                        {PrioritetFilter[rad.prioritet as keyof typeof PrioritetFilter]}
-                                    </BodyLong>
+                                    <BodyLong>{hentPrioritetsnavn(oppgave)}</BodyLong>
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <Tooltip content={rad.beskrivelse} className={Styles.tooltip}>
-                                        <BodyLong className={Styles.beskrivelse}>{rad.beskrivelse}</BodyLong>
+                                    <Tooltip content={oppgave.beskrivelse} className={Styles.tooltip}>
+                                        <BodyLong className={Styles.beskrivelse}>{oppgave.beskrivelse}</BodyLong>
                                     </Tooltip>
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <BodyLong>{hentFnrFraOppgaveIdenter(rad.ident) || 'Ukjent'}</BodyLong>
+                                    <BodyLong>{hentFolkeregisterident(oppgave) || 'Ukjent'}</BodyLong>
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <BodyLong>{rad.tildeltEnhetsnr}</BodyLong>
+                                    <BodyLong>{hentEnhetsnavn(oppgave)}</BodyLong>
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <OppgavelisteSaksbehandler oppgave={rad.tilordnetRessurs.oppg} />
+                                    <OppgavelisteSaksbehandler oppgave={oppgave} />
                                 </Table.DataCell>
                                 <Table.DataCell>
-                                    <OppgaveDirektelenke oppgave={rad.handlinger} />
+                                    <OppgaveDirektelenke oppgave={oppgave} />
                                 </Table.DataCell>
                             </Table.Row>
                         ))}

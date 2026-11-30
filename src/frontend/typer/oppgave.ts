@@ -207,3 +207,48 @@ export function finnBehandlingstemaFraOppgave(oppgave: IOppgave): IBehandlingste
         ? tilBehandlingstema(kodeTilBehandlingKategoriMap[behandlingstype], kodeTilBehandlingUnderkategoriMap[gjelder])
         : undefined;
 }
+
+export function hentBehandlingstypenavn(oppgave: IOppgave): string {
+    if (!oppgave.behandlingstype) {
+        return 'Ikke satt';
+    }
+    return behandlingstypeFilter[oppgave.behandlingstype as BehandlingstypeFilter]?.navn ?? oppgave.behandlingstype;
+}
+
+export function hentOppgavetypenavn(oppgave: IOppgave): string {
+    if (!oppgave.oppgavetype) {
+        return 'Ukjent';
+    }
+    return oppgaveTypeFilter[oppgave.oppgavetype as OppgavetypeFilter]?.navn ?? oppgave.oppgavetype;
+}
+
+export function hentBehandlingstemanavn(oppgave: IOppgave): string {
+    if (!oppgave.behandlingstema) {
+        return 'Ikke satt';
+    }
+    return gjelderFilter[oppgave.behandlingstema as GjelderFilter]?.navn ?? oppgave.behandlingstema;
+}
+
+export function hentPrioritetsnavn(oppgave: IOppgave): string {
+    if (!oppgave.prioritet) {
+        return 'Ukjent';
+    }
+    return PrioritetFilter[oppgave.prioritet as keyof typeof PrioritetFilter] ?? oppgave.prioritet;
+}
+
+export function hentEnhetsnavn(oppgave: IOppgave): string {
+    if (!oppgave.tildeltEnhetsnr) {
+        return 'Ukjent';
+    }
+    return enhetFilter[`E${oppgave.tildeltEnhetsnr}` as EnhetFilter]?.navn ?? oppgave.tildeltEnhetsnr;
+}
+
+/**
+ * - Oppgaver tilknyttet barnetrygd opererer kun med folkeregisterident.
+ * - Unntaket er journalføringsoppgaver, dette er de eneste typen som potensielt ikke har ident.
+ * - Alle saksbehandlere har tilgang på en identløs journalføringsoppgave.
+ * - Oppgaver med aktør ID har alltid en tilsvarende folkeregisterident. Feltet aktoerId kan også ignoreres.
+ */
+export function hentFolkeregisterident(oppgave: IOppgave): string | undefined {
+    return oppgave.identer?.find(ident => ident.gruppe === IdentGruppe.FOLKEREGISTERIDENT)?.ident;
+}
