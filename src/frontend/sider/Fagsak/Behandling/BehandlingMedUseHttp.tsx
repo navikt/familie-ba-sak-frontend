@@ -1,3 +1,4 @@
+import { useHentTotrinnskontroll } from '@hooks/useHentTotrinnskontroll';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
@@ -25,6 +26,7 @@ import { BrevmottakereBehandlingProvider } from './BrevmottakereBehandlingContex
 import { Høyremeny } from './Høyremeny/Høyremeny';
 import { TabContextProvider } from './Høyremeny/TabContextProvider';
 import { TotrinnskontrollModalContextProvider } from './Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
+import { TotrinnskontrollProvider } from './TotrinnskontrollContext';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
 import { Venstremeny } from './Venstremeny/Venstremeny';
 
@@ -39,6 +41,12 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
     const saksbehandler = useSaksbehandler();
 
     const [behandlingRessurs, settBehandlingRessurs] = useState<Ressurs<IBehandling>>(byggTomRessurs());
+
+    const {
+        data: totrinnskontroll,
+        isPending: totrinnskontrollIsPending,
+        error: totrinnskontrollError,
+    } = useHentTotrinnskontroll(behandlingId);
 
     useEffect(() => {
         settBehandlingRessurs(byggTomRessurs());
@@ -75,7 +83,7 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
         return <div />;
     }
 
-    if (behandlingRessurs.status === RessursStatus.HENTER) {
+    if (behandlingRessurs.status === RessursStatus.HENTER || totrinnskontrollIsPending) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -107,6 +115,17 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
         );
     }
 
+    if (totrinnskontrollError) {
+        return (
+            <GlobalAlert status={'error'}>
+                <GlobalAlert.Header>
+                    <GlobalAlert.Title>Feil oppstod ved innlasting av behandling</GlobalAlert.Title>
+                </GlobalAlert.Header>
+                <GlobalAlert.Content>{totrinnskontrollError.message}</GlobalAlert.Content>
+            </GlobalAlert>
+        );
+    }
+
     const behandling = behandlingRessurs.data;
 
     return (
@@ -121,29 +140,31 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
             }}
         >
             <BrevmottakereBehandlingProvider brevmottakere={behandling.brevmottakere}>
-                <KontrollsiderProvider>
-                    <HenleggBehandlingModal />
-                    <HenleggBehandlingVeivalgModal />
-                    <VStack className={Styles.skrollbarStack}>
-                        <Behandlingslinje />
-                        <UgyldigSideAdvarsel />
-                        <HStack className={Styles.skrollbarStack}>
-                            <Box className={Styles.venstreKolonne}>
-                                <Venstremeny />
-                            </Box>
-                            <Box className={Styles.midtreKolonne}>
-                                <Outlet />
-                            </Box>
-                            <Box className={Styles.høyreKolonne}>
-                                <TotrinnskontrollModalContextProvider>
-                                    <TabContextProvider>
-                                        <Høyremeny />
-                                    </TabContextProvider>
-                                </TotrinnskontrollModalContextProvider>
-                            </Box>
-                        </HStack>
-                    </VStack>
-                </KontrollsiderProvider>
+                <TotrinnskontrollProvider totrinnskontroll={totrinnskontroll}>
+                    <KontrollsiderProvider>
+                        <HenleggBehandlingModal />
+                        <HenleggBehandlingVeivalgModal />
+                        <VStack className={Styles.skrollbarStack}>
+                            <Behandlingslinje />
+                            <UgyldigSideAdvarsel />
+                            <HStack className={Styles.skrollbarStack}>
+                                <Box className={Styles.venstreKolonne}>
+                                    <Venstremeny />
+                                </Box>
+                                <Box className={Styles.midtreKolonne}>
+                                    <Outlet />
+                                </Box>
+                                <Box className={Styles.høyreKolonne}>
+                                    <TotrinnskontrollModalContextProvider>
+                                        <TabContextProvider>
+                                            <Høyremeny />
+                                        </TabContextProvider>
+                                    </TotrinnskontrollModalContextProvider>
+                                </Box>
+                            </HStack>
+                        </VStack>
+                    </KontrollsiderProvider>
+                </TotrinnskontrollProvider>
             </BrevmottakereBehandlingProvider>
         </BehandlingProvider>
     );

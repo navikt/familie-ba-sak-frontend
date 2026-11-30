@@ -1,5 +1,6 @@
 import { ApiFeil, RessursStatus } from '@api/client/apiClient';
 import { useHentBehandling } from '@hooks/useHentBehandling';
+import { useHentTotrinnskontroll } from '@hooks/useHentTotrinnskontroll';
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { HenleggBehandlingModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingModal';
 import { HenleggBehandlingVeivalgModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingVeivalgModal';
@@ -13,6 +14,7 @@ import { BrevmottakereBehandlingProvider } from './BrevmottakereBehandlingContex
 import { Høyremeny } from './Høyremeny/Høyremeny';
 import { TabContextProvider } from './Høyremeny/TabContextProvider';
 import { TotrinnskontrollModalContextProvider } from './Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
+import { TotrinnskontrollProvider } from './TotrinnskontrollContext';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
 import { Venstremeny } from './Venstremeny/Venstremeny';
 
@@ -27,7 +29,13 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
         error: behandlingError,
     } = useHentBehandling(behandlingId);
 
-    if (behandlingIsPending) {
+    const {
+        data: totrinnskontroll,
+        isPending: totrinnskontrollIsPending,
+        error: totrinnskontrollError,
+    } = useHentTotrinnskontroll(behandlingId);
+
+    if (behandlingIsPending || totrinnskontrollIsPending) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -36,26 +44,28 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
         );
     }
 
-    if (behandlingError instanceof ApiFeil && behandlingError.ressursStatus === RessursStatus.IKKE_TILGANG) {
-        return (
-            <Box margin={'space-8'}>
-                <GlobalAlert status={'warning'}>
-                    <GlobalAlert.Header>
-                        <GlobalAlert.Title>Du har ikke tilgang til å se denne behandlingen.</GlobalAlert.Title>
-                    </GlobalAlert.Header>
-                </GlobalAlert>
-            </Box>
-        );
-    }
+    if (behandlingError || totrinnskontrollError) {
+        const error = behandlingError ?? totrinnskontrollError;
 
-    if (behandlingError) {
+        if (error instanceof ApiFeil && error.ressursStatus === RessursStatus.IKKE_TILGANG) {
+            return (
+                <Box margin={'space-8'}>
+                    <GlobalAlert status={'warning'}>
+                        <GlobalAlert.Header>
+                            <GlobalAlert.Title>Du har ikke tilgang til å se denne behandlingen.</GlobalAlert.Title>
+                        </GlobalAlert.Header>
+                    </GlobalAlert>
+                </Box>
+            );
+        }
+
         return (
             <Box margin={'space-8'}>
                 <GlobalAlert status={'error'}>
                     <GlobalAlert.Header>
                         <GlobalAlert.Title>Feil oppstod ved innlasting av behandling</GlobalAlert.Title>
                     </GlobalAlert.Header>
-                    <GlobalAlert.Content>{behandlingError.message}</GlobalAlert.Content>
+                    <GlobalAlert.Content>{error?.message}</GlobalAlert.Content>
                 </GlobalAlert>
             </Box>
         );
@@ -64,29 +74,31 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
     return (
         <BehandlingProvider key={behandling.behandlingId} behandling={behandling}>
             <BrevmottakereBehandlingProvider brevmottakere={behandling.brevmottakere}>
-                <KontrollsiderProvider>
-                    <HenleggBehandlingModal />
-                    <HenleggBehandlingVeivalgModal />
-                    <VStack className={Styles.skrollbarStack}>
-                        <Behandlingslinje />
-                        <UgyldigSideAdvarsel />
-                        <HStack className={Styles.skrollbarStack}>
-                            <Box className={Styles.venstreKolonne}>
-                                <Venstremeny />
-                            </Box>
-                            <Box className={Styles.midtreKolonne}>
-                                <Outlet />
-                            </Box>
-                            <Box className={Styles.høyreKolonne}>
-                                <TotrinnskontrollModalContextProvider>
-                                    <TabContextProvider>
-                                        <Høyremeny />
-                                    </TabContextProvider>
-                                </TotrinnskontrollModalContextProvider>
-                            </Box>
-                        </HStack>
-                    </VStack>
-                </KontrollsiderProvider>
+                <TotrinnskontrollProvider totrinnskontroll={totrinnskontroll}>
+                    <KontrollsiderProvider>
+                        <HenleggBehandlingModal />
+                        <HenleggBehandlingVeivalgModal />
+                        <VStack className={Styles.skrollbarStack}>
+                            <Behandlingslinje />
+                            <UgyldigSideAdvarsel />
+                            <HStack className={Styles.skrollbarStack}>
+                                <Box className={Styles.venstreKolonne}>
+                                    <Venstremeny />
+                                </Box>
+                                <Box className={Styles.midtreKolonne}>
+                                    <Outlet />
+                                </Box>
+                                <Box className={Styles.høyreKolonne}>
+                                    <TotrinnskontrollModalContextProvider>
+                                        <TabContextProvider>
+                                            <Høyremeny />
+                                        </TabContextProvider>
+                                    </TotrinnskontrollModalContextProvider>
+                                </Box>
+                            </HStack>
+                        </VStack>
+                    </KontrollsiderProvider>
+                </TotrinnskontrollProvider>
             </BrevmottakereBehandlingProvider>
         </BehandlingProvider>
     );
