@@ -3,6 +3,7 @@ import { useAngreKorrigertVedtak } from '@hooks/useAngreKorrigertVedtak';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagKorrigertVedtak } from '@testutils/testdata/korrigertVedtakTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/angreKorrigertVedtak');
@@ -11,7 +12,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 const korrigertVedtak = lagKorrigertVedtak();
 
 describe('useAngreKorrigertVedtak', () => {

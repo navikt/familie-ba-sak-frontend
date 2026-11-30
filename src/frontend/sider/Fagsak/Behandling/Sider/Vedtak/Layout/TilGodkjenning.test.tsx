@@ -1,12 +1,15 @@
+import { queryKeys } from '@hooks/keys/queryKeys';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
 import { lagVedtaksperiodeMedBegrunnelser } from '@testutils/testdata/vedtaksperiodeTestdata';
-import { Behandlingstype, BehandlingÅrsak } from '@typer/behandling';
+import { BehandlingId, Behandlingstype, BehandlingÅrsak } from '@typer/behandling';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TilGodkjenning } from './TilGodkjenning';
+
+const behandlingId = BehandlingId.fra(2);
 
 const {
     useBehandlingContextMock,
@@ -20,6 +23,7 @@ const {
     useSendVedtakTilBeslutterMock,
     sendVedtakTilBeslutterMock,
     invalidateQueriesMock,
+    setQueryDataMock,
 } = vi.hoisted(() => ({
     useBehandlingContextMock: vi.fn(),
     useSendtTilTotrinnskontrollModalContextMock: vi.fn(),
@@ -32,6 +36,7 @@ const {
     useSendVedtakTilBeslutterMock: vi.fn(),
     sendVedtakTilBeslutterMock: vi.fn(),
     invalidateQueriesMock: vi.fn(),
+    setQueryDataMock: vi.fn(),
 }));
 
 vi.mock('@sider/Fagsak/Behandling/BehandlingContext', () => ({
@@ -58,7 +63,7 @@ vi.mock('@sider/Fagsak/Behandling/Sider/Vedtak/Vedtaksperioder/VedtaksperioderCo
 vi.mock('@hooks/useSaksbehandler', () => ({ useSaksbehandler: useSaksbehandlerMock }));
 vi.mock('@hooks/useSendVedtakTilBeslutter', () => ({ useSendVedtakTilBeslutter: useSendVedtakTilBeslutterMock }));
 vi.mock('@tanstack/react-query', () => ({
-    useQueryClient: () => ({ invalidateQueries: invalidateQueriesMock }),
+    useQueryClient: () => ({ invalidateQueries: invalidateQueriesMock, setQueryData: setQueryDataMock }),
 }));
 
 const settFeilmeldingMock = vi.fn();
@@ -266,13 +271,14 @@ describe('TilGodkjenning', () => {
         });
 
         render(<TilGodkjenning settFeilmelding={settFeilmeldingMock} />);
-        const oppdatertBehandling = lagBehandling({ behandlingId: 2 });
+        const oppdatertBehandling = lagBehandling({ behandlingId });
 
         // Act
         await onSuccessCallback?.(oppdatertBehandling);
 
         // Assert
         expect(invalidateQueriesMock).toHaveBeenCalled();
+        expect(setQueryDataMock).toHaveBeenCalledWith(queryKeys.behandling(behandlingId), oppdatertBehandling);
         expect(settÅpenBehandlingMock).toHaveBeenCalled();
         expect(åpneModalMock).toHaveBeenCalled();
     });

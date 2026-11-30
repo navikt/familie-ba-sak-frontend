@@ -1,4 +1,6 @@
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
+import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BehandlingId } from '@typer/behandling';
 import { FagsakId } from '@typer/fagsak';
 import { beforeEach, describe, expect, test } from 'vitest';
 
@@ -8,8 +10,8 @@ const ident = '12345678910';
 const annenIdent = '10987654321';
 const fagsakId = FagsakId.fra(1);
 const annenFagsakId = FagsakId.fra(2);
-const behandlingId = 10;
-const annenBehandlingId = 20;
+const behandlingId = BehandlingId.fra(10);
+const annenBehandlingId = BehandlingId.fra(20);
 const vedtaksperiodeId = 100;
 const annenVedtaksperiodeId = 200;
 
@@ -27,6 +29,7 @@ const fagsaknøkler = {
 };
 
 const behandlingsnøkler = {
+    brevmottakere: queryKeys.brevmottakere(behandlingId),
     endringstidspunkt: queryKeys.endringstidspunkt(behandlingId),
     feilutbetaltValuta: queryKeys.feilutbetaltValuta(behandlingId),
     filtreringsresultater: queryKeys.filtreringsresultater(behandlingId),
@@ -40,6 +43,8 @@ const behandlingsnøkler = {
     registrerteSøknadstidspunkter: queryKeys.registrerteSøknadstidspunkter(behandlingId),
     sammensattKontrollsak: queryKeys.sammensattKontrollsak(behandlingId),
     simulering: queryKeys.simulering(behandlingId),
+    tilbakekreving: queryKeys.tilbakekreving(behandlingId),
+    tilbakekrevingsvedtakMotregning: queryKeys.tilbakekrevingsvedtakMotregning(behandlingId),
     validerBehandlingsresultat: queryKeys.validerBehandlingsresultat(behandlingId),
     vedtaksperioder: queryKeys.vedtaksperioder(behandlingId),
 };
@@ -175,6 +180,10 @@ describe('queryKeys', () => {
         for (const nøkkel of Object.values(frittståendeNøkler)) {
             expect(erInvalidert(nøkkel)).toBe(false);
         }
+    });
+
+    test('skal gi samme behandlingsnøkkel for behandling som for behandlingId', () => {
+        expect(queryKeys.behandling(lagBehandling({ behandlingId }))).toEqual(queryKeys.behandling(behandlingId));
     });
 
     test('skal ha unike nøkler', () => {

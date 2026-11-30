@@ -1,3 +1,4 @@
+import { BehandlingId } from '@typer/behandling';
 import { KlageTestdata } from '../testutils/testdata/klageTestdata';
 import { BehandlingStatus, Behandlingstype, BehandlingÅrsak, behandlingÅrsak } from './behandling';
 import { BehandlingKategori, BehandlingUnderkategori } from './behandlingstema';
@@ -7,6 +8,8 @@ import {
     opprettJournalføringsbehandlingFraKlagebehandling,
 } from './journalføringsbehandling';
 import { Klagebehandlingstype, KlageStatus, KlageÅrsak } from './klage';
+
+const behandlingId = BehandlingId.fra(123);
 
 describe('Journalføringsbehandling', () => {
     describe('FinnVisningstekstForJournalføringsbehandlingsårsak', () => {
@@ -72,7 +75,7 @@ describe('Journalføringsbehandling', () => {
             // Arrange
             const barnetrygdbehandling = {
                 aktiv: true,
-                behandlingId: 123,
+                behandlingId,
                 opprettetTidspunkt: '2015-03-06',
                 aktivertTidspunkt: '2015-03-06',
                 status: BehandlingStatus.UTREDES,

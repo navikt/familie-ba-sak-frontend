@@ -2,6 +2,8 @@ import { useBehandling } from '@hooks/useBehandling';
 import { useFagsakId } from '@hooks/useFagsakId';
 import { useHentHarÅpenTilbakekreving } from '@hooks/useHentHarÅpenTilbakekreving';
 import { useHentSimulering } from '@hooks/useHentSimulering';
+import { useHentTilbakekreving } from '@hooks/useHentTilbakekreving';
+import { useHentTilbakekrevingsvedtakMotregning } from '@hooks/useHentTilbakekrevingsvedtakMotregning';
 import { BodyShort, Box, ErrorMessage, Loader, LocalAlert, Stack, VStack } from '@navikt/ds-react';
 import { SimuleringProvider } from '@sider/Fagsak/Behandling/Sider/Simulering/SimuleringContext';
 import { erDefinert } from '@utils/commons';
@@ -17,16 +19,37 @@ export function SimuleringContainer({ children }: PropsWithChildren) {
         error: simuleringError,
     } = useHentSimulering(behandling.behandlingId);
 
-    // Åpen tilbakekreving er kun relevant når simuleringen har en feilutbetaling eller en avregning.
+    // Tilbakekrevingen og åpen tilbakekreving er kun relevante når simuleringen har en feilutbetaling eller en avregning.
     const skalHenteHarÅpenTilbakekreving =
         erDefinert(simulering) && (simulering.feilutbetaling > 0 || simulering.avregningsperioder.length > 0);
+
+    const {
+        data: tilbakekreving,
+        isPending: tilbakekrevingIsPending,
+        error: tilbakekrevingError,
+    } = useHentTilbakekreving(behandling.behandlingId, { enabled: skalHenteHarÅpenTilbakekreving });
+
+    // Tilbakekrevingsvedtak motregning er kun relevant når simuleringen har en avregning.
+    const skalHenteTilbakekrevingsvedtakMotregning = erDefinert(simulering) && simulering.avregningsperioder.length > 0;
+
+    const {
+        data: tilbakekrevingsvedtakMotregning,
+        isPending: tilbakekrevingsvedtakMotregningIsPending,
+        error: tilbakekrevingsvedtakMotregningError,
+    } = useHentTilbakekrevingsvedtakMotregning(behandling.behandlingId, {
+        enabled: skalHenteTilbakekrevingsvedtakMotregning,
+    });
 
     const { data: harÅpenTilbakekreving, isPending: harÅpenTilbakekrevingIsPending } = useHentHarÅpenTilbakekreving(
         fagsakId,
         { enabled: skalHenteHarÅpenTilbakekreving }
     );
 
-    if (simuleringIsPending || (skalHenteHarÅpenTilbakekreving && harÅpenTilbakekrevingIsPending)) {
+    if (
+        simuleringIsPending ||
+        (skalHenteHarÅpenTilbakekreving && (tilbakekrevingIsPending || harÅpenTilbakekrevingIsPending)) ||
+        (skalHenteTilbakekrevingsvedtakMotregning && tilbakekrevingsvedtakMotregningIsPending)
+    ) {
         return (
             <Box margin={'space-48'}>
                 <Stack direction={'row'} justify={'center'} align={'center'} gap={'space-8'}>
@@ -38,7 +61,10 @@ export function SimuleringContainer({ children }: PropsWithChildren) {
     }
 
     // En feil på åpen tilbakekreving skal ikke skjule simuleringen. TilbakekrevingForm leser den selv fra spørringen.
-    if (simuleringError) {
+    if (simuleringError || tilbakekrevingError || tilbakekrevingsvedtakMotregningError) {
+        const errors = [simuleringError, tilbakekrevingError, tilbakekrevingsvedtakMotregningError].filter(error =>
+            erDefinert(error)
+        );
         return (
             <Box margin={'space-48'}>
                 <LocalAlert status={'error'}>
@@ -48,7 +74,9 @@ export function SimuleringContainer({ children }: PropsWithChildren) {
                     <LocalAlert.Content>
                         <VStack gap={'space-16'}>
                             Klarte ikke å hente inn simuleringen.
-                            <ErrorMessage>{simuleringError.message}</ErrorMessage>
+                            {errors.map(error => (
+                                <ErrorMessage key={error.message}>{error.message}</ErrorMessage>
+                            ))}
                         </VStack>
                     </LocalAlert.Content>
                 </LocalAlert>
@@ -57,7 +85,12 @@ export function SimuleringContainer({ children }: PropsWithChildren) {
     }
 
     return (
-        <SimuleringProvider simulering={simulering} harÅpenTilbakekreving={harÅpenTilbakekreving ?? false}>
+        <SimuleringProvider
+            simulering={simulering}
+            tilbakekreving={tilbakekreving ?? undefined}
+            tilbakekrevingsvedtakMotregning={tilbakekrevingsvedtakMotregning ?? null}
+            harÅpenTilbakekreving={harÅpenTilbakekreving ?? false}
+        >
             {children}
         </SimuleringProvider>
     );

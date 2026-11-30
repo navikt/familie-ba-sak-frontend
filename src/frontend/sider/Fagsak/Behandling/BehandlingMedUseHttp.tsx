@@ -2,7 +2,7 @@ import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { HenleggBehandlingModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingModal';
 import { HenleggBehandlingVeivalgModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingVeivalgModal';
-import { GlobalAlert } from '@navikt/ds-react';
+import { GlobalAlert, HStack, Loader } from '@navikt/ds-react';
 import { useHttp } from '@navikt/familie-http';
 import {
     byggFeiletRessurs,
@@ -17,8 +17,9 @@ import { obfuskerBehandling } from '@utils/obfuskerData';
 import type { AxiosError } from 'axios';
 import { useEffect, useState } from 'react';
 
-import { BehandlingProvider, Behandlingskilde } from './BehandlingContext';
+import { BehandlingProvider } from './BehandlingContext';
 import { BehandlingOppsett, PersonlinjeUtenBehandling } from './BehandlingOppsett';
+import { BrevmottakereBehandlingProvider } from './BrevmottakereBehandlingContext';
 
 interface Props {
     behandlingId: number;
@@ -63,53 +64,71 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
             });
     }, [behandlingId]);
 
-    switch (behandlingRessurs.status) {
-        case RessursStatus.SUKSESS: {
-            const behandling = behandlingRessurs.data;
-            return (
-                <BehandlingProvider
-                    key={behandling.behandlingId}
-                    behandling={behandling}
-                    behandlingskilde={Behandlingskilde.USE_HTTP}
-                    settBehandling={behandling => {
-                        if (skalObfuskereData) {
-                            obfuskerBehandling(behandling);
-                        }
-                        settBehandlingRessurs(byggSuksessRessurs(behandling));
-                    }}
-                >
-                    <KontrollsiderProvider>
-                        <HenleggBehandlingModal />
-                        <HenleggBehandlingVeivalgModal />
-                        <BehandlingOppsett />
-                    </KontrollsiderProvider>
-                </BehandlingProvider>
-            );
-        }
-        case RessursStatus.IKKE_TILGANG:
-            return (
-                <>
-                    <PersonlinjeUtenBehandling />
-                    <GlobalAlert status="warning">
-                        <GlobalAlert.Header>
-                            <GlobalAlert.Title>Du har ikke tilgang til å se denne behandlingen.</GlobalAlert.Title>
-                        </GlobalAlert.Header>
-                    </GlobalAlert>
-                </>
-            );
-        case RessursStatus.FEILET:
-        case RessursStatus.FUNKSJONELL_FEIL:
-            return (
-                <>
-                    <PersonlinjeUtenBehandling />
-                    <GlobalAlert status="error">
-                        <GlobalAlert.Header>
-                            <GlobalAlert.Title>{behandlingRessurs.frontendFeilmelding}</GlobalAlert.Title>
-                        </GlobalAlert.Header>
-                    </GlobalAlert>
-                </>
-            );
-        default:
-            return <PersonlinjeUtenBehandling />;
+    if (behandlingRessurs.status === RessursStatus.IKKE_HENTET) {
+        return <PersonlinjeUtenBehandling />;
     }
+
+    if (behandlingRessurs.status === RessursStatus.HENTER) {
+        return (
+            <>
+                <PersonlinjeUtenBehandling />
+                <HStack gap={'space-16'} margin={'space-16'}>
+                    <Loader size={'small'} />
+                    Laster behandling...
+                </HStack>
+            </>
+        );
+    }
+
+    if (behandlingRessurs.status === RessursStatus.IKKE_TILGANG) {
+        return (
+            <>
+                <PersonlinjeUtenBehandling />
+                <GlobalAlert status={'warning'}>
+                    <GlobalAlert.Header>
+                        <GlobalAlert.Title>Du har ikke tilgang til å se denne behandlingen.</GlobalAlert.Title>
+                    </GlobalAlert.Header>
+                </GlobalAlert>
+            </>
+        );
+    }
+
+    if (
+        behandlingRessurs.status === RessursStatus.FEILET ||
+        behandlingRessurs.status === RessursStatus.FUNKSJONELL_FEIL
+    ) {
+        return (
+            <>
+                <PersonlinjeUtenBehandling />
+                <GlobalAlert status={'error'}>
+                    <GlobalAlert.Header>
+                        <GlobalAlert.Title>{behandlingRessurs.frontendFeilmelding}</GlobalAlert.Title>
+                    </GlobalAlert.Header>
+                </GlobalAlert>
+            </>
+        );
+    }
+
+    const behandling = behandlingRessurs.data;
+
+    return (
+        <BehandlingProvider
+            key={behandling.behandlingId}
+            behandling={behandling}
+            settBehandling={behandling => {
+                if (skalObfuskereData) {
+                    obfuskerBehandling(behandling);
+                }
+                settBehandlingRessurs(byggSuksessRessurs(behandling));
+            }}
+        >
+            <BrevmottakereBehandlingProvider brevmottakere={behandling.brevmottakere}>
+                <KontrollsiderProvider>
+                    <HenleggBehandlingModal />
+                    <HenleggBehandlingVeivalgModal />
+                    <BehandlingOppsett />
+                </KontrollsiderProvider>
+            </BrevmottakereBehandlingProvider>
+        </BehandlingProvider>
+    );
 }

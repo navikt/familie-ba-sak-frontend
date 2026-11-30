@@ -1,4 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { hentPersonerMedUgyldigEtterbetalingsperiode } from './hentPersonerMedUgyldigEtterbetalingsperiode';
@@ -6,6 +7,8 @@ import { hentPersonerMedUgyldigEtterbetalingsperiode } from './hentPersonerMedUg
 vi.mock('@api/client/apiClient', () => ({
     apiClient: { get: vi.fn() },
 }));
+
+const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -18,11 +21,11 @@ describe('hentPersonerMedUgyldigEtterbetalingsperiode', () => {
         vi.mocked(apiClient.get).mockResolvedValue(personer);
 
         // Act
-        const result = await hentPersonerMedUgyldigEtterbetalingsperiode(123);
+        const result = await hentPersonerMedUgyldigEtterbetalingsperiode(behandlingId);
 
         // Assert
         expect(apiClient.get).toHaveBeenCalledWith({
-            url: `/familie-ba-sak/api/behandlinger/123/personer-med-ugyldig-etterbetalingsperiode`,
+            url: `/familie-ba-sak/api/behandlinger/${behandlingId}/personer-med-ugyldig-etterbetalingsperiode`,
         });
         expect(result).toEqual(personer);
     });
@@ -32,6 +35,6 @@ describe('hentPersonerMedUgyldigEtterbetalingsperiode', () => {
         vi.mocked(apiClient.get).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(hentPersonerMedUgyldigEtterbetalingsperiode(123)).rejects.toThrow();
+        await expect(hentPersonerMedUgyldigEtterbetalingsperiode(behandlingId)).rejects.toThrow();
     });
 });

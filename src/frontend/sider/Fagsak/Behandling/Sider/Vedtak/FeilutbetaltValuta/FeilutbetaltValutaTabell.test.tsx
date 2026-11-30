@@ -11,6 +11,7 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagFeilutbetaltValuta } from '@testutils/testdata/feilutbetaltValutaTestdata';
 import { render, TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import type { IRestFeilutbetaltValuta } from '@typer/eøs-feilutbetalt-valuta';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren, ReactNode } from 'react';
@@ -26,7 +27,7 @@ import {
 const PERIODER_URL = '/familie-ba-sak/api/feilutbetalt-valuta/behandling/:behandlingId';
 const ENKELTPERIODE_URL = '/familie-ba-sak/api/feilutbetalt-valuta/behandling/:behandlingId/periode/:id';
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 
 const periode = lagFeilutbetaltValuta({ id: 5, fom: '2024-01-01', tom: '2024-03-31', feilutbetaltBeløp: 500 });
 const annenPeriode = lagFeilutbetaltValuta({ id: 6, fom: '2024-05-01', tom: '2024-05-31', feilutbetaltBeløp: 250 });

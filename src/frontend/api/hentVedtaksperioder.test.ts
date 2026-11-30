@@ -1,5 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { hentVedtaksperioder } from '@api/hentVedtaksperioder';
+import { BehandlingId } from '@typer/behandling';
 import type { IVedtaksperiodeMedBegrunnelser } from '@typer/vedtaksperiode';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -8,6 +9,8 @@ vi.mock('@api/client/apiClient', () => ({
         get: vi.fn(),
     },
 }));
+
+const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -18,10 +21,10 @@ describe('hentVedtaksperioder', () => {
         const vedtaksperioder: IVedtaksperiodeMedBegrunnelser[] = [];
         vi.mocked(apiClient.get).mockResolvedValue(vedtaksperioder);
 
-        const result = await hentVedtaksperioder(123);
+        const result = await hentVedtaksperioder(behandlingId);
 
         expect(apiClient.get).toHaveBeenCalledWith({
-            url: '/familie-ba-sak/api/vedtaksperioder/behandling/123/hent-vedtaksperioder',
+            url: `/familie-ba-sak/api/vedtaksperioder/behandling/${behandlingId}/hent-vedtaksperioder`,
         });
         expect(result).toBe(vedtaksperioder);
     });
@@ -29,6 +32,6 @@ describe('hentVedtaksperioder', () => {
     test('kaster feil ved avvist promise', async () => {
         vi.mocked(apiClient.get).mockRejectedValue(new Error('Noe gikk galt'));
 
-        await expect(hentVedtaksperioder(123)).rejects.toThrow('Noe gikk galt');
+        await expect(hentVedtaksperioder(behandlingId)).rejects.toThrow('Noe gikk galt');
     });
 });

@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { BehandlingId } from '@typer/behandling';
 import type { PropsWithChildren } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
@@ -20,7 +21,7 @@ function Router(entry: string) {
 
 describe('useBehandlingIdParam', () => {
     it('skal returnere behandlingId for gyldig URL sti', () => {
-        const behandlingId = 1234;
+        const behandlingId = BehandlingId.fra(1234);
         const { result } = renderHook(() => useBehandlingIdParam(), {
             wrapper: Router(`/behandling/${behandlingId}`),
         });

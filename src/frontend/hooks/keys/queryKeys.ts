@@ -1,3 +1,4 @@
+import type { IBehandling } from '@typer/behandling';
 import type { FagsakId } from '@typer/fagsak';
 
 function personQueryKey(ident: string | undefined) {
@@ -8,7 +9,8 @@ function fagsakQueryKey(fagsakId: FagsakId | undefined) {
     return ['fagsak', fagsakId] as const;
 }
 
-function behandlingQueryKey(behandlingId: number | undefined) {
+function behandlingQueryKey(behandlingEllerId: IBehandling | number | undefined) {
+    const behandlingId = typeof behandlingEllerId === 'object' ? behandlingEllerId.behandlingId : behandlingEllerId;
     return ['behandling', behandlingId] as const;
 }
 
@@ -72,6 +74,9 @@ export const queryKeys = {
 
     // Behandling
     behandling: behandlingQueryKey,
+    brevmottakere: (behandlingEllerId: IBehandling | number) => {
+        return [...behandlingQueryKey(behandlingEllerId), 'brevmottakere'] as const;
+    },
     endringstidspunkt: (behandlingId: number) => {
         return [...behandlingQueryKey(behandlingId), 'endringstidspunkt'] as const;
     },
@@ -107,6 +112,12 @@ export const queryKeys = {
     },
     simulering: (behandlingId: number) => {
         return [...behandlingQueryKey(behandlingId), 'simulering'] as const;
+    },
+    tilbakekreving: (behandlingId: number) => {
+        return [...behandlingQueryKey(behandlingId), 'tilbakekreving'] as const;
+    },
+    tilbakekrevingsvedtakMotregning: (behandlingId: number) => {
+        return [...behandlingQueryKey(behandlingId), 'tilbakekrevingsvedtak-motregning'] as const;
     },
     validerBehandlingsresultat: (behandlingId: number) => {
         return [...behandlingQueryKey(behandlingId), 'valider-behandlingsresultat'] as const;

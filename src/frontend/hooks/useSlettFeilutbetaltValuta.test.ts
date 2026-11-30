@@ -3,9 +3,12 @@ import { useSlettFeilutbetaltValuta } from '@hooks/useSlettFeilutbetaltValuta';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagFeilutbetaltValuta } from '@testutils/testdata/feilutbetaltValutaTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/slettFeilutbetaltValuta');
+
+const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -13,7 +16,7 @@ afterEach(() => {
 
 const feilutbetaltValutaPerioder = [lagFeilutbetaltValuta()];
 
-const parameters = { behandlingId: 123, feilutbetaltValutaId: 5 };
+const parameters = { behandlingId, feilutbetaltValutaId: 5 };
 
 describe('useSlettFeilutbetaltValuta', () => {
     test('skal kalle slettFeilutbetaltValuta med riktige parametere', async () => {
@@ -29,7 +32,7 @@ describe('useSlettFeilutbetaltValuta', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(slettFeilutbetaltValuta).toHaveBeenCalledWith(123, 5);
+        expect(slettFeilutbetaltValuta).toHaveBeenCalledWith(behandlingId, 5);
         expect(result.current.data).toEqual(feilutbetaltValutaPerioder);
     });
 

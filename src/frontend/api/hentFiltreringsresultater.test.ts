@@ -1,5 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { hentFiltreringsresultater } from '@api/hentFiltreringsresultater';
+import { BehandlingId } from '@typer/behandling';
 import { Filtreringsregel, type IFiltreringResultat } from '@typer/filtreringsregler';
 import { Resultat } from '@typer/vilkår';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -14,7 +15,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 
 const filtreringsresultater: IFiltreringResultat[] = [
     {

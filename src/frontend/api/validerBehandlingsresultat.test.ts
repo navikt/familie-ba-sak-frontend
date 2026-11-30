@@ -1,4 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { validerBehandlingsresultat } from './validerBehandlingsresultat';
@@ -6,6 +7,8 @@ import { validerBehandlingsresultat } from './validerBehandlingsresultat';
 vi.mock('@api/client/apiClient', () => ({
     apiClient: { get: vi.fn() },
 }));
+
+const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -17,11 +20,11 @@ describe('validerBehandlingsresultat', () => {
         vi.mocked(apiClient.get).mockResolvedValue(true);
 
         // Act
-        const result = await validerBehandlingsresultat(123);
+        const result = await validerBehandlingsresultat(behandlingId);
 
         // Assert
         expect(apiClient.get).toHaveBeenCalledWith({
-            url: `/familie-ba-sak/api/behandlinger/123/steg/behandlingsresultat/valider`,
+            url: `/familie-ba-sak/api/behandlinger/${behandlingId}/steg/behandlingsresultat/valider`,
         });
         expect(result).toBe(true);
     });
@@ -31,6 +34,6 @@ describe('validerBehandlingsresultat', () => {
         vi.mocked(apiClient.get).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(validerBehandlingsresultat(123)).rejects.toThrow();
+        await expect(validerBehandlingsresultat(behandlingId)).rejects.toThrow();
     });
 });
