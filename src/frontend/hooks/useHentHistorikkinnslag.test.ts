@@ -2,6 +2,7 @@ import { type HistorikkinnslagDto, hentHistorikkinnslag } from '@api/hentHistori
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { renderHook, waitFor } from '@testing-library/react';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { LoggType } from '@typer/logg';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -12,6 +13,8 @@ vi.mock('@hooks/useSkalObfuskereData', () => ({
     useSkalObfuskereData: vi.fn(),
 }));
 
+const behandlingId = BehandlingId.fra(123);
+
 afterEach(() => {
     vi.clearAllMocks();
 });
@@ -21,7 +24,7 @@ const historikkinnslag: HistorikkinnslagDto[] = [
         id: 1,
         opprettetAv: 'Sak Saksbehandler',
         opprettetTidspunkt: '2026-01-01T12:00:00',
-        behandlingId: 123,
+        behandlingId,
         type: LoggType.BEHANDLING_OPPRETTET,
         tittel: 'Behandling opprettet',
         rolle: 'SAKSBEHANDLER',
@@ -31,7 +34,7 @@ const historikkinnslag: HistorikkinnslagDto[] = [
         id: 2,
         opprettetAv: 'Sak Saksbehandler',
         opprettetTidspunkt: '2026-01-02T12:00:00',
-        behandlingId: 123,
+        behandlingId,
         type: LoggType.BREVMOTTAKER_LAGT_TIL_ELLER_FJERNET,
         tittel: 'Brevmottaker endret',
         rolle: 'SAKSBEHANDLER',
@@ -41,7 +44,7 @@ const historikkinnslag: HistorikkinnslagDto[] = [
         id: 3,
         opprettetAv: 'Sak Saksbehandler',
         opprettetTidspunkt: '2026-01-03T12:00:00',
-        behandlingId: 123,
+        behandlingId,
         type: LoggType.BARN_LAGT_TIL,
         tittel: 'Barn lagt til',
         rolle: 'SAKSBEHANDLER',
@@ -54,12 +57,12 @@ describe('useHentHistorikkinnslag', () => {
         vi.mocked(useSkalObfuskereData).mockReturnValue(false);
         vi.mocked(hentHistorikkinnslag).mockResolvedValue(historikkinnslag);
 
-        const { result } = renderHook(() => useHentHistorikkinnslag(123), {
+        const { result } = renderHook(() => useHentHistorikkinnslag(behandlingId), {
             wrapper: TestProviders,
         });
 
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(hentHistorikkinnslag).toHaveBeenCalledWith(123);
+        expect(hentHistorikkinnslag).toHaveBeenCalledWith(behandlingId);
         expect(result.current.data).toEqual([
             {
                 id: '1',
@@ -92,7 +95,7 @@ describe('useHentHistorikkinnslag', () => {
         vi.mocked(useSkalObfuskereData).mockReturnValue(true);
         vi.mocked(hentHistorikkinnslag).mockResolvedValue(historikkinnslag);
 
-        const { result } = renderHook(() => useHentHistorikkinnslag(123), {
+        const { result } = renderHook(() => useHentHistorikkinnslag(behandlingId), {
             wrapper: TestProviders,
         });
 
@@ -104,7 +107,7 @@ describe('useHentHistorikkinnslag', () => {
         vi.mocked(useSkalObfuskereData).mockReturnValue(false);
         vi.mocked(hentHistorikkinnslag).mockRejectedValue(new Error('Noe gikk galt'));
 
-        const { result } = renderHook(() => useHentHistorikkinnslag(123), {
+        const { result } = renderHook(() => useHentHistorikkinnslag(behandlingId), {
             wrapper: TestProviders,
         });
 

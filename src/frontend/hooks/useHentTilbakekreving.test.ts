@@ -2,11 +2,14 @@ import { hentTilbakekreving } from '@api/hentTilbakekreving';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagTilbakekreving } from '@testutils/testdata/tilbakekrevingTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useHentTilbakekreving } from './useHentTilbakekreving';
 
 vi.mock('@api/hentTilbakekreving');
+
+const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -17,17 +20,17 @@ describe('useHentTilbakekreving', () => {
         const tilbakekreving = lagTilbakekreving();
         vi.mocked(hentTilbakekreving).mockResolvedValue(tilbakekreving);
 
-        const { result } = renderHook(() => useHentTilbakekreving(123), {
+        const { result } = renderHook(() => useHentTilbakekreving(behandlingId), {
             wrapper: TestProviders,
         });
 
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(hentTilbakekreving).toHaveBeenCalledWith(123);
+        expect(hentTilbakekreving).toHaveBeenCalledWith(behandlingId);
         expect(result.current.data).toBe(tilbakekreving);
     });
 
     test('henter ikke tilbakekreving når enabled er false', () => {
-        const { result } = renderHook(() => useHentTilbakekreving(123, { enabled: false }), {
+        const { result } = renderHook(() => useHentTilbakekreving(behandlingId, { enabled: false }), {
             wrapper: TestProviders,
         });
 
@@ -38,7 +41,7 @@ describe('useHentTilbakekreving', () => {
     test('setter isError ved feil fra api-funksjon', async () => {
         vi.mocked(hentTilbakekreving).mockRejectedValue(new Error('Noe gikk galt'));
 
-        const { result } = renderHook(() => useHentTilbakekreving(123), {
+        const { result } = renderHook(() => useHentTilbakekreving(behandlingId), {
             wrapper: TestProviders,
         });
 

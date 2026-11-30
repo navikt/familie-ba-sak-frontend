@@ -2,6 +2,7 @@ import { slettVilkårResultat } from '@api/slettVilkårResultat';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BehandlingId } from '@typer/behandling';
 import type { PropsWithChildren } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -10,6 +11,8 @@ import { type Parameters, useSlettVilkårResultat } from './useSlettVilkårResul
 vi.mock('@api/slettVilkårResultat', () => ({
     slettVilkårResultat: vi.fn(),
 }));
+
+const behandlingId = BehandlingId.fra(123);
 
 function Wrapper({ children }: PropsWithChildren) {
     const queryClient = new QueryClient({
@@ -27,7 +30,7 @@ describe('useSlettVilkårResultat', () => {
     });
 
     const parameters: Parameters = {
-        behandlingId: 123,
+        behandlingId,
         vilkårResultatId: 456,
         personIdent: '12345678910',
     };
@@ -45,7 +48,7 @@ describe('useSlettVilkårResultat', () => {
 
         expect(slettVilkårResultat).toHaveBeenCalledTimes(1);
         expect(slettVilkårResultat).toHaveBeenCalledWith(
-            { behandlingId: 123, vilkårResultatId: 456 },
+            { behandlingId, vilkårResultatId: 456 },
             { personIdent: '12345678910' }
         );
     });

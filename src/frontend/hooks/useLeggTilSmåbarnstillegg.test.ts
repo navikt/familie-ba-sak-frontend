@@ -2,22 +2,25 @@ import { leggTilSmåbarnstillegg } from '@api/leggTilSmåbarnstillegg';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useLeggTilSmåbarnstillegg } from './useLeggTilSmåbarnstillegg';
 
 vi.mock('@api/leggTilSmåbarnstillegg');
 
+const behandlingId = BehandlingId.fra(123);
+
 afterEach(() => {
     vi.clearAllMocks();
 });
 
-const parameters = { behandlingId: 123, årMåned: '2025-01' };
+const parameters = { behandlingId, årMåned: '2025-01' };
 
 describe('useLeggTilSmåbarnstillegg', () => {
     test('kaller leggTilSmåbarnstillegg med riktig payload og behandlingId', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId: 123 });
+        const behandling = lagBehandling({ behandlingId });
         vi.mocked(leggTilSmåbarnstillegg).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useLeggTilSmåbarnstillegg(), {
@@ -35,7 +38,7 @@ describe('useLeggTilSmåbarnstillegg', () => {
 
     test('kaller onSuccess-callback med behandling ved vellykket mutasjon', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId: 123 });
+        const behandling = lagBehandling({ behandlingId });
         const onSuccess = vi.fn();
         vi.mocked(leggTilSmåbarnstillegg).mockResolvedValue(behandling);
 

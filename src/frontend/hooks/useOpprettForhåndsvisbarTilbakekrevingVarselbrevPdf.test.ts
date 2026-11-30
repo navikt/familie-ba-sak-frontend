@@ -1,6 +1,7 @@
 import { opprettForhåndsvisbarTilbakekrevingVarselbrev } from '@api/opprettForhåndsvisbarTilbakekrevingVarselbrev';
 import { renderHook, waitFor } from '@testing-library/react';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { opprettPdfBlob } from '@utils/blob';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -9,9 +10,10 @@ import { useOpprettForhåndsvisbarTilbakekrevingVarselbrevPdf } from './useOppre
 vi.mock('@api/opprettForhåndsvisbarTilbakekrevingVarselbrev');
 vi.mock('@utils/blob');
 
+const behandlingId = BehandlingId.fra(123);
 const bytes = 'JVBERi0xLjQK'; // base64-encodet "%PDF-1.4"
 const blob = new Blob([bytes], { type: 'application/pdf' });
-const parametere = { behandlingId: 123, payload: { fritekst: 'Fritekst' } };
+const parametere = { behandlingId, payload: { fritekst: 'Fritekst' } };
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -32,7 +34,9 @@ describe('useOpprettForhåndsvisbarTilbakekrevingVarselbrevPdf', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(opprettForhåndsvisbarTilbakekrevingVarselbrev).toHaveBeenCalledWith(123, { fritekst: 'Fritekst' });
+        expect(opprettForhåndsvisbarTilbakekrevingVarselbrev).toHaveBeenCalledWith(behandlingId, {
+            fritekst: 'Fritekst',
+        });
         expect(opprettPdfBlob).toHaveBeenCalledWith(bytes);
         expect(result.current.data).toBe(blob);
     });

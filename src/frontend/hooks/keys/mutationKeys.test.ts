@@ -1,7 +1,7 @@
 import { type MutationKey, QueryClient } from '@tanstack/react-query';
+import { BehandlingId } from '@typer/behandling';
 import { FagsakId } from '@typer/fagsak';
 import { describe, expect, test } from 'vitest';
-
 import { mutationKeys } from './mutationKeys';
 
 function lagGruppe<Id>(navn: string, lagId: (id: number) => Id, operasjoner: ((id: Id) => MutationKey)[]) {
@@ -16,7 +16,7 @@ const somTall = (id: number) => id;
 
 const grupper = [
     lagGruppe('fagsak', FagsakId.fra, [mutationKeys.forhåndsvisBrevPåFagsak, mutationKeys.sendInformasjonsbrev]),
-    lagGruppe('behandling', somTall, [
+    lagGruppe('behandling', BehandlingId.fra, [
         mutationKeys.opprettSammensattKontrollsak,
         mutationKeys.slettSammensattKontrollsak,
     ]),

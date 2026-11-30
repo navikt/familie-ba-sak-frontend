@@ -3,9 +3,12 @@ import { useKorrigerVedtak } from '@hooks/useKorrigerVedtak';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagKorrigertVedtak } from '@testutils/testdata/korrigertVedtakTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/korrigerVedtak');
+
+const behandlingId = BehandlingId.fra(1);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -16,7 +19,7 @@ const korrigertVedtak = lagKorrigertVedtak();
 const parameters = {
     vedtaksdato: '2024-01-01',
     begrunnelse: 'Begrunnelse for korrigering',
-    behandlingId: 1,
+    behandlingId,
 };
 
 describe('useKorrigerVedtak', () => {

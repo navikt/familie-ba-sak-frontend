@@ -6,6 +6,7 @@ import {
     lagSammensattKontrollsak,
 } from '@testutils/testdata/sammensattKontrollsakTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/opprettSammensattKontrollsak');
@@ -14,7 +15,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 const payload = lagOpprettSammensattKontrollsak();
 const resultat = lagSammensattKontrollsak();
 

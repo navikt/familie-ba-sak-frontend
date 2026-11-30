@@ -3,6 +3,7 @@ import { useSlettSammensattKontrollsak } from '@hooks/useSlettSammensattKontroll
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagSammensattKontrollsak } from '@testutils/testdata/sammensattKontrollsakTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/slettSammensattKontrollsak');
@@ -11,7 +12,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 const payload = lagSammensattKontrollsak({ id: 42 });
 const resultat = 42;
 

@@ -1,11 +1,14 @@
 import { apiClient } from '@api/client/apiClient';
 import { oppdaterBehandlingsresultat } from '@api/oppdaterBehandlingsresultat';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
     apiClient: { post: vi.fn() },
 }));
+
+const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -14,15 +17,15 @@ afterEach(() => {
 describe('oppdaterBehandlingsresultat', () => {
     test('skal sende POST til behandlingsresultat-steget og returnere behandlingen', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId: 123 });
+        const behandling = lagBehandling({ behandlingId });
         vi.mocked(apiClient.post).mockResolvedValue(behandling);
 
         // Act
-        const svar = await oppdaterBehandlingsresultat(123);
+        const svar = await oppdaterBehandlingsresultat(behandlingId);
 
         // Assert
         expect(apiClient.post).toHaveBeenCalledWith({
-            url: '/familie-ba-sak/api/behandlinger/123/steg/behandlingsresultat',
+            url: `/familie-ba-sak/api/behandlinger/${behandlingId}/steg/behandlingsresultat`,
         });
         expect(svar).toEqual(behandling);
     });
@@ -32,6 +35,6 @@ describe('oppdaterBehandlingsresultat', () => {
         vi.mocked(apiClient.post).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(oppdaterBehandlingsresultat(123)).rejects.toThrow('Noe gikk galt');
+        await expect(oppdaterBehandlingsresultat(behandlingId)).rejects.toThrow('Noe gikk galt');
     });
 });

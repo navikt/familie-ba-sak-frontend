@@ -2,11 +2,14 @@ import { hentTilbakekrevingsvedtakMotregning } from '@api/hentTilbakekrevingsved
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagTilbakekrevingsvedtakMotregning } from '@testutils/testdata/tilbakekrevingsvedtakMotregningTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useHentTilbakekrevingsvedtakMotregning } from './useHentTilbakekrevingsvedtakMotregning';
 
 vi.mock('@api/hentTilbakekrevingsvedtakMotregning');
+
+const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -17,19 +20,19 @@ describe('useHentTilbakekrevingsvedtakMotregning', () => {
         const tilbakekrevingsvedtakMotregning = lagTilbakekrevingsvedtakMotregning();
         vi.mocked(hentTilbakekrevingsvedtakMotregning).mockResolvedValue(tilbakekrevingsvedtakMotregning);
 
-        const { result } = renderHook(() => useHentTilbakekrevingsvedtakMotregning(123), {
+        const { result } = renderHook(() => useHentTilbakekrevingsvedtakMotregning(behandlingId), {
             wrapper: TestProviders,
         });
 
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(hentTilbakekrevingsvedtakMotregning).toHaveBeenCalledWith(123);
+        expect(hentTilbakekrevingsvedtakMotregning).toHaveBeenCalledWith(behandlingId);
         expect(result.current.data).toBe(tilbakekrevingsvedtakMotregning);
     });
 
     test('setter isError ved feil fra api-funksjon', async () => {
         vi.mocked(hentTilbakekrevingsvedtakMotregning).mockRejectedValue(new Error('Noe gikk galt'));
 
-        const { result } = renderHook(() => useHentTilbakekrevingsvedtakMotregning(123), {
+        const { result } = renderHook(() => useHentTilbakekrevingsvedtakMotregning(behandlingId), {
             wrapper: TestProviders,
         });
 

@@ -4,10 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
 import { lagVedtaksperiodeMedBegrunnelser } from '@testutils/testdata/vedtaksperiodeTestdata';
-import { Behandlingstype, BehandlingÅrsak } from '@typer/behandling';
+import { BehandlingId, Behandlingstype, BehandlingÅrsak } from '@typer/behandling';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TilGodkjenning } from './TilGodkjenning';
+
+const behandlingId = BehandlingId.fra(2);
 
 const {
     useBehandlingContextMock,
@@ -269,14 +271,14 @@ describe('TilGodkjenning', () => {
         });
 
         render(<TilGodkjenning settFeilmelding={settFeilmeldingMock} />);
-        const oppdatertBehandling = lagBehandling({ behandlingId: 2 });
+        const oppdatertBehandling = lagBehandling({ behandlingId });
 
         // Act
         await onSuccessCallback?.(oppdatertBehandling);
 
         // Assert
         expect(invalidateQueriesMock).toHaveBeenCalled();
-        expect(setQueryDataMock).toHaveBeenCalledWith(queryKeys.behandling(2), oppdatertBehandling);
+        expect(setQueryDataMock).toHaveBeenCalledWith(queryKeys.behandling(behandlingId), oppdatertBehandling);
         expect(settÅpenBehandlingMock).toHaveBeenCalled();
         expect(åpneModalMock).toHaveBeenCalled();
     });

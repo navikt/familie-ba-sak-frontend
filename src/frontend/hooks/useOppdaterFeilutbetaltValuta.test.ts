@@ -3,9 +3,12 @@ import { useOppdaterFeilutbetaltValuta } from '@hooks/useOppdaterFeilutbetaltVal
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagFeilutbetaltValuta } from '@testutils/testdata/feilutbetaltValutaTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/oppdaterFeilutbetaltValuta');
+
+const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -19,7 +22,7 @@ const payload: OppdaterFeilutbetaltValutaPayload = {
     feilutbetaltBeløp: 1000,
 };
 
-const parameters = { behandlingId: 123, feilutbetaltValutaId: 5, payload };
+const parameters = { behandlingId, feilutbetaltValutaId: 5, payload };
 
 describe('useOppdaterFeilutbetaltValuta', () => {
     test('skal kalle oppdaterFeilutbetaltValuta med riktige parametere', async () => {
@@ -33,7 +36,7 @@ describe('useOppdaterFeilutbetaltValuta', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(oppdaterFeilutbetaltValuta).toHaveBeenCalledWith(123, 5, payload);
+        expect(oppdaterFeilutbetaltValuta).toHaveBeenCalledWith(behandlingId, 5, payload);
         expect(result.current.data).toEqual(feilutbetaltValutaPerioder);
     });
 

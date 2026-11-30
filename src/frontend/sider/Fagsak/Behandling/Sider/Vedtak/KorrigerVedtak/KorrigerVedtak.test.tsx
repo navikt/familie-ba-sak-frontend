@@ -11,6 +11,7 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagKorrigertVedtak } from '@testutils/testdata/korrigertVedtakTestdata';
 import { render, TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import type { IRestKorrigertVedtak } from '@typer/vedtak';
 import { delay, HttpResponse, http } from 'msw';
 import { type PropsWithChildren, useState } from 'react';
@@ -23,7 +24,7 @@ import { KorrigerVedtakModal } from './KorrigerVedtakModal';
 
 const KORRIGERT_VEDTAK_URL = '/familie-ba-sak/api/korrigertvedtak/behandling/:behandlingId';
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 
 const korrigertVedtak = lagKorrigertVedtak({ vedtaksdato: '2024-02-01', begrunnelse: 'Feil i tidligere vedtak' });
 

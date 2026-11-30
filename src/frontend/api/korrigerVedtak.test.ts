@@ -1,6 +1,7 @@
 import { apiClient } from '@api/client/apiClient';
 import { type KorrigerVedtakPayload, korrigerVedtak } from '@api/korrigerVedtak';
 import { lagKorrigertVedtak } from '@testutils/testdata/korrigertVedtakTestdata';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -18,7 +19,7 @@ const payload: KorrigerVedtakPayload = {
     begrunnelse: 'Begrunnelse for korrigering',
 };
 
-const behandlingId = 1;
+const behandlingId = BehandlingId.fra(1);
 const korrigertVedtak = lagKorrigertVedtak();
 
 describe('korrigerVedtak', () => {
