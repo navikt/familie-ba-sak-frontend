@@ -154,5 +154,7 @@ test.describe('Vilkårsvurdering', () => {
 
         await expect(page).toHaveURL(/\/fagsak\/1\/1\/tilkjent-ytelse$/);
         await expect(page.getByRole('heading', { name: 'Behandlingsresultat' })).toBeVisible();
+        // Personmenyen hører til vilkårsvurderingen og vises ikke på de andre stegene
+        await expect(page.getByRole('navigation', { name: 'Personer i behandlingen' })).toBeHidden();
     });
 });

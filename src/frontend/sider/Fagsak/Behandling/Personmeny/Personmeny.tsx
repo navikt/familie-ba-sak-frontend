@@ -33,7 +33,7 @@ import { Statusikon } from './Statusikon';
 export function Personmeny() {
     const fagsakId = useFagsakId();
     const behandling = useBehandling();
-    const { pathname, hash } = useLocation();
+    const { hash } = useLocation();
 
     const [ekspanderingOverstyrt, settEkspanderingOverstyrt] = useState<Record<string, boolean>>({});
 
@@ -43,9 +43,8 @@ export function Personmeny() {
     );
 
     const vilkårsvurderingPath = `/fagsak/${fagsakId}/${behandling.behandlingId}/${sider.VILKÅRSVURDERING.href}`;
-    const erPåVilkårsvurdering = pathname.endsWith(sider.VILKÅRSVURDERING.href);
     const kanNavigere = erSidenAktiv(sider.VILKÅRSVURDERING, behandling);
-    const valgtIndex = erPåVilkårsvurdering ? finnValgtPersonIndex(hash, vilkårsvurdering) : undefined;
+    const valgtIndex = finnValgtPersonIndex(hash, vilkårsvurdering);
 
     function lenke(anker: string, className: string, children: ReactNode) {
         if (!kanNavigere) {

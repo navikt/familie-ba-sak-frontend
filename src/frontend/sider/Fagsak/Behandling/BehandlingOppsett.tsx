@@ -8,7 +8,7 @@ import { Behandlingshandlinger } from '@komponenter/Saklinje/Behandlingshandling
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { Box, HStack, VStack } from '@navikt/ds-react';
 import classNames from 'classnames';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 
 import Styles from './Behandling.module.css';
 import { Høyremeny } from './Høyremeny/Høyremeny';
@@ -16,6 +16,7 @@ import { TabContextProvider } from './Høyremeny/TabContextProvider';
 import { TotrinnskontrollModalContextProvider } from './Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { Oppgavemeny } from './Oppgavemeny/Oppgavemeny';
 import { Personmeny } from './Personmeny/Personmeny';
+import { sider } from './Sider/sider';
 import { Stegvelger } from './Stegvelger/Stegvelger';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
 import { Venstremeny } from './Venstremeny/Venstremeny';
@@ -53,12 +54,15 @@ function DagensOppsett() {
 
 /**
  * Konsept 2 og 3: personlinjen med behandlingens handlinger og stegene øverst. Venstremenyen viser personer
- * (konsept 2) eller oppgaver (konsept 3).
+ * (konsept 2) eller oppgaver (konsept 3), og vises bare på vilkårsvurderingen.
  */
 function NyttOppsett({ konsept }: { konsept: Konsept }) {
     const behandling = useBehandling();
     const fagsak = useFagsak();
     const bruker = useBruker();
+    const { pathname } = useLocation();
+
+    const erPåVilkårsvurdering = pathname.endsWith(sider.VILKÅRSVURDERING.href);
 
     return (
         <HStack className={Styles.skrollbarStack} wrap={false}>
@@ -72,7 +76,7 @@ function NyttOppsett({ konsept }: { konsept: Konsept }) {
                     </Box>
                 )}
                 <HStack className={Styles.skrollbarStack} wrap={false}>
-                    {behandling.personResultater.length > 0 && (
+                    {erPåVilkårsvurdering && behandling.personResultater.length > 0 && (
                         <Box className={Styles.venstreKolonne}>
                             {konsept === Konsept.KONSEPT_3 ? <Oppgavemeny /> : <Personmeny />}
                         </Box>

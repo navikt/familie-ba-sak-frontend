@@ -108,7 +108,7 @@ function lagGruppe(
 export function Oppgavemeny() {
     const fagsakId = useFagsakId();
     const behandling = useBehandling();
-    const { pathname, hash } = useLocation();
+    const { hash } = useLocation();
 
     const [erÅpen, settErÅpen] = useVenstremeny();
     const [visning, settVisning] = useState(Visning.OPPGAVER);
@@ -129,7 +129,7 @@ export function Oppgavemeny() {
 
     const vilkårsvurderingPath = `/fagsak/${fagsakId}/${behandling.behandlingId}/${sider.VILKÅRSVURDERING.href}`;
     const kanNavigere = erSidenAktiv(sider.VILKÅRSVURDERING, behandling);
-    const aktivtAnker = pathname.endsWith(sider.VILKÅRSVURDERING.href) ? dekodAnker(hash.replace(/^#/, '')) : '';
+    const aktivtAnker = dekodAnker(hash.replace(/^#/, ''));
 
     const alleElementer = grupper.flatMap(gruppe => gruppe.elementer);
     const antallOppgaver = alleElementer.filter(element => element.erOppgave).length;
