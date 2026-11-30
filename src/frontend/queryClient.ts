@@ -28,6 +28,9 @@ function invaliderQueriesSomAvhengerAvBehandling(queryClient: QueryClient, behan
     queryClient.invalidateQueries({
         queryKey: queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId),
     });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.totrinnskontroll(behandling.behandlingId),
+    });
 }
 
 /**
