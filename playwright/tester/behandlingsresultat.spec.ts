@@ -1,5 +1,7 @@
 import { byggFunksjonellFeilRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { Locator } from '@playwright/test';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { PersonTestdata } from '@testutils/testdata/personTestdata';
 import { BehandlingSteg } from '@typer/behandling';
 import { YtelseType } from '@typer/beregning';
@@ -19,6 +21,8 @@ import {
 } from '../behandlingsdata';
 import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
+
+const endretUtbetalingAndelId = 3;
 
 const BEHANDLINGSRESULTAT_STEG_URL = encodeURI(
     '/familie-ba-sak/api/behandlinger/:behandlingId/steg/behandlingsresultat'
@@ -62,7 +66,7 @@ test.describe('Behandlingsresultat', () => {
         const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT));
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse`);
 
         await expect(page.getByRole('heading', { name: 'Behandlingsresultat', level: 1 })).toBeVisible();
         await expect(
@@ -75,7 +79,7 @@ test.describe('Behandlingsresultat', () => {
 
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/simulering$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/simulering$`));
         await expect(page.getByRole('heading', { name: 'Simulering', level: 1 })).toBeVisible();
     });
 
@@ -91,7 +95,7 @@ test.describe('Behandlingsresultat', () => {
             ...behandlingsmock.handlers
         );
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse`);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
         await expect(page.getByText(UFULLSTENDIG_ENDRET_UTBETALING)).toBeVisible();
@@ -106,7 +110,9 @@ test.describe('Behandlingsresultat', () => {
                 HttpResponse.json(
                     byggSuksessRessurs(
                         behandlingsmock.oppdater({
-                            endretUtbetalingAndeler: [{ id: 1, personIdenter: [], erTilknyttetAndeler: false }],
+                            endretUtbetalingAndeler: [
+                                { id: endretUtbetalingAndelId, personIdenter: [], erTilknyttetAndeler: false },
+                            ],
                         })
                     )
                 )
@@ -126,7 +132,7 @@ test.describe('Behandlingsresultat', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse`);
         await page.getByRole('button', { name: 'Endre utbetalingsperiode' }).click();
 
         const skjema = page.locator('form').filter({ has: page.getByLabel('Velg hvem det gjelder') });
@@ -147,12 +153,15 @@ test.describe('Behandlingsresultat', () => {
 
         const lagreRequest = page.waitForRequest(
             request =>
-                request.method() === 'PUT' && request.url().endsWith('/familie-ba-sak/api/endretutbetalingandel/1/1')
+                request.method() === 'PUT' &&
+                request
+                    .url()
+                    .endsWith(`/familie-ba-sak/api/endretutbetalingandel/${BEHANDLING_ID}/${endretUtbetalingAndelId}`)
         );
         await skjema.getByRole('button', { name: 'Bekreft' }).click();
 
         expect((await lagreRequest).postDataJSON()).toEqual({
-            id: 1,
+            id: endretUtbetalingAndelId,
             personIdenter: [BARN_IDENT],
             prosent: 50,
             fom: '2020-03',
@@ -176,7 +185,7 @@ test.describe('Behandlingsresultat', () => {
         );
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse`);
 
         const tidslinjerader = page.locator('.tidslinjerad');
         await expect(tidslinjerader).toHaveCount(2);

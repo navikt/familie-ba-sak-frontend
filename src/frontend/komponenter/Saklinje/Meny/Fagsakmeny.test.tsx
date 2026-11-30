@@ -12,7 +12,7 @@ import type { BrevmottakerFagsak } from '@typer/brevmottaker';
 import type { PropsWithChildren } from 'react';
 import { Route, Routes } from 'react-router';
 import { describe, expect } from 'vitest';
-import { FagsakTestdata } from '../../../testutils/testdata/fagsakTestdata';
+import { FAGSAK_ID, FagsakTestdata } from '../../../testutils/testdata/fagsakTestdata';
 import { PersonTestdata } from '../../../testutils/testdata/personTestdata';
 import { OpprettFagsakModal } from '../../Modal/fagsak/OpprettFagsakModal';
 import { Fagsakmeny } from './Fagsakmeny';
@@ -30,7 +30,11 @@ interface WrapperProps extends PropsWithChildren {
     brevmottakere?: BrevmottakerFagsak[];
 }
 
-function Wrapper({ initialEntries = [{ pathname: '/fagsak/1' }], brevmottakere = [], children }: WrapperProps) {
+function Wrapper({
+    initialEntries = [{ pathname: `/fagsak/${FAGSAK_ID}` }],
+    brevmottakere = [],
+    children,
+}: WrapperProps) {
     return (
         <TestProviders initialEntries={initialEntries}>
             <FagsakProvider fagsak={FagsakTestdata.lagFagsak()}>
@@ -71,7 +75,7 @@ describe('Fagsakmeny', () => {
 
     test('skal vise de korrekte knappene når man trykker på menyen når man ikke er på dokumentsiden', async () => {
         const { screen, user } = render(<Fagsakmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1' }]} />,
+            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}` }]} />,
         });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
@@ -85,7 +89,9 @@ describe('Fagsakmeny', () => {
 
     test('skal vise de korrekte knappene når man trykker på menyen når man er på dokumentsiden', async () => {
         const { screen, user } = render(<Fagsakmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1/dokumentutsending' }]} />,
+            wrapper: props => (
+                <Wrapper {...props} initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/dokumentutsending` }]} />
+            ),
         });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
@@ -123,7 +129,7 @@ describe('Fagsakmeny', () => {
 
     test('skal kunne navigere til dokumentutsending', async () => {
         const { screen, user } = render(<Fagsakmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1' }]} />,
+            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}` }]} />,
         });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
@@ -137,7 +143,9 @@ describe('Fagsakmeny', () => {
 
     test('skal kunne åpne brevmottakerdialog fra menyen', async () => {
         const { screen, user } = render(<Fagsakmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1/dokumentutsending' }]} />,
+            wrapper: props => (
+                <Wrapper {...props} initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/dokumentutsending` }]} />
+            ),
         });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
@@ -154,7 +162,7 @@ describe('Fagsakmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/dokumentutsending' }]}
+                    initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/dokumentutsending` }]}
                     brevmottakere={[lagBrevmottakerFagsak()]}
                 />
             ),

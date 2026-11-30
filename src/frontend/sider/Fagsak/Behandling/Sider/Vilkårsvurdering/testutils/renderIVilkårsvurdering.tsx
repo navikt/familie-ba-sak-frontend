@@ -2,7 +2,7 @@ import { Table } from '@navikt/ds-react';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { EkspanderbareVilkårResultatRaderProvider } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårResultatRaderContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '@testutils/testrender';
 import type { IBehandling } from '@typer/behandling';
 import type { ReactElement, ReactNode } from 'react';
@@ -13,7 +13,9 @@ interface Options {
 
 function Wrapper({ behandling, children }: { behandling: IBehandling; children: ReactNode }) {
     return (
-        <TestProviders initialEntries={[{ pathname: `/fagsak/1/${behandling.behandlingId}/vilkaarsvurdering` }]}>
+        <TestProviders
+            initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/${behandling.behandlingId}/vilkaarsvurdering` }]}
+        >
             <FagsakProvider fagsak={lagFagsak()}>
                 <BehandlingProvider behandling={behandling}>
                     <EkspanderbareVilkårResultatRaderProvider>

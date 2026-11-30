@@ -1,5 +1,6 @@
 import { byggFeiletRessurs, byggFunksjonellFeilRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
-import { BehandlingTestdata } from '@testutils/testdata/behandlingTestdata';
+import { BEHANDLING_ID, BehandlingTestdata } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { PersonResultatTestdata } from '@testutils/testdata/personResultatTestdata';
 import { PersonTestdata } from '@testutils/testdata/personTestdata';
 import { VedtaksperiodeTestdata } from '@testutils/testdata/vedtaksperiodeTestdata';
@@ -73,7 +74,7 @@ test.describe('Registrer søknad', () => {
             })
         );
 
-        await page.goto('/fagsak/1/1/registrer-soknad');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/registrer-soknad`);
         await expect(page.getByRole('heading', { name: 'Registrer opplysninger fra søknaden' })).toBeVisible();
     });
 
@@ -104,7 +105,7 @@ test.describe('Registrer søknad', () => {
             },
             bekreftEndringerViaFrontend: false,
         });
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vilkaarsvurdering$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering$`));
         await expect(page.getByRole('heading', { name: 'Vilkårsvurdering', level: 1 })).toBeVisible();
     });
 
@@ -147,7 +148,7 @@ test.describe('Registrer søknad', () => {
         expect((await registrerRequest).postDataJSON()).toMatchObject({
             søknad: { barnaMedOpplysninger: [{ ident: BARN_IDENT, inkludertISøknaden: false }] },
         });
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vilkaarsvurdering$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering$`));
     });
 
     test('skal vise feilmelding når utbetalingene på fagsaken ikke kan hentes', async ({ page, apiMock }) => {
@@ -185,7 +186,7 @@ test.describe('Registrer søknad', () => {
 
         await modal.getByRole('button', { name: 'Ja' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vilkaarsvurdering$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering$`));
         expect(mottatteBekreftelser).toEqual([false, true]);
     });
 });

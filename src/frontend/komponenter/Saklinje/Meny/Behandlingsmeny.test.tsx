@@ -8,9 +8,9 @@ import { BrevmottakereBehandlingProvider } from '@sider/Fagsak/Behandling/Brevmo
 import { BrevmottakereFagsakProvider } from '@sider/Fagsak/BrevmottakereFagsakContext';
 import { BrukerProvider } from '@sider/Fagsak/BrukerContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
-import { lagBehandling, lagVisningBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BEHANDLING_ID, lagBehandling, lagVisningBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagPerson } from '@testutils/testdata/personTestdata';
 import { render, TestProviders } from '@testutils/testrender';
 import {
@@ -46,7 +46,7 @@ interface WrapperProps extends PropsWithChildren {
 }
 
 function Wrapper({
-    initialEntries = [{ pathname: '/fagsak/1/1/registrer-soknad' }],
+    initialEntries = [{ pathname: `/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/registrer-soknad` }],
     behandling = lagBehandling({ årsak: BehandlingÅrsak.NYE_OPPLYSNINGER, steg: BehandlingSteg.VILKÅRSVURDERING }),
     fagsak = lagFagsak({ behandlinger: [lagVisningBehandling({ behandlingId: behandling?.behandlingId })] }),
     brevmottakere = [],
@@ -128,7 +128,7 @@ describe('Behandlingsmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/1/tilkjent-ytelse' }]}
+                    initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse` }]}
                     behandling={lagBehandling({
                         årsak: BehandlingÅrsak.SØKNAD,
                         steg: BehandlingSteg.BEHANDLINGSRESULTAT,
@@ -147,7 +147,7 @@ describe('Behandlingsmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/1/tilkjent-ytelse' }]}
+                    initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse` }]}
                     behandling={lagBehandling({
                         type: Behandlingstype.REVURDERING,
                         årsak: BehandlingÅrsak.KLAGE,
@@ -169,7 +169,7 @@ describe('Behandlingsmeny', () => {
                 wrapper: props => (
                     <Wrapper
                         {...props}
-                        initialEntries={[{ pathname: '/fagsak/1/1/tilkjent-ytelse' }]}
+                        initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse` }]}
                         behandling={lagBehandling({
                             type: Behandlingstype.REVURDERING,
                             årsak,
@@ -190,7 +190,7 @@ describe('Behandlingsmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/1/vilkaarsvurdering' }]}
+                    initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering` }]}
                     behandling={lagBehandling({
                         årsak: BehandlingÅrsak.SØKNAD,
                         steg: BehandlingSteg.VILKÅRSVURDERING,
@@ -209,7 +209,7 @@ describe('Behandlingsmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/1/tilkjent-ytelse' }]}
+                    initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse` }]}
                     behandling={lagBehandling({
                         årsak: BehandlingÅrsak.SØKNAD,
                         steg: BehandlingSteg.BEHANDLINGSRESULTAT,
@@ -250,7 +250,12 @@ describe('Behandlingsmeny', () => {
 
     test('skal kunne navigere til dokumentutsending', async () => {
         const { screen, user } = render(<Behandlingsmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1/1/registrer-soknad' }]} />,
+            wrapper: props => (
+                <Wrapper
+                    {...props}
+                    initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/registrer-soknad` }]}
+                />
+            ),
         });
 
         const meny = screen.getByRole('button', { name: 'Meny' });

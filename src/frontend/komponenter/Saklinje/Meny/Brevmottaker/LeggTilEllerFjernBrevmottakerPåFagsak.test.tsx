@@ -6,7 +6,7 @@ import { ActionMenu } from '@navikt/ds-react';
 import { BrevmottakereFagsakProvider } from '@sider/Fagsak/BrevmottakereFagsakContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
 import { lagBrevmottakerFagsak } from '@testutils/testdata/brevmottakerTestdata';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '@testutils/testrender';
 import type { BrevmottakerFagsak } from '@typer/brevmottaker';
 import { FagsakStatus, type IMinimalFagsak } from '@typer/fagsak';
@@ -26,7 +26,7 @@ function DialogStatus() {
 }
 
 function Wrapper({
-    pathname = '/fagsak/1/dokumentutsending',
+    pathname = `/fagsak/${FAGSAK_ID}/dokumentutsending`,
     fagsak = lagFagsak(),
     brevmottakere = [],
     children,
@@ -69,7 +69,7 @@ describe('LeggTilEllerFjernBrevmottakerPåFagsak', () => {
 
     test('skal ikke rendre komponent hvis man ikke er på dokumentutsending', () => {
         const { screen } = render(<LeggTilEllerFjernBrevmottakerPåFagsak />, {
-            wrapper: props => <Wrapper {...props} pathname={'/fagsak/1/saksoversikt'} />,
+            wrapper: props => <Wrapper {...props} pathname={`/fagsak/${FAGSAK_ID}/saksoversikt`} />,
         });
         expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
     });

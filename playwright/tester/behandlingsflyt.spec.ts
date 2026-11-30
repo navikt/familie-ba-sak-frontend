@@ -1,5 +1,6 @@
 import { byggSuksessRessurs } from '@navikt/familie-typer';
-import { FagsakTestdata } from '@testutils/testdata/fagsakTestdata';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID, FagsakTestdata } from '@testutils/testdata/fagsakTestdata';
 import { PersonTestdata } from '@testutils/testdata/personTestdata';
 import { BehandlingStatus, BehandlingSteg } from '@typer/behandling';
 import { FagsakStatus } from '@typer/fagsak';
@@ -59,7 +60,7 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
     apiMock.use(søkerMedBarn, ...behandlingsmock.handlers, ...vedtaksperiodemock.handlers);
 
     await test.step('Opprett førstegangsbehandling', async () => {
-        await page.goto('/fagsak/1/saksoversikt');
+        await page.goto(`/fagsak/${FAGSAK_ID}/saksoversikt`);
         await page.getByRole('button', { name: 'Meny' }).click();
         await page.getByRole('menuitem', { name: 'Opprett behandling' }).click();
 
@@ -69,7 +70,7 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
         await modal.getByLabel('Søknad mottatt dato').fill(format(new Date(), 'dd.MM.yyyy'));
         await modal.getByRole('button', { name: 'Bekreft' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/registrer-soknad$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/registrer-soknad$`));
     });
 
     await test.step('Registrer søknad', async () => {
@@ -77,7 +78,7 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
         await page.getByRole('radio', { name: 'Bokmål' }).check();
         await page.getByRole('button', { name: 'Bekreft og fortsett' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vilkaarsvurdering$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering$`));
     });
 
     await test.step('Vurder vilkår', async () => {
@@ -89,21 +90,21 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
 
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/tilkjent-ytelse$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse$`));
     });
 
     await test.step('Kontroller behandlingsresultat', async () => {
         await expect(page.getByText(/^2\s012 kr$/)).toHaveCount(2);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/simulering$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/simulering$`));
     });
 
     await test.step('Kontroller simulering', async () => {
         await expect(page.getByText('Det er ingen etterbetaling, feilutbetaling eller neste utbetaling')).toBeVisible();
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vedtak$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak$`));
     });
 
     await test.step('Begrunn vedtaket og send det til godkjenning', async () => {
@@ -120,7 +121,7 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
 
     await test.step('Beslutter kontrollerer og godkjenner vedtaket', async () => {
         apiMock.use(innloggetSomBeslutter);
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak`);
 
         const totrinnskontroll = page
             .locator('form')

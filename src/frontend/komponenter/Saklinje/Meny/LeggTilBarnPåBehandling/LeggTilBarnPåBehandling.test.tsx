@@ -3,8 +3,8 @@ import type { PropsWithChildren } from 'react';
 import { describe, expect } from 'vitest';
 import { BehandlingProvider } from '../../../../sider/Fagsak/Behandling/BehandlingContext';
 import { FagsakProvider } from '../../../../sider/Fagsak/FagsakContext';
-import { lagBehandling } from '../../../../testutils/testdata/behandlingTestdata';
-import { lagFagsak } from '../../../../testutils/testdata/fagsakTestdata';
+import { BEHANDLING_ID, lagBehandling } from '../../../../testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID, lagFagsak } from '../../../../testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '../../../../testutils/testrender';
 import {
     BehandlingStatus,
@@ -32,7 +32,7 @@ function Wrapper({
     children,
 }: WrapperProps) {
     return (
-        <TestProviders initialEntries={[{ pathname: '/fagsak/1/1/vilkaarsvurdering' }]}>
+        <TestProviders initialEntries={[{ pathname: `/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering` }]}>
             <FagsakProvider fagsak={fagsak}>
                 <BehandlingProvider behandling={behandling}>
                     <ActionMenu open={true}>

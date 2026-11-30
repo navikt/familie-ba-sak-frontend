@@ -35,6 +35,7 @@ export interface Behandlingsmock {
 
 /**
  * - `fagsak`: fagsaken behandlingen hører til. Behandlingen legges inn i (eller erstatter) fagsakens behandlinger.
+ *   Standard er en fagsak uten andre behandlinger, slik at den mockede behandlingen er den eneste.
  * - `opprettes`: behandlingen finnes ikke på fagsaken før appen har kalt `POST /behandlinger`.
  * - `etterSteg`: endringer som legges på behandlingen etter at backend har tatt imot et stegkall, i tillegg til nytt
  *   steg.
@@ -55,7 +56,11 @@ interface Valg {
  */
 export function lagBehandlingsmock(
     startbehandling: IBehandling,
-    { fagsak = lagFagsak(), opprettes = false, etterSteg = {} }: Valg = {}
+    {
+        fagsak = lagFagsak({ id: startbehandling.fagsakId, behandlinger: [] }),
+        opprettes = false,
+        etterSteg = {},
+    }: Valg = {}
 ): Behandlingsmock {
     let behandling = startbehandling;
     let erOpprettet = !opprettes;

@@ -2,11 +2,14 @@ import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { FagsakDeltagerTestdata } from '@testutils/testdata/fagsakDeltagerTestdata';
 import { FagsakTestdata } from '@testutils/testdata/fagsakTestdata';
 import generator from '@testutils/testverktøy/fnr/fnr-generator';
+import { FagsakId } from '@typer/fagsak';
 import { HttpResponse, http } from 'msw';
 
 import { expect, test } from '../fixtures';
 
 const gyldigFnr = generator(new Date('1990-05-17')).next().value as string;
+const fagsakId = FagsakId.fra(42);
+const opprettetFagsakId = FagsakId.fra(2);
 
 test.describe('Personsøk', () => {
     test.beforeEach(async ({ page }) => {
@@ -37,7 +40,7 @@ test.describe('Personsøk', () => {
                         FagsakDeltagerTestdata.lagFagsakDeltager({
                             ident: gyldigFnr,
                             navn: 'Søker Søkersen',
-                            fagsakId: 42,
+                            fagsakId,
                         }),
                     ])
                 )
@@ -50,7 +53,7 @@ test.describe('Personsøk', () => {
 
         await page.getByText(/Søker Søkersen/).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/42\/saksoversikt$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${fagsakId}/saksoversikt$`));
         await expect(page.getByRole('heading', { name: 'Saksoversikt' })).toBeVisible();
     });
 
@@ -74,7 +77,7 @@ test.describe('Personsøk', () => {
                 HttpResponse.json(
                     byggSuksessRessurs(
                         FagsakTestdata.lagFagsak({
-                            id: 2,
+                            id: opprettetFagsakId,
                             søkerFødselsnummer: gyldigFnr,
                             behandlinger: [],
                         })
@@ -101,6 +104,6 @@ test.describe('Personsøk', () => {
             skjermetBarnSøker: null,
         });
         await expect(modal).toBeHidden();
-        await expect(page).toHaveURL(/\/fagsak\/2\/saksoversikt$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${opprettetFagsakId}/saksoversikt$`));
     });
 });

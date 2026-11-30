@@ -1,3 +1,5 @@
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { BehandlingStatus, BehandlingSteg } from '@typer/behandling';
 import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 
@@ -6,7 +8,7 @@ import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
 import { KONTROLLSIDER, kontrollerAlleSider } from '../kontrollsider';
 
-const IVERKSETT_VEDTAK_URL = '/familie-ba-sak/api/behandlinger/1/steg/iverksett-vedtak';
+const IVERKSETT_VEDTAK_URL = `/familie-ba-sak/api/behandlinger/${BEHANDLING_ID}/steg/iverksett-vedtak`;
 const KONTROLLERTE_SIDER = KONTROLLSIDER.map(side => side.navn);
 
 function lagBehandlingSendtTilBeslutter() {
@@ -26,7 +28,7 @@ test.describe('Totrinnskontroll', () => {
         const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter());
         apiMock.use(innloggetSomBeslutter, ...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak`);
 
         const totrinnskontroll = page
             .locator('form')
@@ -67,7 +69,7 @@ test.describe('Totrinnskontroll', () => {
         const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter());
         apiMock.use(innloggetSomBeslutter, ...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak`);
         await kontrollerAlleSider(page);
 
         const totrinnskontroll = page
@@ -99,7 +101,7 @@ test.describe('Totrinnskontroll', () => {
         const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter());
         apiMock.use(...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak`);
 
         const totrinnskontroll = page
             .locator('form')

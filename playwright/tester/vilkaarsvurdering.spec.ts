@@ -1,4 +1,6 @@
 import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { BehandlingSteg } from '@typer/behandling';
 import { Regelverk, Resultat, VilkårType } from '@typer/vilkår';
 import { HttpResponse, http } from 'msw';
@@ -14,14 +16,14 @@ import {
 import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
 
-const VILKÅRSVURDERING_STEG_URL = encodeURI('/familie-ba-sak/api/behandlinger/1/steg/vilkårsvurdering');
+const VILKÅRSVURDERING_STEG_URL = encodeURI(`/familie-ba-sak/api/behandlinger/${BEHANDLING_ID}/steg/vilkårsvurdering`);
 
 test.describe('Vilkårsvurdering', () => {
     test('skal vise vilkårene for søker og barn', async ({ page, apiMock }) => {
         const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING));
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering`);
 
         await expect(page.getByRole('heading', { name: 'Vilkårsvurdering', level: 1 })).toBeVisible();
         await expect(page.getByRole('heading', { name: new RegExp(`^${SØKER_NAVN}`) })).toBeVisible();
@@ -51,7 +53,7 @@ test.describe('Vilkårsvurdering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering`);
 
         await expect(page.getByText('Saken ble migrert fra Infotrygd: 01.02.2020')).toBeVisible();
     });
@@ -65,7 +67,7 @@ test.describe('Vilkårsvurdering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering`);
 
         const varsel = page.getByRole('alert').filter({
             has: page.getByRole('heading', { name: 'Klarte ikke å sjekke om saken er migrert fra Infotrygd' }),
@@ -89,7 +91,7 @@ test.describe('Vilkårsvurdering', () => {
             }
         });
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering`);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
         await expect(page.getByRole('heading', { name: 'For å gå videre må du rette opp følgende:' })).toBeVisible();
@@ -109,7 +111,7 @@ test.describe('Vilkårsvurdering', () => {
         apiMock.use(...behandlingsmock.handlers);
         const bosattIRiketId = vilkårResultatId(SØKER_IDENT, VilkårType.BOSATT_I_RIKET);
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vilkaarsvurdering`);
 
         const skjema = page.locator('form').filter({ has: page.getByRole('radiogroup', { name: /bosatt i riket/ }) });
         await skjema.getByRole('button', { name: 'Ferdig' }).click();
@@ -122,7 +124,7 @@ test.describe('Vilkårsvurdering', () => {
         const lagreRequest = page.waitForRequest(
             request =>
                 request.method() === 'PUT' &&
-                request.url().endsWith(`/familie-ba-sak/api/vilkaarsvurdering/1/${bosattIRiketId}`)
+                request.url().endsWith(`/familie-ba-sak/api/vilkaarsvurdering/${BEHANDLING_ID}/${bosattIRiketId}`)
         );
         await skjema.getByRole('button', { name: 'Ferdig' }).click();
 
@@ -148,7 +150,7 @@ test.describe('Vilkårsvurdering', () => {
         await page.getByRole('button', { name: 'Neste steg' }).click();
         await stegRequest;
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/tilkjent-ytelse$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/tilkjent-ytelse$`));
         await expect(page.getByRole('heading', { name: 'Behandlingsresultat' })).toBeVisible();
     });
 });

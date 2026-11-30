@@ -1,4 +1,6 @@
 import { byggFunksjonellFeilRessurs } from '@navikt/familie-typer';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { BehandlingStatus, BehandlingSteg } from '@typer/behandling';
 import { HttpResponse, http } from 'msw';
 
@@ -10,6 +12,8 @@ import {
 } from '../behandlingsdata';
 import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
+
+const vedtakId = 3;
 
 const SEND_TIL_BESLUTTER_URL = '/familie-ba-sak/api/behandlinger/:behandlingId/steg/send-til-beslutter';
 const VEDTAKSPERIODE = 'Begrunnelse - Periode 2020-03-01_2038-01-31';
@@ -30,7 +34,7 @@ test.describe('Vedtak', () => {
             }
         });
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak`);
         await expect(page.getByRole('heading', { name: 'Vedtak', level: 1 })).toBeVisible();
 
         await page.getByRole('button', { name: 'Til godkjenning' }).click();
@@ -47,7 +51,7 @@ test.describe('Vedtak', () => {
 
         apiMock.use(...behandlingsmock.handlers, ...vedtaksperiodemock.handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak`);
 
         const vedtaksperiode = page.getByRole('region', { name: VEDTAKSPERIODE });
 
@@ -67,7 +71,7 @@ test.describe('Vedtak', () => {
         await expect(vedtaksperiode.getByText(BEGRUNNELSE_BOSATT_I_RIKET.navn)).toBeVisible();
 
         const sendTilBeslutterRequest = page.waitForRequest(request =>
-            request.url().includes('/familie-ba-sak/api/behandlinger/1/steg/send-til-beslutter')
+            request.url().includes(`/familie-ba-sak/api/behandlinger/${BEHANDLING_ID}/steg/send-til-beslutter`)
         );
         await page.getByRole('button', { name: 'Til godkjenning' }).click();
 
@@ -77,7 +81,7 @@ test.describe('Vedtak', () => {
         expect(behandlingsmock.hent().status).toBe(BehandlingStatus.FATTER_VEDTAK);
 
         await kvittering.getByRole('button', { name: 'Gå til saksoversikten' }).click();
-        await expect(page).toHaveURL(/\/fagsak\/1\/saksoversikt$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/saksoversikt$`));
     });
 
     test('skal vise feilmeldingen fra backend når vedtaket ikke kan sendes til godkjenning', async ({
@@ -95,7 +99,7 @@ test.describe('Vedtak', () => {
             ...vedtaksperiodemock.handlers
         );
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak`);
 
         const vedtaksperiode = page.getByRole('region', { name: VEDTAKSPERIODE });
         await vedtaksperiode.getByRole('combobox').click();
@@ -109,14 +113,18 @@ test.describe('Vedtak', () => {
     });
 
     test('skal forhåndsvise vedtaksbrevet', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER));
+        const behandlingsmock = lagBehandlingsmock(
+            lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER, {
+                vedtak: { aktiv: true, vedtaksdato: '', id: vedtakId },
+            })
+        );
 
         apiMock.use(...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/vedtak`);
 
         const brevRequest = page.waitForRequest(request =>
-            request.url().endsWith('/familie-ba-sak/api/dokument/vedtaksbrev/1')
+            request.url().endsWith(`/familie-ba-sak/api/dokument/vedtaksbrev/${vedtakId}`)
         );
         await page.getByRole('button', { name: 'Vis vedtaksbrev' }).click();
 

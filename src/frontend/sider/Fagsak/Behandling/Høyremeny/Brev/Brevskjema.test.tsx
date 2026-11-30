@@ -2,7 +2,7 @@ import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
 import { BehandlingTestdata, lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagGrunnlagPerson, lagPerson } from '@testutils/testdata/personTestdata';
 import { render, TestProviders } from '@testutils/testrender';
 import {
@@ -41,7 +41,9 @@ interface WrapperProps {
 function Wrapper({ children, bruker = lagPerson(), behandlingForVisning = behandling }: WrapperProps) {
     return (
         <TestProviders
-            initialEntries={[{ pathname: `/fagsak/1/${behandlingForVisning.behandlingId}/vilkaarsvurdering` }]}
+            initialEntries={[
+                { pathname: `/fagsak/${FAGSAK_ID}/${behandlingForVisning.behandlingId}/vilkaarsvurdering` },
+            ]}
         >
             <FagsakProvider fagsak={lagFagsak()}>
                 <BrukerProvider bruker={bruker}>

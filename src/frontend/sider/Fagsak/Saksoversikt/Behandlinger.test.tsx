@@ -6,7 +6,7 @@ import type { PropsWithChildren } from 'react';
 import { describe, expect, test } from 'vitest';
 import { server } from '../../../testutils/mocks/node';
 import { BehandlingTestdata } from '../../../testutils/testdata/behandlingTestdata';
-import { FagsakTestdata } from '../../../testutils/testdata/fagsakTestdata';
+import { FAGSAK_ID, FagsakTestdata } from '../../../testutils/testdata/fagsakTestdata';
 import { KlageTestdata } from '../../../testutils/testdata/klageTestdata';
 import { TilbakekrevingTestdata } from '../../../testutils/testdata/tilbakekrevingTestdata';
 import { render, TestProviders } from '../../../testutils/testrender';
@@ -78,7 +78,7 @@ describe('Behandlinger', () => {
 
     test('skal vise skeletons hvis kun kontantsøttebehandlinger laster', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/behandlinger/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/behandlinger/fagsak/${FAGSAK_ID}`, async () => {
                 await delay('infinite');
                 return HttpResponse.json(byggSuksessRessurs([]));
             })
@@ -102,7 +102,7 @@ describe('Behandlinger', () => {
 
     test('skal vise skeletons hvis kun klagebehandlinger laster', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/fagsaker/1/hent-klagebehandlinger', async () => {
+            http.get(`/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/hent-klagebehandlinger`, async () => {
                 await delay('infinite');
                 return HttpResponse.json(byggSuksessRessurs([]));
             })
@@ -126,7 +126,7 @@ describe('Behandlinger', () => {
 
     test('skal vise skeletons hvis kun tilbakekrevingsbehandlinger laster', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/tilbakekreving/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/tilbakekreving/fagsak/${FAGSAK_ID}`, async () => {
                 await delay('infinite');
                 return HttpResponse.json(byggSuksessRessurs([]));
             })
@@ -150,15 +150,15 @@ describe('Behandlinger', () => {
 
     test('skal vise skeletons hvis alle behandlingene laster', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/behandlinger/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/behandlinger/fagsak/${FAGSAK_ID}`, async () => {
                 await delay('infinite');
                 return HttpResponse.json(byggSuksessRessurs([]));
             }),
-            http.get('/familie-ba-sak/api/fagsaker/1/hent-klagebehandlinger', async () => {
+            http.get(`/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/hent-klagebehandlinger`, async () => {
                 await delay('infinite');
                 return HttpResponse.json(byggSuksessRessurs([]));
             }),
-            http.get('/familie-ba-sak/api/tilbakekreving/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/tilbakekreving/fagsak/${FAGSAK_ID}`, async () => {
                 await delay('infinite');
                 return HttpResponse.json(byggSuksessRessurs([]));
             })
@@ -182,13 +182,13 @@ describe('Behandlinger', () => {
 
     test('skal vise alerts hvis innlasting av alle behandlingene feiler', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/behandlinger/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/behandlinger/fagsak/${FAGSAK_ID}`, async () => {
                 return new HttpResponse(null, { status: 500 });
             }),
-            http.get('/familie-ba-sak/api/fagsaker/1/hent-klagebehandlinger', async () => {
+            http.get(`/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/hent-klagebehandlinger`, async () => {
                 return new HttpResponse(null, { status: 500 });
             }),
-            http.get('/familie-ba-sak/api/tilbakekreving/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/tilbakekreving/fagsak/${FAGSAK_ID}`, async () => {
                 return new HttpResponse(null, { status: 500 });
             })
         );
@@ -208,7 +208,7 @@ describe('Behandlinger', () => {
 
     test('skal vise alert for kontantsøttebehandlinger hvis kallet feiler men skal vise andre behandlingstyper', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/behandlinger/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/behandlinger/fagsak/${FAGSAK_ID}`, async () => {
                 return new HttpResponse(null, { status: 500 });
             })
         );
@@ -257,7 +257,7 @@ describe('Behandlinger', () => {
 
     test('skal vise alert for klagebehandlinger hvis kallet feiler men skal vise andre behandlingstyper', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/fagsaker/1/hent-klagebehandlinger', async () => {
+            http.get(`/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/hent-klagebehandlinger`, async () => {
                 return new HttpResponse(null, { status: 500 });
             })
         );
@@ -306,7 +306,7 @@ describe('Behandlinger', () => {
 
     test('skal vise alert for tilbakekrevingsbehandlinger hvis kallet feiler men skal vise andre behandlingstyper', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/tilbakekreving/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/tilbakekreving/fagsak/${FAGSAK_ID}`, async () => {
                 return new HttpResponse(null, { status: 500 });
             })
         );
@@ -357,7 +357,7 @@ describe('Behandlinger', () => {
 
     test('skal kunne trykke på knapp for å vise henlagte behandlinger', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/behandlinger/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/behandlinger/fagsak/${FAGSAK_ID}`, async () => {
                 return HttpResponse.json(
                     byggSuksessRessurs([
                         BehandlingTestdata.lagVisningBehandling({
@@ -366,7 +366,7 @@ describe('Behandlinger', () => {
                     ])
                 );
             }),
-            http.get('/familie-ba-sak/api/fagsaker/1/hent-klagebehandlinger', async () => {
+            http.get(`/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/hent-klagebehandlinger`, async () => {
                 return HttpResponse.json(
                     byggSuksessRessurs([
                         KlageTestdata.lagKlagebehandling({
@@ -375,7 +375,7 @@ describe('Behandlinger', () => {
                     ])
                 );
             }),
-            http.get('/familie-ba-sak/api/tilbakekreving/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/tilbakekreving/fagsak/${FAGSAK_ID}`, async () => {
                 return HttpResponse.json(
                     byggSuksessRessurs([
                         TilbakekrevingTestdata.lagTilbakekrevingbehandling({
@@ -442,7 +442,7 @@ describe('Behandlinger', () => {
 
     test('skal kunne trykke på knapp for å vise månedlig valutajustering behandlinger', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/behandlinger/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/behandlinger/fagsak/${FAGSAK_ID}`, async () => {
                 return HttpResponse.json(
                     byggSuksessRessurs([
                         BehandlingTestdata.lagVisningBehandling({
@@ -451,10 +451,10 @@ describe('Behandlinger', () => {
                     ])
                 );
             }),
-            http.get('/familie-ba-sak/api/fagsaker/1/hent-klagebehandlinger', async () => {
+            http.get(`/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/hent-klagebehandlinger`, async () => {
                 return HttpResponse.json(byggSuksessRessurs([]));
             }),
-            http.get('/familie-ba-sak/api/tilbakekreving/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/tilbakekreving/fagsak/${FAGSAK_ID}`, async () => {
                 return HttpResponse.json(byggSuksessRessurs([]));
             })
         );
@@ -495,13 +495,13 @@ describe('Behandlinger', () => {
 
     test('skal håndtere at ingen tidligere behandlinger finnes', async () => {
         server.use(
-            http.get('/familie-ba-sak/api/behandlinger/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/behandlinger/fagsak/${FAGSAK_ID}`, async () => {
                 return HttpResponse.json(byggSuksessRessurs([]));
             }),
-            http.get('/familie-ba-sak/api/fagsaker/1/hent-klagebehandlinger', async () => {
+            http.get(`/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/hent-klagebehandlinger`, async () => {
                 return HttpResponse.json(byggSuksessRessurs([]));
             }),
-            http.get('/familie-ba-sak/api/tilbakekreving/fagsak/1', async () => {
+            http.get(`/familie-ba-sak/api/tilbakekreving/fagsak/${FAGSAK_ID}`, async () => {
                 return HttpResponse.json(byggSuksessRessurs([]));
             })
         );
