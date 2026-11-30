@@ -15,6 +15,7 @@ import { saksbehandlerHandlers } from './saksbehandlerHandlers';
 import { samhandlerHandlers } from './samhandlerHandlers';
 import { simuleringHandlers } from './simuleringHandlers';
 import { tilbakekrevingHandlers } from './tilbakekrevingHandlers';
+import { totrinnskontrollHandlers } from './totrinnskontrollHandlers';
 import { vedtakHandlers } from './vedtakHandlers';
 import { versionHandlers } from './versionHandlers';
 
@@ -37,5 +38,6 @@ export const handlers = [
     ...historikkinnslagHandlers,
     ...samhandlerHandlers,
     ...simuleringHandlers,
+    ...totrinnskontrollHandlers,
     ...vedtakHandlers,
 ];
