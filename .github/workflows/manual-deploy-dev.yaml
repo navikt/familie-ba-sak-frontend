@@ -28,7 +28,6 @@ jobs:
       cdn-kilde: 'dist_frontend/assets'
     secrets:
       READER_TOKEN: ${{ secrets.READER_TOKEN }}
-      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
   deploy-with-new-image:
     name: Deploy with new image
     permissions:
