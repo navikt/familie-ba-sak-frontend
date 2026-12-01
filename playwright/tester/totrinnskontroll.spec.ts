@@ -1,5 +1,8 @@
+import { byggSuksessRessurs } from '@navikt/familie-typer';
+import { VedtakTestdata } from '@testutils/testdata/vedtakTestdata';
 import { BehandlingStatus, BehandlingSteg } from '@typer/behandling';
 import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
+import { HttpResponse, http } from 'msw';
 
 import { innloggetSomBeslutter, lagBehandlingPåSteg, lagVedtaksperiodemock } from '../behandlingsdata';
 import { lagBehandlingsmock } from '../behandlingsmock';
@@ -58,6 +61,41 @@ test.describe('Totrinnskontroll', () => {
         const kvittering = page.getByRole('dialog', { name: 'Totrinnskontroll' });
         await expect(kvittering.getByText('Behandlingen er godkjent, og vedtaket er iverksatt.')).toBeVisible();
         expect(behandlingsmock.hent().status).toBe(BehandlingStatus.IVERKSETTER_VEDTAK);
+    });
+
+    test('skal vise vedtaksdatoen i behandlingskortet når vedtaket er godkjent', async ({ page, apiMock }) => {
+        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter());
+        // Backend setter vedtaksdatoen når beslutter godkjenner vedtaket.
+        const vedtakHandler = http.get('/familie-ba-sak/api/vedtak/behandling/:behandlingId', () =>
+            HttpResponse.json(
+                byggSuksessRessurs(
+                    VedtakTestdata.lagVedtak({
+                        vedtaksdato:
+                            behandlingsmock.hent().status === BehandlingStatus.IVERKSETTER_VEDTAK
+                                ? '2026-10-02T10:00:00'
+                                : '',
+                    })
+                )
+            )
+        );
+        apiMock.use(
+            innloggetSomBeslutter,
+            vedtakHandler,
+            ...behandlingsmock.handlers,
+            ...lagVedtaksperiodemock().handlers
+        );
+
+        await page.goto('/fagsak/1/1/vedtak');
+        await expect(page.getByText('Ikke satt')).toBeVisible();
+        await kontrollerAlleSider(page);
+
+        const totrinnskontroll = page
+            .locator('form')
+            .filter({ has: page.getByRole('heading', { name: 'Totrinnskontroll' }) });
+        await totrinnskontroll.getByRole('radio', { name: 'Godkjent' }).check();
+        await totrinnskontroll.getByRole('button', { name: 'Godkjenn vedtaket' }).click();
+
+        await expect(page.getByText('02.10.2026')).toBeVisible();
     });
 
     test('skal kreve begrunnelse når beslutter sender vedtaket tilbake til saksbehandler', async ({

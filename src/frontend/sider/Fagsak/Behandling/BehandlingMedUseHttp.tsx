@@ -1,4 +1,5 @@
 import { useHentBrevmottakere } from '@hooks/useHentBrevmottakere';
+import { useHentVedtak } from '@hooks/useHentVedtak';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
@@ -27,6 +28,7 @@ import { Høyremeny } from './Høyremeny/Høyremeny';
 import { TabContextProvider } from './Høyremeny/TabContextProvider';
 import { TotrinnskontrollModalContextProvider } from './Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
+import { VedtakBehandlingProvider } from './VedtakBehandlingContext';
 import { Venstremeny } from './Venstremeny/Venstremeny';
 
 interface Props {
@@ -46,6 +48,8 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
         isPending: brevmottakereIsPending,
         error: brevmottakereError,
     } = useHentBrevmottakere(behandlingId);
+
+    const { data: vedtak, isPending: vedtakIsPending, error: vedtakError } = useHentVedtak(behandlingId);
 
     useEffect(() => {
         settBehandlingRessurs(byggTomRessurs());
@@ -82,7 +86,7 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
         return <div />;
     }
 
-    if (behandlingRessurs.status === RessursStatus.HENTER || brevmottakereIsPending) {
+    if (behandlingRessurs.status === RessursStatus.HENTER || brevmottakereIsPending || vedtakIsPending) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -104,13 +108,14 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
     if (
         behandlingRessurs.status === RessursStatus.FEILET ||
         behandlingRessurs.status === RessursStatus.FUNKSJONELL_FEIL ||
-        brevmottakereError
+        brevmottakereError ||
+        vedtakError
     ) {
         const feilmelding =
             behandlingRessurs.status === RessursStatus.FEILET ||
             behandlingRessurs.status === RessursStatus.FUNKSJONELL_FEIL
                 ? behandlingRessurs.frontendFeilmelding
-                : brevmottakereError?.message;
+                : (brevmottakereError ?? vedtakError)?.message;
 
         return (
             <GlobalAlert status={'error'}>
@@ -136,29 +141,31 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
             }}
         >
             <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
-                <KontrollsiderProvider>
-                    <HenleggBehandlingModal />
-                    <HenleggBehandlingVeivalgModal />
-                    <VStack className={Styles.skrollbarStack}>
-                        <Behandlingslinje />
-                        <UgyldigSideAdvarsel />
-                        <HStack className={Styles.skrollbarStack}>
-                            <Box className={Styles.venstreKolonne}>
-                                <Venstremeny />
-                            </Box>
-                            <Box className={Styles.midtreKolonne}>
-                                <Outlet />
-                            </Box>
-                            <Box className={Styles.høyreKolonne}>
-                                <TotrinnskontrollModalContextProvider>
-                                    <TabContextProvider>
-                                        <Høyremeny />
-                                    </TabContextProvider>
-                                </TotrinnskontrollModalContextProvider>
-                            </Box>
-                        </HStack>
-                    </VStack>
-                </KontrollsiderProvider>
+                <VedtakBehandlingProvider vedtak={vedtak ?? undefined}>
+                    <KontrollsiderProvider>
+                        <HenleggBehandlingModal />
+                        <HenleggBehandlingVeivalgModal />
+                        <VStack className={Styles.skrollbarStack}>
+                            <Behandlingslinje />
+                            <UgyldigSideAdvarsel />
+                            <HStack className={Styles.skrollbarStack}>
+                                <Box className={Styles.venstreKolonne}>
+                                    <Venstremeny />
+                                </Box>
+                                <Box className={Styles.midtreKolonne}>
+                                    <Outlet />
+                                </Box>
+                                <Box className={Styles.høyreKolonne}>
+                                    <TotrinnskontrollModalContextProvider>
+                                        <TabContextProvider>
+                                            <Høyremeny />
+                                        </TabContextProvider>
+                                    </TotrinnskontrollModalContextProvider>
+                                </Box>
+                            </HStack>
+                        </VStack>
+                    </KontrollsiderProvider>
+                </VedtakBehandlingProvider>
             </BrevmottakereBehandlingProvider>
         </BehandlingProvider>
     );

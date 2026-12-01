@@ -1,6 +1,7 @@
 import { ApiFeil, RessursStatus } from '@api/client/apiClient';
 import { useHentBehandling } from '@hooks/useHentBehandling';
 import { useHentBrevmottakere } from '@hooks/useHentBrevmottakere';
+import { useHentVedtak } from '@hooks/useHentVedtak';
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { HenleggBehandlingModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingModal';
 import { HenleggBehandlingVeivalgModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingVeivalgModal';
@@ -15,6 +16,7 @@ import { Høyremeny } from './Høyremeny/Høyremeny';
 import { TabContextProvider } from './Høyremeny/TabContextProvider';
 import { TotrinnskontrollModalContextProvider } from './Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
+import { VedtakBehandlingProvider } from './VedtakBehandlingContext';
 import { Venstremeny } from './Venstremeny/Venstremeny';
 
 interface Props {
@@ -34,7 +36,9 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
         error: brevmottakereError,
     } = useHentBrevmottakere(behandlingId);
 
-    if (behandlingIsPending || brevmottakereIsPending) {
+    const { data: vedtak, isPending: vedtakIsPending, error: vedtakError } = useHentVedtak(behandlingId);
+
+    if (behandlingIsPending || brevmottakereIsPending || vedtakIsPending) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -43,8 +47,8 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
         );
     }
 
-    if (behandlingError || brevmottakereError) {
-        const error = behandlingError ?? brevmottakereError;
+    if (behandlingError || brevmottakereError || vedtakError) {
+        const error = behandlingError ?? brevmottakereError ?? vedtakError;
 
         if (error instanceof ApiFeil && error.ressursStatus === RessursStatus.IKKE_TILGANG) {
             return (
@@ -73,29 +77,31 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
     return (
         <BehandlingProvider key={behandling.behandlingId} behandling={behandling}>
             <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
-                <KontrollsiderProvider>
-                    <HenleggBehandlingModal />
-                    <HenleggBehandlingVeivalgModal />
-                    <VStack className={Styles.skrollbarStack}>
-                        <Behandlingslinje />
-                        <UgyldigSideAdvarsel />
-                        <HStack className={Styles.skrollbarStack}>
-                            <Box className={Styles.venstreKolonne}>
-                                <Venstremeny />
-                            </Box>
-                            <Box className={Styles.midtreKolonne}>
-                                <Outlet />
-                            </Box>
-                            <Box className={Styles.høyreKolonne}>
-                                <TotrinnskontrollModalContextProvider>
-                                    <TabContextProvider>
-                                        <Høyremeny />
-                                    </TabContextProvider>
-                                </TotrinnskontrollModalContextProvider>
-                            </Box>
-                        </HStack>
-                    </VStack>
-                </KontrollsiderProvider>
+                <VedtakBehandlingProvider vedtak={vedtak ?? undefined}>
+                    <KontrollsiderProvider>
+                        <HenleggBehandlingModal />
+                        <HenleggBehandlingVeivalgModal />
+                        <VStack className={Styles.skrollbarStack}>
+                            <Behandlingslinje />
+                            <UgyldigSideAdvarsel />
+                            <HStack className={Styles.skrollbarStack}>
+                                <Box className={Styles.venstreKolonne}>
+                                    <Venstremeny />
+                                </Box>
+                                <Box className={Styles.midtreKolonne}>
+                                    <Outlet />
+                                </Box>
+                                <Box className={Styles.høyreKolonne}>
+                                    <TotrinnskontrollModalContextProvider>
+                                        <TabContextProvider>
+                                            <Høyremeny />
+                                        </TabContextProvider>
+                                    </TotrinnskontrollModalContextProvider>
+                                </Box>
+                            </HStack>
+                        </VStack>
+                    </KontrollsiderProvider>
+                </VedtakBehandlingProvider>
             </BrevmottakereBehandlingProvider>
         </BehandlingProvider>
     );

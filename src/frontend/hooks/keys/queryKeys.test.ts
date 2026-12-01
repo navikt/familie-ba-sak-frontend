@@ -46,6 +46,7 @@ const behandlingsnøkler = {
     tilbakekreving: queryKeys.tilbakekreving(behandlingId),
     tilbakekrevingsvedtakMotregning: queryKeys.tilbakekrevingsvedtakMotregning(behandlingId),
     validerBehandlingsresultat: queryKeys.validerBehandlingsresultat(behandlingId),
+    vedtak: queryKeys.vedtak(behandlingId),
     vedtaksperioder: queryKeys.vedtaksperioder(behandlingId),
 };
 
