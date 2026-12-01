@@ -1,9 +1,9 @@
-import { renderMedSkjema } from '@sider/Fagsak/Dokumentutsending/testutils/renderMedSkjema';
 import {
     DokumentutsendingFeltnavn,
     type DokumentutsendingFormValues,
 } from '@sider/Fagsak/Dokumentutsending/useDokumentutsendingSkjema';
 import { skruPåAlleToggles } from '@testutils/mocks/handlers/featureToggleHandlers';
+import { renderMedSkjema } from '@testutils/renderMedSkjema';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { FagsakType } from '@typer/fagsak';
 import { FeatureToggle } from '@typer/featureToggles';

@@ -1,4 +1,4 @@
-import { renderMedSkjema } from '@sider/Fagsak/Dokumentutsending/testutils/renderMedSkjema';
+import { renderMedSkjema } from '@testutils/renderMedSkjema';
 import { describe, expect, test } from 'vitest';
 
 import { Fritekster } from './Fritekster';
