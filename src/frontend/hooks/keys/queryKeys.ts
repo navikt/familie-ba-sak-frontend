@@ -41,6 +41,9 @@ export const queryKeys = {
     samhandler: (orgnr: string) => {
         return ['samhandler', orgnr] as const;
     },
+    dataForManuellJournalføring: (oppgaveId: string | undefined) => {
+        return ['data-for-manuell-journalføring', oppgaveId] as const;
+    }, // TODO: finn ut om vi skal støtte undefined her eller ikke
 
     // Person
     person: personQueryKey,

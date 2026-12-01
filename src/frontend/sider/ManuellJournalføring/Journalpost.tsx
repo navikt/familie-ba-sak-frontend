@@ -1,5 +1,4 @@
 import { BodyShort, Box, ExpansionCard, Heading } from '@navikt/ds-react';
-import { RessursStatus } from '@navikt/familie-typer';
 import { JournalpostTittelFelt } from '@sider/ManuellJournalføring/felter/JournalpostTittelFelt';
 import { type OppgavetypeFilter, oppgaveTypeFilter } from '@typer/oppgave';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
@@ -8,15 +7,12 @@ import { useManuellJournalføringContext } from './ManuellJournalføringContext'
 export function Journalpost() {
     const { dataForManuellJournalføring, skjema } = useManuellJournalføringContext();
 
-    const journalpostOverskrift =
-        dataForManuellJournalføring.status === RessursStatus.SUKSESS
-            ? oppgaveTypeFilter[dataForManuellJournalføring.data.oppgave.oppgavetype as keyof typeof OppgavetypeFilter]
-                  .navn
-            : undefined;
-    const datoMottatt =
-        dataForManuellJournalføring.status === RessursStatus.SUKSESS
-            ? dataForManuellJournalføring.data.journalpost.datoMottatt
-            : undefined;
+    const journalpostOverskrift = dataForManuellJournalføring.isSuccess
+        ? oppgaveTypeFilter[dataForManuellJournalføring.data.oppgave.oppgavetype as keyof typeof OppgavetypeFilter].navn
+        : undefined;
+    const datoMottatt = dataForManuellJournalføring.isSuccess
+        ? dataForManuellJournalføring.data.journalpost.datoMottatt
+        : undefined;
 
     return (
         <>
