@@ -4,16 +4,17 @@ import { harTilgangTilEnhet } from '@typer/enhet';
 import { enhetFilter } from '@typer/oppgave';
 import type { ChangeEvent } from 'react';
 import { useController } from 'react-hook-form';
-import { useOppdaterLocalStorage } from '../useOppdaterLocalStorage';
-import { useOppdaterURL } from '../useOppdaterURL';
-import { OppgavefilterField, type OppgavefilterFormValues } from '../useOppgavefilterForm';
+import { Filter } from '../../filter';
+import type { Filterverdier } from '../../filterverdier';
+import { useOppdaterLocalStorage } from '../../useOppdaterLocalStorage';
+import { useOppdaterURL } from '../../useOppdaterURL';
 import { validerEnhet } from '../validering';
 
 export function EnhetField() {
     const saksbehandler = useSaksbehandler();
 
-    const { field, fieldState } = useController<OppgavefilterFormValues>({
-        name: OppgavefilterField.ENHET,
+    const { field, fieldState } = useController<Filterverdier>({
+        name: Filter.ENHET,
         rules: { validate: value => validerEnhet(value) },
     });
 
@@ -22,8 +23,8 @@ export function EnhetField() {
 
     function onChange(event: ChangeEvent<HTMLSelectElement>) {
         field.onChange(event);
-        oppdaterLocalStorage({ [OppgavefilterField.ENHET]: event.target.value });
-        oppdaterURL({ [OppgavefilterField.ENHET]: event.target.value });
+        oppdaterLocalStorage({ [Filter.ENHET]: event.target.value });
+        oppdaterURL({ [Filter.ENHET]: event.target.value });
     }
 
     return (

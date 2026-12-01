@@ -1,9 +1,8 @@
 import { lagOppgave } from '@testutils/testdata/oppgaveTestdata';
 import { IdentGruppe } from '@typer/oppgave';
-import { hentSortState, Sorteringsrekkefølge } from '@utils/tabell';
 import { describe, expect, test } from 'vitest';
 
-import { Sorteringsnøkkel, sorterOppgaver } from './sortering';
+import { type Oppgavesortering, Sorteringsnøkkel, sorterOppgaver } from './sortering';
 
 describe('sorterOppgaver', () => {
     test('skal sortere stigende', () => {
@@ -13,7 +12,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', opprettetTidspunkt: '2026-10-01T08:00:00.000' }),
             lagOppgave({ id: '3', opprettetTidspunkt: '2026-10-02T08:00:00.000' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.OPPRETTET_TIDSPUNKT);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.REGISTRERT_DATO, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -29,7 +28,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', opprettetTidspunkt: '2026-10-01T08:00:00.000' }),
             lagOppgave({ id: '3', opprettetTidspunkt: '2026-10-02T08:00:00.000' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.SYNKENDE, Sorteringsnøkkel.OPPRETTET_TIDSPUNKT);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.REGISTRERT_DATO, direction: 'descending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -38,21 +37,10 @@ describe('sorterOppgaver', () => {
         expect(sorterteOppgaver.map(oppgave => oppgave.id)).toEqual(['1', '3', '2']);
     });
 
-    test('skal returnere oppgavene i opprinnelig rekkefølge uten sortering', () => {
-        // Arrange
-        const oppgaver = [lagOppgave({ id: '2' }), lagOppgave({ id: '1' })];
-
-        // Act
-        const sorterteOppgaver = sorterOppgaver(oppgaver, undefined);
-
-        // Assert
-        expect(sorterteOppgaver.map(oppgave => oppgave.id)).toEqual(['2', '1']);
-    });
-
     test('skal ikke endre rekkefølgen på listen som sendes inn', () => {
         // Arrange
         const oppgaver = [lagOppgave({ id: '1', beskrivelse: 'B' }), lagOppgave({ id: '2', beskrivelse: 'A' })];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.BESKRIVELSE);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.BESKRIVELSE, direction: 'ascending' };
 
         // Act
         sorterOppgaver(oppgaver, sortering);
@@ -68,7 +56,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', identer: undefined }),
             lagOppgave({ id: '3', identer: [{ ident: '10000000000', gruppe: IdentGruppe.FOLKEREGISTERIDENT }] }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.IDENT);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.BRUKER, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -80,7 +68,7 @@ describe('sorterOppgaver', () => {
     test('skal sortere på navn til oppgavetype', () => {
         // Arrange
         const oppgaver = [lagOppgave({ id: '1', oppgavetype: 'FREM' }), lagOppgave({ id: '2', oppgavetype: 'RETUR' })];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.OPPGAVETYPE);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.OPPGAVETYPE, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -96,7 +84,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', behandlingstema: 'ab0180' }),
             lagOppgave({ id: '3', behandlingstema: 'ab0058' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.BEHANDLINGSTEMA);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.GJELDER, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -112,7 +100,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', behandlingstype: 'ae0161' }),
             lagOppgave({ id: '3', behandlingstype: 'ae0120' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.BEHANDLINGSTYPE);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.BEHANDLINGSTYPE, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -128,7 +116,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', tildeltEnhetsnr: '1234' }),
             lagOppgave({ id: '3', tildeltEnhetsnr: '2103' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.TILDELT_ENHETSNR);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.ENHET, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -144,7 +132,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', fristFerdigstillelse: '' }),
             lagOppgave({ id: '3', fristFerdigstillelse: '2026-10-15' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.FRIST_FERDIGSTILLELSE);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.FRIST, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -160,7 +148,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', beskrivelse: 'Behandle sak' }),
             lagOppgave({ id: '3', beskrivelse: 'Annen sak' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.BESKRIVELSE);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.BESKRIVELSE, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -177,7 +165,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '3', prioritet: 'LAV' }),
             lagOppgave({ id: '4', prioritet: 'HOY' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.PRIORITET);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.PRIORITET, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -193,7 +181,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', tilordnetRessurs: undefined }),
             lagOppgave({ id: '3', tilordnetRessurs: 'A100000' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.TILORDNET_RESSURS);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.SAKSBEHANDLER, direction: 'ascending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
@@ -209,7 +197,7 @@ describe('sorterOppgaver', () => {
             lagOppgave({ id: '2', tilordnetRessurs: 'A100000' }),
             lagOppgave({ id: '3', tilordnetRessurs: 'Z200000' }),
         ];
-        const sortering = hentSortState(Sorteringsrekkefølge.SYNKENDE, Sorteringsnøkkel.TILORDNET_RESSURS);
+        const sortering: Oppgavesortering = { orderBy: Sorteringsnøkkel.SAKSBEHANDLER, direction: 'descending' };
 
         // Act
         const sorterteOppgaver = sorterOppgaver(oppgaver, sortering);
