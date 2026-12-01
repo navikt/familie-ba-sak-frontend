@@ -8,10 +8,10 @@ import { SaksbehandlerFilter } from '@typer/oppgave';
 import { hentNesteSorteringsrekkefølge, hentSortState, Sorteringsrekkefølge } from '@utils/tabell';
 import type { AxiosError } from 'axios';
 import type { PropsWithChildren } from 'react';
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 
 import type { OppgavefilterFormValues } from './form/useOppgavefilterForm';
-import { type IOppgaveRad, mapIOppgaverTilOppgaveRad, Sorteringsnøkkel, sorterEtterNøkkel } from './utils';
+import { Sorteringsnøkkel } from './sortering';
 
 const OPPGAVEBENK_SORTERINGSNØKKEL = 'OPPGAVEBENK_SORTERINGSNØKKEL';
 
@@ -25,7 +25,6 @@ interface OppgavebenkContextValue {
     oppdaterOppgave: (oppgave: IOppgave) => void;
     sortering: SortState | undefined;
     settOgLagreSortering: (sorteringsnøkkel: Sorteringsnøkkel) => void;
-    sorterteOppgaverader: IOppgaveRad[];
 }
 
 const OppgavebenkContext = createContext<OppgavebenkContextValue | undefined>(undefined);
@@ -36,32 +35,12 @@ export const OppgavebenkProvider = (props: PropsWithChildren) => {
 
     const [oppgaver, settOppgaver] = useState<Ressurs<IHentOppgaveDto>>(byggTomRessurs<IHentOppgaveDto>());
 
-    const oppgaverader: IOppgaveRad[] = useMemo(() => {
-        return oppgaver.status === RessursStatus.SUKSESS && oppgaver.data.oppgaver.length > 0
-            ? mapIOppgaverTilOppgaveRad(oppgaver.data.oppgaver, saksbehandler)
-            : [];
-    }, [oppgaver]);
-
     const lagretSortering = localStorage.getItem(OPPGAVEBENK_SORTERINGSNØKKEL);
     const [sortering, settSortering] = useState<SortState | undefined>(
         lagretSortering && lagretSortering !== '"{}"' && lagretSortering !== '"undefined"'
             ? JSON.parse(lagretSortering)
             : hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.OPPRETTET_TIDSPUNKT)
     );
-
-    const [sorterteOppgaverader, settSorterteOppgaverader] = useState<IOppgaveRad[]>(oppgaverader);
-    useEffect(() => {
-        settSorterteOppgaverader(
-            oppgaverader.sort((a, b) => {
-                if (sortering) {
-                    return sortering.direction === Sorteringsrekkefølge.STIGENDE
-                        ? sorterEtterNøkkel(b, a, sortering.orderBy as Sorteringsnøkkel)
-                        : sorterEtterNøkkel(a, b, sortering.orderBy as Sorteringsnøkkel);
-                }
-                return 1;
-            })
-        );
-    }, [oppgaverader, sortering]);
 
     const settOgLagreSortering = (sorteringsnøkkel: Sorteringsnøkkel): void => {
         const nyRekkefølge =
@@ -145,7 +124,6 @@ export const OppgavebenkProvider = (props: PropsWithChildren) => {
                 oppdaterOppgave,
                 sortering,
                 settOgLagreSortering,
-                sorterteOppgaverader,
             }}
         >
             {props.children}

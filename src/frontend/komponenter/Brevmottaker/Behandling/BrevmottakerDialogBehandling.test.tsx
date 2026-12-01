@@ -1,13 +1,12 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandlingId } from '@hooks/useBehandlingId';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { BrevmottakereBehandlingProvider } from '@sider/Fagsak/Behandling/BrevmottakereBehandlingContext';
 import { BrukerProvider } from '@sider/Fagsak/BrukerContext';
 import { QueryClient } from '@tanstack/react-query';
 import { type Screen, waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagPerson } from '@testutils/testdata/personTestdata';
 import { render, TestProviders } from '@testutils/testrender';
@@ -20,12 +19,11 @@ import { BrevmottakerDialogProvider } from '../Felles/BrevmottakerDialogContext'
 import { BrevmottakerDialogBehandling } from './BrevmottakerDialogBehandling';
 
 vi.mock('@hooks/useErLesevisning');
-vi.mock('@sider/Fagsak/Behandling/BehandlingContext');
+vi.mock('@hooks/useBehandlingId');
 
 const behandlingId = BehandlingId.fra(42);
 const OPPRETT_BREVMOTTAKER_URL = '/familie-ba-sak/api/brevmottaker/:behandlingId';
 const UTENLANDSK_ADRESSE_INFO = 'Ved utenlandsk adresse skal postnummer og poststed legges i adresselinjene.';
-const settÅpenBehandling = vi.fn();
 let queryClient: QueryClient;
 
 interface WrapperProps extends PropsWithChildren {
@@ -51,10 +49,7 @@ describe('BrevmottakerDialogBehandling', () => {
         vi.clearAllMocks();
         queryClient = new QueryClient();
         vi.mocked(useErLesevisning).mockReturnValue(false);
-        vi.mocked(useBehandlingContext).mockReturnValue({
-            behandling: lagBehandling({ behandlingId }),
-            settÅpenBehandling,
-        });
+        vi.mocked(useBehandlingId).mockReturnValue(behandlingId);
     });
 
     function hentLukkKnappIFooter(screen: Screen) {
@@ -270,8 +265,7 @@ describe('BrevmottakerDialogBehandling', () => {
         expect(screen.getByText('Navn er påkrevd.')).toBeInTheDocument();
         expect(screen.getByText('Land er påkrevd.')).toBeInTheDocument();
         expect(screen.getByText('Adresselinje 1 er påkrevd.')).toBeInTheDocument();
-        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toBeUndefined();
-        expect(settÅpenBehandling).not.toHaveBeenCalled();
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toBeUndefined();
     });
 
     test('skal lagre brevmottakeren og skjule skjemaet når lagring er vellykket', async () => {
@@ -281,7 +275,9 @@ describe('BrevmottakerDialogBehandling', () => {
         server.use(
             http.post(OPPRETT_BREVMOTTAKER_URL, async ({ params, request }) => {
                 forespørsel({ params, body: await request.json() });
-                return HttpResponse.json(byggSuksessRessurs(lagBehandling({ behandlingId })));
+                return HttpResponse.json(
+                    byggSuksessRessurs([lagBrevmottakerBehandling({ type: Brevmottakertype.VERGE })])
+                );
             })
         );
 
@@ -316,8 +312,9 @@ describe('BrevmottakerDialogBehandling', () => {
                 landkode: 'NO',
             },
         });
-        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toEqual(lagBehandling({ behandlingId }));
-        expect(settÅpenBehandling).toHaveBeenCalledOnce();
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toEqual([
+            lagBrevmottakerBehandling({ type: Brevmottakertype.VERGE }),
+        ]);
         expect(hentLukkKnappIFooter(screen)).toBeEnabled();
     });
 
@@ -351,8 +348,7 @@ describe('BrevmottakerDialogBehandling', () => {
         // Assert
         expect(await screen.findByText('Brevmottakeren kunne ikke lagres.')).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Navn' })).toHaveValue('Vera Verge');
-        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toBeUndefined();
-        expect(settÅpenBehandling).not.toHaveBeenCalled();
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toBeUndefined();
     });
 
     test('skal lukke dialogen når man klikker på Lukk', async () => {

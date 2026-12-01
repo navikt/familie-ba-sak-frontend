@@ -1,5 +1,6 @@
 import { ApiFeil, RessursStatus } from '@api/client/apiClient';
 import { useHentBehandling } from '@hooks/useHentBehandling';
+import { useHentBrevmottakere } from '@hooks/useHentBrevmottakere';
 import { useHentTotrinnskontroll } from '@hooks/useHentTotrinnskontroll';
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { HenleggBehandlingModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingModal';
@@ -30,12 +31,18 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
     } = useHentBehandling(behandlingId);
 
     const {
+        data: brevmottakere,
+        isPending: brevmottakereIsPending,
+        error: brevmottakereError,
+    } = useHentBrevmottakere(behandlingId);
+
+    const {
         data: totrinnskontroll,
         isPending: totrinnskontrollIsPending,
         error: totrinnskontrollError,
     } = useHentTotrinnskontroll(behandlingId);
 
-    if (behandlingIsPending || totrinnskontrollIsPending) {
+    if (behandlingIsPending || brevmottakereIsPending || totrinnskontrollIsPending) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -44,8 +51,8 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
         );
     }
 
-    if (behandlingError || totrinnskontrollError) {
-        const error = behandlingError ?? totrinnskontrollError;
+    if (behandlingError || brevmottakereError || totrinnskontrollError) {
+        const error = behandlingError ?? brevmottakereError ?? totrinnskontrollError;
 
         if (error instanceof ApiFeil && error.ressursStatus === RessursStatus.IKKE_TILGANG) {
             return (
@@ -73,7 +80,7 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
 
     return (
         <BehandlingProvider key={behandling.behandlingId} behandling={behandling}>
-            <BrevmottakereBehandlingProvider brevmottakere={behandling.brevmottakere}>
+            <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
                 <TotrinnskontrollProvider totrinnskontroll={totrinnskontroll}>
                     <KontrollsiderProvider>
                         <HenleggBehandlingModal />

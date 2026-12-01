@@ -59,7 +59,6 @@ export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): I
         kompetanser: [],
         utenlandskePeriodebeløp: [],
         valutakurser: [],
-        brevmottakere: [],
         vurderingsstrategiForValutakurser: null,
         manglendeSvalbardmerking: [],
         manglendeFinnmarkmerking: undefined,
