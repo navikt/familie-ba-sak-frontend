@@ -2,20 +2,21 @@ import { Select } from '@navikt/ds-react';
 import { oppgaveTypeFilter } from '@typer/oppgave';
 import type { ChangeEvent } from 'react';
 import { useController } from 'react-hook-form';
-import { useOppdaterLocalStorage } from '../useOppdaterLocalStorage';
-import { useOppdaterURL } from '../useOppdaterURL';
-import { OppgavefilterField, type OppgavefilterFormValues } from '../useOppgavefilterForm';
+import { Filter } from '../../filter';
+import type { Filterverdier } from '../../filterverdier';
+import { useOppdaterLocalStorage } from '../../useOppdaterLocalStorage';
+import { useOppdaterURL } from '../../useOppdaterURL';
 
 export function OppgavetypeField() {
-    const { field, fieldState } = useController<OppgavefilterFormValues>({ name: OppgavefilterField.OPPGAVETYPE });
+    const { field, fieldState } = useController<Filterverdier>({ name: Filter.OPPGAVETYPE });
 
     const oppdaterURL = useOppdaterURL();
     const oppdaterLocalStorage = useOppdaterLocalStorage();
 
     function onChange(event: ChangeEvent<HTMLSelectElement>) {
         field.onChange(event);
-        oppdaterLocalStorage({ [OppgavefilterField.OPPGAVETYPE]: event.target.value });
-        oppdaterURL({ [OppgavefilterField.OPPGAVETYPE]: event.target.value });
+        oppdaterLocalStorage({ [Filter.OPPGAVETYPE]: event.target.value });
+        oppdaterURL({ [Filter.OPPGAVETYPE]: event.target.value });
     }
 
     return (
