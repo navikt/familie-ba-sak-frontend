@@ -1,9 +1,9 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useConfirmBrowserRefresh } from '@hooks/useConfirmBrowserRefresh';
 import { useIverksettVedtak } from '@hooks/useIverksettVedtak';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { Tab, useTabContext } from '@sider/Fagsak/Behandling/Høyremeny/TabContextProvider';
 import { useTotrinnskontrollModalContext } from '@sider/Fagsak/Behandling/Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { useKontrollsiderContext } from '@sider/Fagsak/Behandling/KontrollsiderContext';
@@ -23,10 +23,10 @@ export interface TotrinnskontrollFormValues {
 }
 
 export function useTotrinnskontrollForm() {
-    const saksbehandler = useSaksbehandler();
     const queryClient = useQueryClient();
+    const saksbehandler = useSaksbehandler();
+    const behandling = useBehandling();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { settTab } = useTabContext();
     const { åpneModal } = useTotrinnskontrollModalContext();
     const { kontrollsider, settIkkeKontrollerteSiderTilManglerKontroll } = useKontrollsiderContext();
@@ -77,7 +77,6 @@ export function useTotrinnskontrollForm() {
             await queryClient.invalidateQueries({ queryKey: queryKeys.vedtaksperioder(behandling.behandlingId) });
 
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
 
             åpneModal(beslutning);
 

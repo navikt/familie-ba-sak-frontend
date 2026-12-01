@@ -48,8 +48,8 @@ const ValutakursTabellRadEndre = ({
     slettValutakurs,
     sletterValutakurs,
 }: Props) => {
-    const erLesevisning = useErLesevisning();
     const behandling = useBehandling();
+    const erLesevisning = useErLesevisning();
 
     const {
         formState: { isSubmitting, errors },

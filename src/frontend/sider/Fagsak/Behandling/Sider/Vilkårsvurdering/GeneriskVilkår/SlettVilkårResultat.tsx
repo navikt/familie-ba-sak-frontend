@@ -1,8 +1,8 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useSlettVilkårResultat } from '@hooks/useSlettVilkårResultat';
 import { TrashIcon } from '@navikt/aksel-icons';
 import { Button } from '@navikt/ds-react';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useEkspanderbareVilkårResultatRader } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårResultatRaderContext';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -14,8 +14,7 @@ interface Props {
 
 export function SlettVilkårResultat({ personIdent, vilkårResultatId, onNullstilt }: Props) {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const { ekspanderRad, kollapsRad } = useEkspanderbareVilkårResultatRader();
 
@@ -43,7 +42,6 @@ export function SlettVilkårResultat({ personIdent, vilkårResultatId, onNullsti
             }
 
             queryClient.setQueryData(queryKeys.behandling(nyBehandling), nyBehandling);
-            settÅpenBehandling(nyBehandling);
         },
     });
 

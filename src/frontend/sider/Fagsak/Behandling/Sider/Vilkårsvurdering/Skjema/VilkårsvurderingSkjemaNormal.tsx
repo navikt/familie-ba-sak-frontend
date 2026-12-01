@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useOpprettVilkårResultat } from '@hooks/useOpprettVilkårResultat';
 import { Skjermstørrelse, useSkjermstørrelse } from '@hooks/useSkjermstørrelse';
@@ -16,7 +17,6 @@ import {
 import { PersonType } from '@typer/person';
 import { annenVurderingConfig, VilkårType, vilkårConfig } from '@typer/vilkår';
 import { Activity } from 'react';
-import { useBehandlingContext } from '../../../BehandlingContext';
 import { GeneriskAnnenVurdering } from '../GeneriskAnnenVurdering/GeneriskAnnenVurdering';
 import { GeneriskVilkår } from '../GeneriskVilkår/GeneriskVilkår';
 import Registeropplysninger from '../Registeropplysninger/Registeropplysninger';
@@ -26,13 +26,12 @@ import styles from './VilkårsvurderingSkjema.module.css';
 
 export function VilkårsvurderingSkjemaNormal() {
     const queryClient = useQueryClient();
+    const skjermstørrelse = useSkjermstørrelse();
+    const behandling = useBehandling();
+    const erLesevisning = useErLesevisning();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { vilkårsvurdering } = useVilkårsvurderingContext();
     const { erPanelEkspandert, togglePanel } = useEkspanderbareVilkårsvurderingPaneler();
-
-    const skjermstørrelse = useSkjermstørrelse();
-    const erLesevisning = useErLesevisning();
 
     const erStorSkjerm = skjermstørrelse > Skjermstørrelse['2XL'];
 
@@ -43,7 +42,6 @@ export function VilkårsvurderingSkjemaNormal() {
     } = useOpprettVilkårResultat({
         onSuccess: oppdatertBehandling => {
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         },
     });
 

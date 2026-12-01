@@ -1,8 +1,8 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useConfirmBrowserRefresh } from '@hooks/useConfirmBrowserRefresh';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useOppdaterVilkårResultat } from '@hooks/useOppdaterVilkårResultat';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useEkspanderbarVilkårResultatRad } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårResultatRaderContext';
 import { useQueryClient } from '@tanstack/react-query';
 import type { IGrunnlagPerson } from '@typer/person';
@@ -82,8 +82,8 @@ interface Props {
 
 export function useVilkårResultatSkjema({ vilkårResultat, person, settFokusPåKnapp }: Props) {
     const queryClient = useQueryClient();
+    const behandling = useBehandling();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { kollapsRad } = useEkspanderbarVilkårResultatRad(vilkårResultat.id);
     const { mutateAsync: oppdaterVilkårResultat } = useOppdaterVilkårResultat();
 
@@ -116,7 +116,6 @@ export function useVilkårResultatSkjema({ vilkårResultat, person, settFokusPå
                 personResultat,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             kollapsRad();
             settFokusPåKnapp();
         } catch (error) {
