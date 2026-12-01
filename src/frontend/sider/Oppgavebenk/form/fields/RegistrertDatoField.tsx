@@ -4,21 +4,20 @@ import { dateTilIsoDatoString } from '@utils/dato';
 import { parseISO } from 'date-fns';
 import { type ChangeEvent, type FocusEvent, useEffect, useRef } from 'react';
 import { useController } from 'react-hook-form';
-import { useOppdaterLocalStorage } from '../useOppdaterLocalStorage';
-import { useOppdaterURL } from '../useOppdaterURL';
-import { OppgavefilterField, type OppgavefilterFormValues } from '../useOppgavefilterForm';
-import { erGyldigDato, validerDato } from '../validering';
+import { Filter } from '../../filter';
+import type { Filterverdier } from '../../filterverdier';
+import { erGyldigDato, validerDato } from '../../validering';
+import { useLagreFilterverdi } from './useLagreFilterverdi';
 
 export function RegistrertDatoField() {
     const typedValue = useRef('');
 
-    const { field, fieldState } = useController<OppgavefilterFormValues>({
-        name: OppgavefilterField.REGISTRERT_DATO,
+    const { field, fieldState } = useController<Filterverdier>({
+        name: Filter.REGISTRERT_DATO,
         rules: { validate: value => validerDato(value) },
     });
 
-    const oppdaterURL = useOppdaterURL();
-    const oppdaterLocalStorage = useOppdaterLocalStorage();
+    const lagreFilterverdi = useLagreFilterverdi();
 
     const { datepickerProps, inputProps, selectedDay, setSelected } = useDatepicker({
         defaultSelected: field.value ? parseISO(field.value) : undefined,
@@ -28,8 +27,7 @@ export function RegistrertDatoField() {
             const verdi = dato ? dateTilIsoDatoString(dato) : typedValue.current;
             if (verdi !== field.value) {
                 field.onChange(verdi);
-                oppdaterLocalStorage({ [OppgavefilterField.REGISTRERT_DATO]: verdi });
-                oppdaterURL({ [OppgavefilterField.REGISTRERT_DATO]: verdi });
+                lagreFilterverdi(Filter.REGISTRERT_DATO, verdi);
             }
         },
     });

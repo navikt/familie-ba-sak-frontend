@@ -98,7 +98,7 @@ export const saksbehandlerFilter = (saksbehandler: Saksbehandler): Record<Saksbe
     UFORDELTE: { id: 'UFORDELTE', navn: 'Ufordelte' },
 });
 
-export enum GjelderFilter {
+export enum BehandlingstemaFilter {
     ALLE = 'ALLE',
     ab0270 = 'ab0270',
     ab0180 = 'ab0180',
@@ -107,7 +107,7 @@ export enum GjelderFilter {
     ab0437 = 'ab0437',
 }
 
-export const gjelderFilter: Record<GjelderFilter, IPar> = {
+export const behandlingstemaFilter: Record<BehandlingstemaFilter, IPar> = {
     ALLE: { id: 'ALLE', navn: 'Alle' },
     ab0270: { id: 'ab0270', navn: 'Uspesifisert' },
     ab0180: { id: 'ab0180', navn: 'Ordinær' },
@@ -226,7 +226,7 @@ export function hentBehandlingstemanavn(oppgave: IOppgave): string {
     if (!oppgave.behandlingstema) {
         return 'Ikke satt';
     }
-    return gjelderFilter[oppgave.behandlingstema as GjelderFilter]?.navn ?? oppgave.behandlingstema;
+    return behandlingstemaFilter[oppgave.behandlingstema as BehandlingstemaFilter]?.navn ?? oppgave.behandlingstema;
 }
 
 export function hentPrioritetsnavn(oppgave: IOppgave): string {

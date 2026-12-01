@@ -1,30 +1,23 @@
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
-import type { SortState } from '@navikt/ds-react';
 import { useHttp } from '@navikt/familie-http';
 import type { Ressurs } from '@navikt/familie-typer';
 import { byggFeiletRessurs, byggHenterRessurs, byggTomRessurs, RessursStatus } from '@navikt/familie-typer';
 import type { IFinnOppgaveRequest, IHentOppgaveDto, IOppgave } from '@typer/oppgave';
 import { SaksbehandlerFilter } from '@typer/oppgave';
-import { hentNesteSorteringsrekkefølge, hentSortState, Sorteringsrekkefølge } from '@utils/tabell';
 import type { AxiosError } from 'axios';
 import type { PropsWithChildren } from 'react';
 import { createContext, useContext, useState } from 'react';
 
-import type { OppgavefilterFormValues } from './form/useOppgavefilterForm';
-import { Sorteringsnøkkel } from './sortering';
-
-const OPPGAVEBENK_SORTERINGSNØKKEL = 'OPPGAVEBENK_SORTERINGSNØKKEL';
+import type { Filterverdier } from './filterverdier';
 
 export const oppgaveSideLimit = 15;
 
 const maksAntallOppgaver = 150;
 
 interface OppgavebenkContextValue {
-    hentOppgaver: (verdier: OppgavefilterFormValues) => Promise<void>;
+    hentOppgaver: (verdier: Filterverdier) => Promise<void>;
     oppgaver: Ressurs<IHentOppgaveDto>;
     oppdaterOppgave: (oppgave: IOppgave) => void;
-    sortering: SortState | undefined;
-    settOgLagreSortering: (sorteringsnøkkel: Sorteringsnøkkel) => void;
 }
 
 const OppgavebenkContext = createContext<OppgavebenkContextValue | undefined>(undefined);
@@ -34,23 +27,6 @@ export const OppgavebenkProvider = (props: PropsWithChildren) => {
     const { request } = useHttp();
 
     const [oppgaver, settOppgaver] = useState<Ressurs<IHentOppgaveDto>>(byggTomRessurs<IHentOppgaveDto>());
-
-    const lagretSortering = localStorage.getItem(OPPGAVEBENK_SORTERINGSNØKKEL);
-    const [sortering, settSortering] = useState<SortState | undefined>(
-        lagretSortering && lagretSortering !== '"{}"' && lagretSortering !== '"undefined"'
-            ? JSON.parse(lagretSortering)
-            : hentSortState(Sorteringsrekkefølge.STIGENDE, Sorteringsnøkkel.OPPRETTET_TIDSPUNKT)
-    );
-
-    const settOgLagreSortering = (sorteringsnøkkel: Sorteringsnøkkel): void => {
-        const nyRekkefølge =
-            sorteringsnøkkel === sortering?.orderBy
-                ? hentNesteSorteringsrekkefølge(sortering.direction as Sorteringsrekkefølge)
-                : Sorteringsrekkefølge.STIGENDE;
-        const nySortering = hentSortState(nyRekkefølge, sorteringsnøkkel);
-        localStorage.setItem(OPPGAVEBENK_SORTERINGSNØKKEL, JSON.stringify(nySortering || {}));
-        settSortering(nySortering);
-    };
 
     const oppdaterOppgave = (oppdatertOppgave: IOppgave) => {
         if (oppgaver.status === RessursStatus.SUKSESS) {
@@ -71,7 +47,7 @@ export const OppgavebenkProvider = (props: PropsWithChildren) => {
         }
     };
 
-    const hentOppgaver = (verdier: OppgavefilterFormValues) => {
+    const hentOppgaver = (verdier: Filterverdier) => {
         settOppgaver(byggHenterRessurs());
 
         const erstattAlleMedUndefined = (filter: string) => (filter === 'ALLE' ? undefined : filter);
@@ -122,8 +98,6 @@ export const OppgavebenkProvider = (props: PropsWithChildren) => {
                 hentOppgaver,
                 oppgaver,
                 oppdaterOppgave,
-                sortering,
-                settOgLagreSortering,
             }}
         >
             {props.children}

@@ -2,20 +2,18 @@ import { Select } from '@navikt/ds-react';
 import { behandlingstypeFilter } from '@typer/oppgave';
 import type { ChangeEvent } from 'react';
 import { useController } from 'react-hook-form';
-import { useOppdaterLocalStorage } from '../useOppdaterLocalStorage';
-import { useOppdaterURL } from '../useOppdaterURL';
-import { OppgavefilterField, type OppgavefilterFormValues } from '../useOppgavefilterForm';
+import { Filter } from '../../filter';
+import type { Filterverdier } from '../../filterverdier';
+import { useLagreFilterverdi } from './useLagreFilterverdi';
 
 export function BehandlingstypeField() {
-    const { field, fieldState } = useController<OppgavefilterFormValues>({ name: OppgavefilterField.BEHANDLINGSTYPE });
+    const { field, fieldState } = useController<Filterverdier>({ name: Filter.BEHANDLINGSTYPE });
 
-    const oppdaterURL = useOppdaterURL();
-    const oppdaterLocalStorage = useOppdaterLocalStorage();
+    const lagreFilterverdi = useLagreFilterverdi();
 
     function onChange(event: ChangeEvent<HTMLSelectElement>) {
         field.onChange(event);
-        oppdaterLocalStorage({ [OppgavefilterField.BEHANDLINGSTYPE]: event.target.value });
-        oppdaterURL({ [OppgavefilterField.BEHANDLINGSTYPE]: event.target.value });
+        lagreFilterverdi(Filter.BEHANDLINGSTYPE, event.target.value);
     }
 
     return (

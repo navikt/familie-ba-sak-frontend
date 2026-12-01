@@ -1,5 +1,6 @@
 import { Button, Fieldset, HStack } from '@navikt/ds-react';
 import { FormProvider } from 'react-hook-form';
+import { FILTER_STANDARDVERDIER, lagreFilterverdierILocalStorage } from '../filterverdier';
 import { BehandlingstemaField } from './fields/BehandlingstemaField';
 import { BehandlingstypeField } from './fields/BehandlingstypeField';
 import { EnhetField } from './fields/EnhetField';
@@ -7,15 +8,13 @@ import { FristField } from './fields/FristField';
 import { OppgavetypeField } from './fields/OppgavetypeField';
 import { RegistrertDatoField } from './fields/RegistrertDatoField';
 import { SaksbehandlerField } from './fields/SaksbehandlerField';
-import { useOppdaterLocalStorage } from './useOppdaterLocalStorage';
-import { useOppdaterURL } from './useOppdaterURL';
-import { Mode, STANDARDVERDIER, useOppgavefilterForm } from './useOppgavefilterForm';
+import { useOppdaterFilterverdierISøkeparametere } from './useOppdaterFilterverdierISøkeparametere';
+import { Mode, useOppgavefilterForm } from './useOppgavefilterForm';
 
 export function OppgavefilterForm() {
     const { form, onSubmit } = useOppgavefilterForm();
 
-    const oppdaterURL = useOppdaterURL();
-    const oppdaterLocalStorage = useOppdaterLocalStorage();
+    const oppdaterFilterverdierISøkeparametere = useOppdaterFilterverdierISøkeparametere();
 
     const {
         handleSubmit,
@@ -24,9 +23,9 @@ export function OppgavefilterForm() {
     } = form;
 
     function tilbakestill() {
-        reset(STANDARDVERDIER);
-        oppdaterLocalStorage(STANDARDVERDIER);
-        oppdaterURL(STANDARDVERDIER);
+        reset(FILTER_STANDARDVERDIER);
+        lagreFilterverdierILocalStorage(FILTER_STANDARDVERDIER);
+        oppdaterFilterverdierISøkeparametere(FILTER_STANDARDVERDIER);
     }
 
     return (
