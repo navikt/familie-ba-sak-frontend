@@ -264,6 +264,23 @@ describe('TilGodkjenning', () => {
         expect(åpneModalMock).toHaveBeenCalled();
     });
 
+    test('skal invalidere totrinnskontrollen når vedtaket er sendt til beslutter', async () => {
+        // Arrange
+        let onSuccessCallback: ((behandling: unknown) => Promise<void>) | undefined;
+        useSendVedtakTilBeslutterMock.mockImplementation(({ onSuccess }) => {
+            onSuccessCallback = onSuccess;
+            return { mutate: sendVedtakTilBeslutterMock, isPending: false };
+        });
+
+        render(<TilGodkjenning settFeilmelding={settFeilmeldingMock} />);
+
+        // Act
+        await onSuccessCallback?.(lagBehandling({ behandlingId }));
+
+        // Assert
+        expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: queryKeys.totrinnskontroll(behandlingId) });
+    });
+
     test('skal kalle settFeilmelding med feilmelding fra onError-callback', () => {
         // Arrange
         let onErrorCallback: ((error: Error) => void) | undefined;

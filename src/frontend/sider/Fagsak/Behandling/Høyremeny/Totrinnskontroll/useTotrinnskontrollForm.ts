@@ -77,6 +77,7 @@ export function useTotrinnskontrollForm() {
             });
 
             await queryClient.invalidateQueries({ queryKey: queryKeys.vedtaksperioder(behandling.behandlingId) });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.totrinnskontroll(behandling.behandlingId) });
 
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
 

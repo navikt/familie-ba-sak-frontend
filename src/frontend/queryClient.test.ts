@@ -27,7 +27,6 @@ describe('queryClient', () => {
             queryClient.setQueryData(queryKeys.fagsak(annenFagsakId), lagFagsak({ id: annenFagsakId }));
             queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
             queryClient.setQueryData(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId), []);
-            queryClient.setQueryData(queryKeys.totrinnskontroll(behandlingId), null);
             queryClient.setQueryData(queryKeys.historikkinnslag(annenBehandlingId), []);
             registrerQueryClientLyttere(queryClient);
         });
@@ -41,7 +40,6 @@ describe('queryClient', () => {
             expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(false);
             expect(erInvalidert(queryKeys.historikkinnslag(behandlingId))).toBe(false);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(false);
-            expect(erInvalidert(queryKeys.totrinnskontroll(behandlingId))).toBe(false);
         });
 
         test('skal invalidere avhengige queries når behandlingen oppdateres med setQueryData', () => {
@@ -51,7 +49,6 @@ describe('queryClient', () => {
             expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(true);
             expect(erInvalidert(queryKeys.historikkinnslag(behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(true);
-            expect(erInvalidert(queryKeys.totrinnskontroll(behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.behandling(behandlingId))).toBe(false);
         });
 
@@ -68,7 +65,6 @@ describe('queryClient', () => {
             expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(true);
             expect(erInvalidert(queryKeys.historikkinnslag(behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(true);
-            expect(erInvalidert(queryKeys.totrinnskontroll(behandlingId))).toBe(true);
         });
 
         test('skal invalidere avhengige queries når behandlingen hentes på nytt', async () => {
@@ -82,7 +78,6 @@ describe('queryClient', () => {
             expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(true);
             expect(erInvalidert(queryKeys.historikkinnslag(behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(true);
-            expect(erInvalidert(queryKeys.totrinnskontroll(behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.behandling(behandlingId))).toBe(false);
         });
 
