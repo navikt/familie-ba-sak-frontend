@@ -35,7 +35,7 @@ describe('oppdaterEndretUtbetalingAndel', () => {
         // Assert
         expect(apiClient.put).toHaveBeenCalledTimes(1);
         expect(apiClient.put).toHaveBeenCalledWith({
-            url: '/familie-ba-sak/api/endretutbetalingandel/123/456',
+            url: `/familie-ba-sak/api/endretutbetalingandel/${behandling.behandlingId}/456`,
             data: endretUtbetalingAndel,
         });
         expect(svar).toEqual(behandling);

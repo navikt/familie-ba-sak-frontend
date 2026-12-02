@@ -27,13 +27,13 @@ interface WrapperProps extends PropsWithChildren {
 function Wrapper({
     saksbehandler = lagSaksbehandler(),
     behandling = lagBehandling(),
-    fagsak = lagFagsak({ behandlinger: [lagVisningBehandling({ behandlingId: behandling?.behandlingId })] }),
+    fagsak = lagFagsak({ behandlinger: [lagVisningBehandling({ behandlingId: behandling.behandlingId })] }),
     bruker = lagPerson(),
     children,
 }: WrapperProps) {
     return (
         <TestProviders
-            initialEntries={[{ pathname: '/fagsak/:fagsakId/:behandlingId/*' }]}
+            initialEntries={[{ pathname: `/fagsak/${fagsak.id}/${behandling.behandlingId}/vilkaarsvurdering` }]}
             saksbehandler={saksbehandler}
         >
             <Routes>

@@ -1,10 +1,10 @@
 import { ActionMenu } from '@navikt/ds-react';
+import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import type { PropsWithChildren } from 'react';
 import { describe, expect } from 'vitest';
 import { BehandlingProvider } from '../../../../sider/Fagsak/Behandling/BehandlingContext';
 import { FagsakProvider } from '../../../../sider/Fagsak/FagsakContext';
-import { lagBehandling } from '../../../../testutils/testdata/behandlingTestdata';
-import { lagFagsak } from '../../../../testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '../../../../testutils/testrender';
 import {
     BehandlingStatus,
@@ -32,7 +32,9 @@ function Wrapper({
     children,
 }: WrapperProps) {
     return (
-        <TestProviders initialEntries={[{ pathname: '/fagsak/1/1/vilkaarsvurdering' }]}>
+        <TestProviders
+            initialEntries={[{ pathname: `/fagsak/${fagsak.id}/${behandling.behandlingId}/vilkaarsvurdering` }]}
+        >
             <FagsakProvider fagsak={fagsak}>
                 <BehandlingProvider behandling={behandling}>
                     <ActionMenu open={true}>

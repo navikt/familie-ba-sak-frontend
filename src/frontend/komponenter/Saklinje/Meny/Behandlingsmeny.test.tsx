@@ -40,21 +40,21 @@ function OpprettFagsakModalWrapper() {
 }
 
 interface WrapperProps extends PropsWithChildren {
-    initialEntries?: [{ pathname: string }];
+    side?: string;
     fagsak?: IMinimalFagsak;
     behandling?: IBehandling;
     brevmottakere?: BrevmottakerBehandling[];
 }
 
 function Wrapper({
-    initialEntries = [{ pathname: '/fagsak/1/1/registrer-soknad' }],
     behandling = lagBehandling({ årsak: BehandlingÅrsak.NYE_OPPLYSNINGER, steg: BehandlingSteg.VILKÅRSVURDERING }),
-    fagsak = lagFagsak({ behandlinger: [lagVisningBehandling({ behandlingId: behandling?.behandlingId })] }),
+    fagsak = lagFagsak({ behandlinger: [lagVisningBehandling({ behandlingId: behandling.behandlingId })] }),
+    side = 'registrer-soknad',
     brevmottakere = [],
     children,
 }: WrapperProps) {
     return (
-        <TestProviders initialEntries={initialEntries}>
+        <TestProviders initialEntries={[{ pathname: `/fagsak/${fagsak.id}/${behandling.behandlingId}/${side}` }]}>
             <FagsakProvider fagsak={fagsak}>
                 <BrukerProvider bruker={lagPerson()}>
                     <BrevmottakereFagsakProvider>
@@ -131,7 +131,7 @@ describe('Behandlingsmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/1/tilkjent-ytelse' }]}
+                    side={'tilkjent-ytelse'}
                     behandling={lagBehandling({
                         årsak: BehandlingÅrsak.SØKNAD,
                         steg: BehandlingSteg.BEHANDLINGSRESULTAT,
@@ -150,7 +150,7 @@ describe('Behandlingsmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/1/tilkjent-ytelse' }]}
+                    side={'tilkjent-ytelse'}
                     behandling={lagBehandling({
                         type: Behandlingstype.REVURDERING,
                         årsak: BehandlingÅrsak.KLAGE,
@@ -172,7 +172,7 @@ describe('Behandlingsmeny', () => {
                 wrapper: props => (
                     <Wrapper
                         {...props}
-                        initialEntries={[{ pathname: '/fagsak/1/1/tilkjent-ytelse' }]}
+                        side={'tilkjent-ytelse'}
                         behandling={lagBehandling({
                             type: Behandlingstype.REVURDERING,
                             årsak,
@@ -193,7 +193,7 @@ describe('Behandlingsmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/1/vilkaarsvurdering' }]}
+                    side={'vilkaarsvurdering'}
                     behandling={lagBehandling({
                         årsak: BehandlingÅrsak.SØKNAD,
                         steg: BehandlingSteg.VILKÅRSVURDERING,
@@ -212,7 +212,7 @@ describe('Behandlingsmeny', () => {
             wrapper: props => (
                 <Wrapper
                     {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/1/tilkjent-ytelse' }]}
+                    side={'tilkjent-ytelse'}
                     behandling={lagBehandling({
                         årsak: BehandlingÅrsak.SØKNAD,
                         steg: BehandlingSteg.BEHANDLINGSRESULTAT,
@@ -252,9 +252,7 @@ describe('Behandlingsmeny', () => {
     });
 
     test('skal kunne navigere til dokumentutsending', async () => {
-        const { screen, user } = render(<Behandlingsmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1/1/registrer-soknad' }]} />,
-        });
+        const { screen, user } = render(<Behandlingsmeny />, { wrapper: Wrapper });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
         await user.click(meny);
