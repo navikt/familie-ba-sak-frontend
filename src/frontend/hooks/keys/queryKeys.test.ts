@@ -9,6 +9,7 @@ const ident = '12345678910';
 const annenIdent = '10987654321';
 const vedtaksperiodeId = 100;
 const annenVedtaksperiodeId = 200;
+const oppgaveId = '1';
 
 const personnøkler = {
     distribusjonskanal: queryKeys.distribusjonskanal(ident),
@@ -48,6 +49,7 @@ const behandlingsnøkler = {
 
 const frittståendeNøkler = {
     alleBegrunnelser: queryKeys.alleBegrunnelser(),
+    dataForManuellJournalføring: queryKeys.dataForManuellJournalføring(oppgaveId),
     featureToggles: queryKeys.featureToggles(),
     infotrygdSaker: queryKeys.infotrygdSaker(ident),
     personEnkel: queryKeys.personEnkel(ident),
