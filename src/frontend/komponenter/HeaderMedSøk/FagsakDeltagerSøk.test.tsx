@@ -3,6 +3,7 @@ import { ModalType } from '@context/ModalContext';
 import { useModal } from '@hooks/useModal';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { Adressebeskyttelsegradering } from '@navikt/familie-typer';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { render } from '@testutils/testrender';
 import generator from '@testutils/testverktøy/fnr/fnr-generator';
 import type { NoBrand } from '@typer/brand';
@@ -24,7 +25,7 @@ afterEach(() => {
 const gyldigFnr = generator(new Date('2020-02-10')).next().value as string;
 
 function lagFagsakDeltager(fagsakDeltager: Partial<NoBrand<IFagsakDeltager>> = {}): IFagsakDeltager {
-    const { fagsakId = 'fagsakId' in fagsakDeltager ? undefined : 1, ...resten } = fagsakDeltager;
+    const { fagsakId = 'fagsakId' in fagsakDeltager ? undefined : FAGSAK_ID, ...resten } = fagsakDeltager;
     return {
         navn: 'Søker Søkersen',
         ident: gyldigFnr,
@@ -135,7 +136,7 @@ describe('FagsakDeltagerSøk', () => {
 
     test('skal navigere til saksoversikten når et treff med fagsak velges', async () => {
         // Arrange
-        vi.mocked(søkFagsakDeltagere).mockResolvedValue([lagFagsakDeltager({ fagsakId: 42 })]);
+        vi.mocked(søkFagsakDeltagere).mockResolvedValue([lagFagsakDeltager({ fagsakId: FAGSAK_ID })]);
         const { screen, user } = render(<FagsakDeltagerSøkMedRuter />);
         await user.type(screen.getByRole('searchbox'), gyldigFnr);
 

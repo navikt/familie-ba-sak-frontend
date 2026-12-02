@@ -33,7 +33,7 @@ function Wrapper({
 }: WrapperProps) {
     return (
         <TestProviders
-            initialEntries={[{ pathname: '/fagsak/:fagsakId/:behandlingId/*' }]}
+            initialEntries={[{ pathname: `/fagsak/${fagsak.id}/${behandling.behandlingId}/vilkaarsvurdering` }]}
             saksbehandler={saksbehandler}
         >
             <Routes>

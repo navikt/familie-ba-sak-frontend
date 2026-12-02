@@ -1,10 +1,10 @@
 import Toasts from '@komponenter/Toast/Toasts';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { server } from '@testutils/mocks/node';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { ANNEN_FAGSAK_ID, FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagOppgave } from '@testutils/testdata/oppgaveTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { FagsakId, FagsakStatus, type IMinimalFagsak } from '@typer/fagsak';
+import { FagsakStatus, type IMinimalFagsak } from '@typer/fagsak';
 import { IdentGruppe } from '@typer/oppgave';
 import { Adressebeskyttelsegradering } from '@typer/person';
 import { HttpResponse, http } from 'msw';
@@ -19,7 +19,6 @@ const HENT_FAGSAKER_URL = '/familie-ba-sak/api/fagsaker/hent-fagsaker-paa-person
 
 const FNR = '12345678910';
 const AKTØRID = '1234567890123';
-const FAGSAK_ID = 42;
 const SAKSOVERSIKT_TEKST = `Saksoversikt for fagsak ${FAGSAK_ID}`;
 
 function lagOppgaveMedIdenter(oppgavetype: string) {
@@ -103,7 +102,7 @@ describe('OppgaveDirektelenke', () => {
         { oppgavetype: 'VURD_LIVS', knappetekst: 'Gå til fagsak', mål: SAKSOVERSIKT_TEKST },
         { oppgavetype: 'FREM', knappetekst: 'Gå til fagsak', mål: SAKSOVERSIKT_TEKST },
     ])('skal navigere til $mål for $oppgavetype-oppgave', async ({ oppgavetype, knappetekst, mål }) => {
-        mockFagsaker([lagFagsak({ id: FagsakId.fra(FAGSAK_ID) })]);
+        mockFagsaker([lagFagsak({ id: FAGSAK_ID })]);
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter(oppgavetype)} />, {
             wrapper: Wrapper,
         });
@@ -167,7 +166,7 @@ describe('OppgaveDirektelenke', () => {
 
     test('skal sjekke tilgang og hente fagsaker med fødselsnummeret fra oppgaven', async () => {
         const tilgangPayload = mockTilgang(true);
-        const fagsakerPayload = mockFagsaker([lagFagsak({ id: FagsakId.fra(FAGSAK_ID) })]);
+        const fagsakerPayload = mockFagsaker([lagFagsak({ id: FAGSAK_ID })]);
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter('BEH_SAK')} />, {
             wrapper: Wrapper,
         });
@@ -194,8 +193,8 @@ describe('OppgaveDirektelenke', () => {
 
     test('skal vise toast og ikke navigere til fagsak når personen har flere relevante fagsaker', async () => {
         mockFagsaker([
-            lagFagsak({ id: FagsakId.fra(FAGSAK_ID), status: FagsakStatus.LØPENDE }),
-            lagFagsak({ id: FagsakId.fra(FAGSAK_ID + 1), status: FagsakStatus.LØPENDE }),
+            lagFagsak({ id: FAGSAK_ID, status: FagsakStatus.LØPENDE }),
+            lagFagsak({ id: ANNEN_FAGSAK_ID, status: FagsakStatus.LØPENDE }),
         ]);
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter('BEH_SAK')} />, {
             wrapper: Wrapper,

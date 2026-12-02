@@ -3,7 +3,7 @@ import type { NoBrand } from '@typer/brand';
 import { FagsakId, FagsakStatus, FagsakType, type IMinimalFagsak } from '@typer/fagsak';
 import { BehandlingTestdata } from './behandlingTestdata';
 
-export const FAGSAK_ID = FagsakId.fra(1);
+export const FAGSAK_ID = FagsakId.fra(100000000);
 export const ANNEN_FAGSAK_ID = FagsakId.fra(FAGSAK_ID + 1);
 
 export function lagFagsak(fagsak: Partial<NoBrand<IMinimalFagsak>> = {}): IMinimalFagsak {

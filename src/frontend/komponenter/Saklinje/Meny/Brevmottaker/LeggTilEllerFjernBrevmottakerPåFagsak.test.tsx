@@ -15,7 +15,7 @@ import { describe, expect, test } from 'vitest';
 import { LeggTilEllerFjernBrevmottakerPåFagsak } from './LeggTilEllerFjernBrevmottakerPåFagsak';
 
 interface WrapperProps extends PropsWithChildren {
-    pathname?: string;
+    side?: string;
     fagsak?: IMinimalFagsak;
     brevmottakere?: BrevmottakerFagsak[];
 }
@@ -25,14 +25,9 @@ function DialogStatus() {
     return <output aria-label={'Dialogstatus'}>{erDialogÅpen ? 'Åpen' : 'Lukket'}</output>;
 }
 
-function Wrapper({
-    pathname = '/fagsak/1/dokumentutsending',
-    fagsak = lagFagsak(),
-    brevmottakere = [],
-    children,
-}: WrapperProps) {
+function Wrapper({ fagsak = lagFagsak(), side = 'dokumentutsending', brevmottakere = [], children }: WrapperProps) {
     return (
-        <TestProviders initialEntries={[{ pathname }]}>
+        <TestProviders initialEntries={[{ pathname: `/fagsak/${fagsak.id}/${side}` }]}>
             <FagsakProvider fagsak={fagsak}>
                 <BrevmottakereFagsakProvider initielleBrevmottakere={brevmottakere}>
                     <BrevmottakerDialogProvider>
@@ -69,7 +64,7 @@ describe('LeggTilEllerFjernBrevmottakerPåFagsak', () => {
 
     test('skal ikke rendre komponent hvis man ikke er på dokumentutsending', () => {
         const { screen } = render(<LeggTilEllerFjernBrevmottakerPåFagsak />, {
-            wrapper: props => <Wrapper {...props} pathname={'/fagsak/1/saksoversikt'} />,
+            wrapper: props => <Wrapper {...props} side={'saksoversikt'} />,
         });
         expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
     });

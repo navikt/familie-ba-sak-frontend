@@ -41,7 +41,11 @@ interface WrapperProps {
 function Wrapper({ children, bruker = lagPerson(), behandlingForVisning = behandling }: WrapperProps) {
     return (
         <TestProviders
-            initialEntries={[{ pathname: `/fagsak/1/${behandlingForVisning.behandlingId}/vilkaarsvurdering` }]}
+            initialEntries={[
+                {
+                    pathname: `/fagsak/${behandlingForVisning.fagsakId}/${behandlingForVisning.behandlingId}/vilkaarsvurdering`,
+                },
+            ]}
         >
             <FagsakProvider fagsak={lagFagsak()}>
                 <BrukerProvider bruker={bruker}>
