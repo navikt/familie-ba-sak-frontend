@@ -2,6 +2,7 @@ import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { Button, Dialog, Fieldset, VStack } from '@navikt/ds-react';
+import { useTotrinnskontroll } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { BehandlingSteg, hentStegnummer } from '@typer/behandling';
 import { FormProvider } from 'react-hook-form';
 
@@ -16,6 +17,7 @@ interface Props {
 export function EndreBehandlendeEnhetModal({ lukkModal }: Props) {
     const saksbehandler = useSaksbehandler();
     const behandling = useBehandling();
+    const totrinnskontroll = useTotrinnskontroll();
     const erLesevisning = useErLesevisning({ sjekkTilgangTilEnhet: false, skalIgnorereOmEnhetErMidlertidig: true });
 
     const { form, onSubmit } = useEndreBehandlendeEnhetForm({ lukkModal });
@@ -26,7 +28,7 @@ export function EndreBehandlendeEnhetModal({ lukkModal }: Props) {
     } = form;
 
     const erStegBeslutteVedtak = hentStegnummer(behandling.steg) === hentStegnummer(BehandlingSteg.BESLUTTE_VEDTAK);
-    const erIkkeTotrinnskontrollSaksbehandler = saksbehandler.navIdent !== behandling.totrinnskontroll?.saksbehandlerId;
+    const erIkkeTotrinnskontrollSaksbehandler = saksbehandler.navIdent !== totrinnskontroll?.saksbehandlerId;
     const skalOverstyreLesevisning = erStegBeslutteVedtak && erIkkeTotrinnskontrollSaksbehandler;
     const erRedigeringDeaktivert = erLesevisning && !skalOverstyreLesevisning;
 
