@@ -1,8 +1,8 @@
 import { sendInformasjonsbrev } from '@api/sendInformasjonsbrev';
 import { Informasjonsbrev } from '@sider/Fagsak/Behandling/Høyremeny/Brev/typer';
 import { renderHook, waitFor } from '@testing-library/react';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { FagsakId } from '@typer/fagsak';
 import { Målform } from '@typer/søknad';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -26,21 +26,21 @@ describe('useSendInformasjonsbrev', () => {
     test('kaller sendInformasjonsbrev med fagsakId og payload', async () => {
         vi.mocked(sendInformasjonsbrev).mockResolvedValue(undefined);
 
-        const { result } = renderHook(() => useSendInformasjonsbrev(FagsakId.fra(123456)), {
+        const { result } = renderHook(() => useSendInformasjonsbrev(FAGSAK_ID), {
             wrapper: TestProviders,
         });
 
         result.current.mutate(payload);
 
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(sendInformasjonsbrev).toHaveBeenCalledWith(123456, payload);
+        expect(sendInformasjonsbrev).toHaveBeenCalledWith(FAGSAK_ID, payload);
     });
 
     test('kaller onSuccess-callback ved vellykket sending', async () => {
         vi.mocked(sendInformasjonsbrev).mockResolvedValue(undefined);
         const onSuccess = vi.fn();
 
-        const { result } = renderHook(() => useSendInformasjonsbrev(FagsakId.fra(123456), { onSuccess }), {
+        const { result } = renderHook(() => useSendInformasjonsbrev(FAGSAK_ID, { onSuccess }), {
             wrapper: TestProviders,
         });
 
@@ -52,7 +52,7 @@ describe('useSendInformasjonsbrev', () => {
     test('setter isError ved feil fra api-funksjon', async () => {
         vi.mocked(sendInformasjonsbrev).mockRejectedValue(new Error('Noe gikk galt'));
 
-        const { result } = renderHook(() => useSendInformasjonsbrev(FagsakId.fra(123456)), {
+        const { result } = renderHook(() => useSendInformasjonsbrev(FAGSAK_ID), {
             wrapper: TestProviders,
         });
 

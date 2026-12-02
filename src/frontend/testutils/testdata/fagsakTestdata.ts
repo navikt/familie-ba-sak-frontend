@@ -4,6 +4,7 @@ import { FagsakId, FagsakStatus, FagsakType, type IMinimalFagsak } from '@typer/
 import { BehandlingTestdata } from './behandlingTestdata';
 
 export const FAGSAK_ID = FagsakId.fra(1);
+export const ANNEN_FAGSAK_ID = FagsakId.fra(FAGSAK_ID + 1);
 
 export function lagFagsak(fagsak: Partial<NoBrand<IMinimalFagsak>> = {}): IMinimalFagsak {
     const { id = FAGSAK_ID, ...resten } = fagsak;

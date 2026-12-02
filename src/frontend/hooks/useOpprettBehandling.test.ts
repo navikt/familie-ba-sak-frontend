@@ -2,10 +2,10 @@ import { opprettBehandling } from '@api/opprettBehandling';
 import { useOpprettBehandling } from '@hooks/useOpprettBehandling';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
 import { Behandlingstype, BehandlingÅrsak } from '@typer/behandling';
 import { BehandlingKategori, BehandlingUnderkategori } from '@typer/behandlingstema';
-import { FagsakId } from '@typer/fagsak';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/opprettBehandling');
@@ -23,7 +23,7 @@ const payload = {
     nyMigreringsdato: undefined,
     søknadMottattDato: '2026-08-04',
     barnasIdenter: undefined,
-    fagsakId: FagsakId.fra(123),
+    fagsakId: FAGSAK_ID,
     begrunnelse: undefined,
 };
 
