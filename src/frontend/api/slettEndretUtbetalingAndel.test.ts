@@ -30,7 +30,7 @@ describe('slettEndretUtbetalingAndel', () => {
         // Assert
         expect(apiClient.delete).toHaveBeenCalledTimes(1);
         expect(apiClient.delete).toHaveBeenCalledWith({
-            url: '/familie-ba-sak/api/endretutbetalingandel/123/456',
+            url: `/familie-ba-sak/api/endretutbetalingandel/${behandling.behandlingId}/456`,
         });
         expect(svar).toEqual(behandling);
     });
