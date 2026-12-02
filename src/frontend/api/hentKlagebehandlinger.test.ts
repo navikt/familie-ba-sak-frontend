@@ -1,6 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { lagKlagebehandling } from '@testutils/testdata/klageTestdata';
-import { FagsakId } from '@typer/fagsak';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { hentKlagebehandlinger } from './hentKlagebehandlinger';
 
@@ -19,10 +19,10 @@ describe('hentKlagebehandlinger', () => {
         const klagebehandlinger = [lagKlagebehandling()];
         vi.mocked(apiClient.get).mockResolvedValue(klagebehandlinger);
 
-        const result = await hentKlagebehandlinger(FagsakId.fra(123));
+        const result = await hentKlagebehandlinger(FAGSAK_ID);
 
         expect(apiClient.get).toHaveBeenCalledWith({
-            url: '/familie-ba-sak/api/fagsaker/123/hent-klagebehandlinger',
+            url: `/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/hent-klagebehandlinger`,
             timeout: 10000,
         });
         expect(result).toBe(klagebehandlinger);
@@ -31,6 +31,6 @@ describe('hentKlagebehandlinger', () => {
     test('kaster feil ved avvist promise', async () => {
         vi.mocked(apiClient.get).mockRejectedValue(new Error('Noe gikk galt'));
 
-        await expect(hentKlagebehandlinger(FagsakId.fra(123))).rejects.toThrow('Noe gikk galt');
+        await expect(hentKlagebehandlinger(FAGSAK_ID)).rejects.toThrow('Noe gikk galt');
     });
 });

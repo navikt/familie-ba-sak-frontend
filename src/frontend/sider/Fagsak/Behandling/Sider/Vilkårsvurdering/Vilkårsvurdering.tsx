@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
 import { useFeatureToggles } from '@hooks/useFeatureToggles';
@@ -25,7 +26,6 @@ import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
 import { erProd } from '@utils/miljø';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useBehandlingContext } from '../../BehandlingContext';
 import Skjemasteg, { MAX_SKJEMASTEG_BREDDE } from '../Skjemasteg';
 import { FyllUtVilkårsvurderingITestmiljøKnapp } from './FyllUtVilkårsvurderingITestmiljøKnapp';
 import { annenVurderingFeilmeldingId } from './GeneriskAnnenVurdering/AnnenVurderingTabell';
@@ -40,16 +40,14 @@ import { useVilkårsvurderingContext } from './VilkårsvurderingContext';
 
 export function Vilkårsvurdering() {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const navigate = useNavigate();
+    const toggles = useFeatureToggles();
+    const fagsak = useFagsak();
+    const behandling = useBehandling();
+    const erLesevisning = useErLesevisning();
 
     const { erVilkårsvurderingenGyldig, vilkårMedFeil, andreVurderingerMedFeil, vilkårsvurdering } =
         useVilkårsvurderingContext();
-
-    const fagsak = useFagsak();
-    const erLesevisning = useErLesevisning();
-    const navigate = useNavigate();
-    const toggles = useFeatureToggles();
 
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
@@ -62,7 +60,6 @@ export function Vilkårsvurdering() {
     } = useOppdaterVilkårsvurdering({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
             navigate(`/fagsak/${fagsak.id}/${behandling.behandlingId}/tilkjent-ytelse`);
         },
     });
@@ -121,7 +118,7 @@ export function Vilkårsvurdering() {
             <OppdaterRegisteropplysninger />
             {!erProd() && !toggles[FeatureToggle.skalSkjuleTestmiljøknapper] && (
                 <HStack gap="space-16" marginBlock={'space-32 space-32'}>
-                    <FyllUtVilkårsvurderingITestmiljøKnapp behandlingId={behandling.behandlingId} />
+                    <FyllUtVilkårsvurderingITestmiljøKnapp />
                     <TømPersonopplysningerCacheITestmiljøKnapp />
                 </HStack>
             )}

@@ -1,6 +1,6 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useOppdaterBehandlingstema } from '@hooks/useOppdaterBehandlingstema';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useQueryClient } from '@tanstack/react-query';
 import type { IBehandlingstema } from '@typer/behandlingstema';
 import { behandlingstemaer } from '@typer/behandlingstema';
@@ -20,8 +20,8 @@ interface Props {
 
 export const useEndreBehandlingstemaSkjema = ({ lukkModal }: Props) => {
     const queryClient = useQueryClient();
+    const behandling = useBehandling();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { mutateAsync: oppdaterBehandlingstema } = useOppdaterBehandlingstema();
 
     const eksisterendeBehandlingstema = Object.values(behandlingstemaer)
@@ -48,7 +48,6 @@ export const useEndreBehandlingstemaSkjema = ({ lukkModal }: Props) => {
         return oppdaterBehandlingstema(oppdaterBehandlingstemaParameters)
             .then(behandling => {
                 queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-                settÅpenBehandling(behandling);
                 lukkModal();
             })
             .catch((e: unknown) =>

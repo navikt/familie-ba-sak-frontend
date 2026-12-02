@@ -1,7 +1,7 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useQueryClient } from '@tanstack/react-query';
 import { type SubmitHandler, useForm } from 'react-hook-form';
-
 import { useOnFormSubmitSuccessful } from '../../../../../../hooks/useOnFormSubmitSuccessful';
 import { useOppdaterEndretUtbetalingAndel } from '../../../../../../hooks/useOppdaterEndretUtbetalingAndel';
 import type { IBehandling } from '../../../../../../typer/behandling';
@@ -13,7 +13,6 @@ import {
     isoStringTilDateEllerUndefined,
 } from '../../../../../../utils/dato';
 import { lagPersonLabel } from '../../../../../../utils/formatter';
-import { useBehandlingContext } from '../../../BehandlingContext';
 import { prosentTilUtbetaling, type Utbetaling, utbetalingTilProsent } from '../Utbetaling';
 
 export interface StandardFeltProps {
@@ -44,8 +43,7 @@ export interface EndretUtbetalingAndelFormValues {
 
 export const useEndretUtbetalingAndel = (endretUtbetalingAndel: IRestEndretUtbetalingAndel, lukkSkjema: () => void) => {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const personer = endretUtbetalingAndel.personIdenter.map(ident => ({
         value: ident,
@@ -75,7 +73,6 @@ export const useEndretUtbetalingAndel = (endretUtbetalingAndel: IRestEndretUtbet
         onSuccess: (behandling: IBehandling) => {
             lukkSkjema();
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
         },
     });
 

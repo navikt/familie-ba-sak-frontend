@@ -1,5 +1,6 @@
 import { useToastContext } from '@context/ToastContext';
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFjernSmåbarnstillegg } from '@hooks/useFjernSmåbarnstillegg';
 import { useLeggTilSmåbarnstillegg } from '@hooks/useLeggTilSmåbarnstillegg';
@@ -26,7 +27,6 @@ import type { Utbetalingsperiode } from '@typer/vedtaksperiode';
 import { Datoformat, dateTilFormatertString } from '@utils/dato';
 import { formaterBeløp, formaterIdent, hentAlderSomString, sorterUtbetaling } from '@utils/formatter';
 import { type PropsWithChildren, useState } from 'react';
-import { useBehandlingContext } from '../../BehandlingContext';
 import Styles from './Oppsummeringsboks.module.css';
 import { kanFjerneSmåbarnstilleggFraPeriode, kanLeggeSmåbarnstilleggTilPeriode } from './OppsummeringsboksUtils';
 
@@ -94,12 +94,11 @@ const Oppsummeringsboks = ({
     valutakurser,
 }: IProps) => {
     const queryClient = useQueryClient();
+    const behandling = useBehandling();
+    const erLesevisning = useErLesevisning();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { settToast } = useToastContext();
     const { settAktivEtikett } = useTidslinjeContext();
-
-    const erLesevisning = useErLesevisning();
 
     const [restFeil, settRestFeil] = useState<string | undefined>(undefined);
 
@@ -123,7 +122,6 @@ const Oppsummeringsboks = ({
             });
             settRestFeil(undefined);
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         },
         onError: () => settRestFeil('Teknisk feil ved fjerning av småbarnstillegg'),
     });
@@ -136,7 +134,6 @@ const Oppsummeringsboks = ({
             });
             settRestFeil(undefined);
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         },
         onError: () => settRestFeil('Teknisk feil ved innleggelse av småbarnstillegg'),
     });

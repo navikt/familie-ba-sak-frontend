@@ -1,7 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { låsOppFagsak } from '@api/låsOppFagsak';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
-import { FagsakId } from '@typer/fagsak';
+import { FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -22,12 +21,12 @@ describe('låsOppFagsak', () => {
         vi.mocked(apiClient.patch).mockResolvedValueOnce(fagsak);
 
         // Act
-        const svar = await låsOppFagsak(FagsakId.fra(123), payload);
+        const svar = await låsOppFagsak(FAGSAK_ID, payload);
 
         // Assert
         expect(apiClient.patch).toHaveBeenCalledTimes(1);
         expect(apiClient.patch).toHaveBeenCalledWith({
-            url: '/familie-ba-sak/api/fagsaker/123/laas-opp',
+            url: `/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/laas-opp`,
             data: payload,
         });
         expect(svar).toEqual(fagsak);
@@ -38,8 +37,6 @@ describe('låsOppFagsak', () => {
         vi.mocked(apiClient.patch).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(låsOppFagsak(FagsakId.fra(123), { begrunnelse: 'En begrunnelse' })).rejects.toThrow(
-            'Noe gikk galt'
-        );
+        await expect(låsOppFagsak(FAGSAK_ID, { begrunnelse: 'En begrunnelse' })).rejects.toThrow('Noe gikk galt');
     });
 });

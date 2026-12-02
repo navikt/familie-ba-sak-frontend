@@ -11,10 +11,13 @@ import {
 import { BehandlingKategori, BehandlingUnderkategori } from '@typer/behandlingstema';
 import type { NoBrand } from '@typer/brand';
 import { FagsakId } from '@typer/fagsak';
+import { FAGSAK_ID } from './fagsakTestdata';
+
+export const BEHANDLING_ID = BehandlingId.fra(1);
 
 export function lagVisningBehandling(visningBehandling?: Partial<VisningBehandling>): VisningBehandling {
     return {
-        behandlingId: 1,
+        behandlingId: BEHANDLING_ID,
         opprettetTidspunkt: '2025-10-22T12:00:00.00',
         aktivertTidspunkt: '2025-10-22T12:00:00.00',
         kategori: BehandlingKategori.NASJONAL,
@@ -29,7 +32,7 @@ export function lagVisningBehandling(visningBehandling?: Partial<VisningBehandli
 }
 
 export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): IBehandling {
-    const { behandlingId = 1, fagsakId = 1, ...resten } = behandling;
+    const { behandlingId = BEHANDLING_ID, fagsakId = FAGSAK_ID, ...resten } = behandling;
     return {
         arbeidsfordelingPåBehandling: {
             behandlendeEnhetId: '4833',
@@ -47,7 +50,6 @@ export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): I
         steg: BehandlingSteg.REGISTRERE_SØKNAD,
         stegTilstand: [],
         søknadsgrunnlag: undefined,
-        totrinnskontroll: undefined,
         type: Behandlingstype.FØRSTEGANGSBEHANDLING,
         utbetalingsperioder: [],
         endretUtbetalingAndeler: [],

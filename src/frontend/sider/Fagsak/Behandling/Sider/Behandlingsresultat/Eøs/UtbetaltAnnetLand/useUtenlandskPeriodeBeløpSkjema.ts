@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useOppdaterUtenlandskPeriodeBeløp } from '@hooks/useOppdaterUtenlandskPeriodeBeløp';
 import { useSlettUtenlandskPeriodeBeløp } from '@hooks/useSlettUtenlandskPeriodeBeløp';
@@ -8,8 +9,6 @@ import type { IRestUtenlandskPeriodeBeløp, UtenlandskPeriodeBeløpIntervall } f
 import { type IIsoMånedPeriode, nyIsoMånedPeriode } from '@utils/dato';
 import { konverterDesimalverdiTilSkjemaVisning, konverterSkjemaverdiTilDesimal } from '@utils/eøs';
 import { useForm } from 'react-hook-form';
-
-import { useBehandlingContext } from '../../../../BehandlingContext';
 
 export enum UtenlandskPeriodeBeløpFelt {
     BARN = 'barnIdenter',
@@ -44,8 +43,7 @@ export const useUtenlandskPeriodeBeløpSkjema = ({
     lukkSkjema,
 }: Props) => {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const { mutateAsync: oppdaterUtenlandskPeriodeBeløp } = useOppdaterUtenlandskPeriodeBeløp();
     const { mutateAsync: slettUtenlandskPeriodeBeløpMutate, isPending: sletterUtenlandskPeriodeBeløp } =
@@ -83,7 +81,6 @@ export const useUtenlandskPeriodeBeløpSkjema = ({
                 utbetalingsland: values.utbetalingsland,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             lukkSkjema();
         } catch (error) {
             setError('root', {
@@ -100,7 +97,6 @@ export const useUtenlandskPeriodeBeløpSkjema = ({
                 utenlandskPeriodeBeløpId: utenlandskPeriodeBeløp.id,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             lukkSkjema();
         } catch (error) {
             setError('root', {

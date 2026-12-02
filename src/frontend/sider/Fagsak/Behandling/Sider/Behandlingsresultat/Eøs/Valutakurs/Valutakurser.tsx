@@ -19,7 +19,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Behandlingstype, type IBehandling, VurderingsstrategiForValutakurser } from '@typer/behandling';
 import { EøsPeriodeStatus, type IRestValutakurs, Vurderingsform } from '@typer/eøsPerioder';
 import { useState } from 'react';
-import { useBehandlingContext } from '../../../../BehandlingContext';
 import Styles from './Valutakurser.module.css';
 import ValutakursTabellRad from './ValutakursTabellRad';
 
@@ -33,7 +32,6 @@ interface IProps {
 const Valutakurser = ({ valutakurser, erValutakurserGyldige, åpenBehandling, visFeilmeldinger }: IProps) => {
     const queryClient = useQueryClient();
 
-    const { settÅpenBehandling } = useBehandlingContext();
     const { mutateAsync: endreVurderingsstrategi } = useEndreVurderingsstrategiForValutakurser();
     const [erGjenopprettAutomatiskeValutakurserModalÅpen, settErGjenopprettAutomatiskeValutakurserModalÅpen] =
         useState(false);
@@ -65,7 +63,6 @@ const Valutakurser = ({ valutakurser, erValutakurserGyldige, åpenBehandling, vi
             vurderingsstrategi: nesteVurderingsstrategi,
         }).then(oppdatertBehandling => {
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         });
     };
 

@@ -1,6 +1,7 @@
 import { ApiFeil, RessursStatus } from '@api/client/apiClient';
 import { useHentBehandling } from '@hooks/useHentBehandling';
 import { useHentBrevmottakere } from '@hooks/useHentBrevmottakere';
+import { useHentTotrinnskontroll } from '@hooks/useHentTotrinnskontroll';
 import { useHentVedtak } from '@hooks/useHentVedtak';
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { HenleggBehandlingModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingModal';
@@ -15,6 +16,7 @@ import { BrevmottakereBehandlingProvider } from './BrevmottakereBehandlingContex
 import { Høyremeny } from './Høyremeny/Høyremeny';
 import { TabContextProvider } from './Høyremeny/TabContextProvider';
 import { TotrinnskontrollModalContextProvider } from './Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
+import { TotrinnskontrollProvider } from './TotrinnskontrollContext';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
 import { VedtakBehandlingProvider } from './VedtakBehandlingContext';
 import { Venstremeny } from './Venstremeny/Venstremeny';
@@ -23,7 +25,7 @@ interface Props {
     behandlingId: number;
 }
 
-export function BehandlingMedReactQuery({ behandlingId }: Props) {
+export function BehandlingInnhold({ behandlingId }: Props) {
     const {
         data: behandling,
         isPending: behandlingIsPending,
@@ -36,9 +38,15 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
         error: brevmottakereError,
     } = useHentBrevmottakere(behandlingId);
 
+    const {
+        data: totrinnskontroll,
+        isPending: totrinnskontrollIsPending,
+        error: totrinnskontrollError,
+    } = useHentTotrinnskontroll(behandlingId);
+
     const { data: vedtak, isPending: vedtakIsPending, error: vedtakError } = useHentVedtak(behandlingId);
 
-    if (behandlingIsPending || brevmottakereIsPending || vedtakIsPending) {
+    if (behandlingIsPending || brevmottakereIsPending || totrinnskontrollIsPending || vedtakIsPending) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -47,8 +55,8 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
         );
     }
 
-    if (behandlingError || brevmottakereError || vedtakError) {
-        const error = behandlingError ?? brevmottakereError ?? vedtakError;
+    if (behandlingError || brevmottakereError || totrinnskontrollError || vedtakError) {
+        const error = behandlingError ?? brevmottakereError ?? totrinnskontrollError ?? vedtakError;
 
         if (error instanceof ApiFeil && error.ressursStatus === RessursStatus.IKKE_TILGANG) {
             return (
@@ -77,31 +85,33 @@ export function BehandlingMedReactQuery({ behandlingId }: Props) {
     return (
         <BehandlingProvider key={behandling.behandlingId} behandling={behandling}>
             <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
-                <VedtakBehandlingProvider vedtak={vedtak ?? undefined}>
-                    <KontrollsiderProvider>
-                        <HenleggBehandlingModal />
-                        <HenleggBehandlingVeivalgModal />
-                        <VStack className={Styles.skrollbarStack}>
-                            <Behandlingslinje />
-                            <UgyldigSideAdvarsel />
-                            <HStack className={Styles.skrollbarStack}>
-                                <Box className={Styles.venstreKolonne}>
-                                    <Venstremeny />
-                                </Box>
-                                <Box className={Styles.midtreKolonne}>
-                                    <Outlet />
-                                </Box>
-                                <Box className={Styles.høyreKolonne}>
-                                    <TotrinnskontrollModalContextProvider>
-                                        <TabContextProvider>
-                                            <Høyremeny />
-                                        </TabContextProvider>
-                                    </TotrinnskontrollModalContextProvider>
-                                </Box>
-                            </HStack>
-                        </VStack>
-                    </KontrollsiderProvider>
-                </VedtakBehandlingProvider>
+                <TotrinnskontrollProvider totrinnskontroll={totrinnskontroll}>
+                    <VedtakBehandlingProvider vedtak={vedtak ?? undefined}>
+                        <KontrollsiderProvider>
+                            <HenleggBehandlingModal />
+                            <HenleggBehandlingVeivalgModal />
+                            <VStack className={Styles.skrollbarStack}>
+                                <Behandlingslinje />
+                                <UgyldigSideAdvarsel />
+                                <HStack className={Styles.skrollbarStack}>
+                                    <Box className={Styles.venstreKolonne}>
+                                        <Venstremeny />
+                                    </Box>
+                                    <Box className={Styles.midtreKolonne}>
+                                        <Outlet />
+                                    </Box>
+                                    <Box className={Styles.høyreKolonne}>
+                                        <TotrinnskontrollModalContextProvider>
+                                            <TabContextProvider>
+                                                <Høyremeny />
+                                            </TabContextProvider>
+                                        </TotrinnskontrollModalContextProvider>
+                                    </Box>
+                                </HStack>
+                            </VStack>
+                        </KontrollsiderProvider>
+                    </VedtakBehandlingProvider>
+                </TotrinnskontrollProvider>
             </BrevmottakereBehandlingProvider>
         </BehandlingProvider>
     );

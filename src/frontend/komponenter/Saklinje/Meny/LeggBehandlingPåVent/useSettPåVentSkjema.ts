@@ -1,6 +1,6 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useSettPåVent } from '@hooks/useSettPåVent';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useQueryClient } from '@tanstack/react-query';
 import type { SettPåVentÅrsak } from '@typer/behandling';
 import { dagensDato, dateTilIsoDatoString, type IsoDatoString } from '@utils/dato';
@@ -32,8 +32,7 @@ interface Props {
 
 export function useSettPåVentSkjema({ lukkModal }: Props) {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const aktivSettPåVent = behandling.aktivSettPåVent;
     const erBehandlingAlleredePåVent = !!aktivSettPåVent;
@@ -60,7 +59,6 @@ export function useSettPåVentSkjema({ lukkModal }: Props) {
                 erBehandlingAlleredePåVent,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             lukkModal();
         } catch (error) {
             const message = error instanceof Error ? error.message : '';

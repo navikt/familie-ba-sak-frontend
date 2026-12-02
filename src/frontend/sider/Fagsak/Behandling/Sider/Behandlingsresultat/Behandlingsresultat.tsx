@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
 import { useHentPersonerMedUgyldigEtterbetalingsperiode } from '@hooks/useHentPersonerMedUgyldigEtterbetalingsperiode';
@@ -15,7 +16,6 @@ import { periodeOverlapperMedValgtDato } from '@utils/dato';
 import { formaterIdent, slåSammenListeTilStreng } from '@utils/formatter';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useBehandlingContext } from '../../BehandlingContext';
 import Skjemasteg from '../Skjemasteg';
 import EndretUtbetalingAndelTabell from './EndretUtbetaling/EndretUtbetalingAndelTabell';
 import KompetanseSkjema from './Eøs/Kompetanse/KompetanseSkjema';
@@ -25,17 +25,15 @@ import { utenlandskPeriodeBeløpFeilmeldingId } from './Eøs/UtbetaltAnnetLand/u
 import { useEøs } from './Eøs/useEøs';
 import { valutakursFeilmeldingId } from './Eøs/Valutakurs/useValutakursSkjema';
 import Valutakurser from './Eøs/Valutakurs/Valutakurser';
-import MigreringInfoboks from './MigreringInfoboks';
+import { MigreringInfoboks } from './MigreringInfoboks';
 import { Oppsummeringsboks } from './Oppsummeringsboks';
 import TilkjentYtelseTidslinje from './TilkjentYtelseTidslinje';
 
 const Behandlingsresultat = () => {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
-
-    const fagsak = useFagsak();
     const navigate = useNavigate();
+    const fagsak = useFagsak();
+    const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
 
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
@@ -51,7 +49,6 @@ const Behandlingsresultat = () => {
     } = useOppdaterBehandlingsresultat({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
             if (behandling.resultat !== BehandlingResultat.AVSLÅTT) {
                 navigate(`/fagsak/${fagsak.id}/${behandling.behandlingId}/simulering`);
             } else {
@@ -68,7 +65,6 @@ const Behandlingsresultat = () => {
     } = useOpprettEndretUtbetalingAndel({
         onSuccess: (behandling: IBehandling) => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
         },
     });
 
@@ -153,7 +149,7 @@ const Behandlingsresultat = () => {
                     </LocalAlert>
                 </Box>
             )}
-            {erMigreringFraInfotrygd && <MigreringInfoboks behandlingId={behandling.behandlingId} />}
+            {erMigreringFraInfotrygd && <MigreringInfoboks />}
             <TilkjentYtelseTidslinje
                 grunnlagPersoner={grunnlagPersoner}
                 tidslinjePersoner={tidslinjePersoner}

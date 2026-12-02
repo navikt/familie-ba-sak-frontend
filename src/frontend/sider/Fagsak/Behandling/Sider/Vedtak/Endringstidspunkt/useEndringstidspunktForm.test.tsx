@@ -21,20 +21,13 @@ interface Props extends PropsWithChildren {
     behandling?: IBehandling;
     initialErÅpen?: boolean;
     queryClient?: QueryClient;
-    settBehandling?: (behandling: IBehandling) => void;
 }
 
-function Wrapper({
-    behandling = lagBehandling(),
-    initialErÅpen = true,
-    queryClient,
-    settBehandling = () => {},
-    children,
-}: Props) {
+function Wrapper({ behandling = lagBehandling(), initialErÅpen = true, queryClient, children }: Props) {
     return (
         <TestProviders queryClient={queryClient}>
             <FagsakProvider fagsak={lagFagsak()}>
-                <BehandlingProvider behandling={behandling} settBehandling={settBehandling}>
+                <BehandlingProvider behandling={behandling}>
                     <EndringstidspunktDialogProvider initialErÅpen={initialErÅpen}>
                         {children}
                     </EndringstidspunktDialogProvider>
@@ -45,7 +38,6 @@ function Wrapper({
 }
 
 function renderUseEndringstidspunktForm(behandling?: IBehandling, queryClient?: QueryClient) {
-    const settBehandling = vi.fn<(behandling: IBehandling) => void>();
     const rendret = renderHook(
         () => {
             const { form, onSubmit } = useEndringstidspunktForm();
@@ -66,13 +58,13 @@ function renderUseEndringstidspunktForm(behandling?: IBehandling, queryClient?: 
         },
         {
             wrapper: ({ children }) => (
-                <Wrapper behandling={behandling} queryClient={queryClient} settBehandling={settBehandling}>
+                <Wrapper behandling={behandling} queryClient={queryClient}>
                     {children}
                 </Wrapper>
             ),
         }
     );
-    return { ...rendret, settBehandling };
+    return rendret;
 }
 
 describe('useEndringstidspunktForm', () => {
@@ -92,14 +84,17 @@ describe('useEndringstidspunktForm', () => {
             )
         );
 
-        const { result, settBehandling } = renderUseEndringstidspunktForm(behandling);
+        const queryClient = new QueryClient();
+        const { result } = renderUseEndringstidspunktForm(behandling, queryClient);
 
         act(() => result.current.form.setValue(Feltnavn.ENDRINGSTIDSPUNKT, '2024-01-01', { shouldDirty: true }));
 
         await act(() => result.current.form.handleSubmit(result.current.onSubmit)());
 
         await waitFor(() => expect(result.current.dialog.erDialogÅpen).toBe(false));
-        await waitFor(() => expect(settBehandling).toHaveBeenCalledWith(oppdatertBehandling));
+        await waitFor(() =>
+            expect(queryClient.getQueryData(queryKeys.behandling(oppdatertBehandling))).toEqual(oppdatertBehandling)
+        );
         await waitFor(() => expect(result.current.form.getValues()).toEqual({ [Feltnavn.ENDRINGSTIDSPUNKT]: null }));
     });
 

@@ -6,7 +6,6 @@ import { useFormContext } from 'react-hook-form';
 
 import { useOppdatererEndretUtbetalingAndelIsPending } from '../../../../../../../hooks/useOppdatererEndretUtbetalingAndelIsPending';
 import { useSlettEndretUtbetalingAndel } from '../../../../../../../hooks/useSlettEndretUtbetalingAndel';
-import { useBehandlingContext } from '../../../../BehandlingContext';
 import { useEndretUtbetalingAndelContext } from '../EndretUtbetalingAndelContext';
 import type { EndretUtbetalingAndelFormValues } from '../useEndretUtbetalingAndel';
 
@@ -19,7 +18,6 @@ interface SkjemaKnapperProps {
 export const SkjemaKnapper = ({ lukkSkjema, kunVisSlett = false }: SkjemaKnapperProps) => {
     const queryClient = useQueryClient();
 
-    const { settÅpenBehandling } = useBehandlingContext();
     const { endretUtbetalingAndel } = useEndretUtbetalingAndelContext();
     const { reset, setError } = useFormContext<EndretUtbetalingAndelFormValues>();
 
@@ -36,7 +34,6 @@ export const SkjemaKnapper = ({ lukkSkjema, kunVisSlett = false }: SkjemaKnapper
             .then(behandling => {
                 lukkSkjema();
                 queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-                settÅpenBehandling(behandling);
             })
             .catch(error => {
                 setError('root', {

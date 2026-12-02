@@ -1,10 +1,10 @@
 import Toasts from '@komponenter/Toast/Toasts';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { server } from '@testutils/mocks/node';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { ANNEN_FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagOppgave } from '@testutils/testdata/oppgaveTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { FagsakId, FagsakStatus, type IMinimalFagsak } from '@typer/fagsak';
+import { FagsakStatus, type IMinimalFagsak } from '@typer/fagsak';
 import { IdentGruppe } from '@typer/oppgave';
 import { Adressebeskyttelsegradering } from '@typer/person';
 import { HttpResponse, http } from 'msw';
@@ -19,8 +19,8 @@ const HENT_FAGSAKER_URL = '/familie-ba-sak/api/fagsaker/hent-fagsaker-paa-person
 
 const FNR = '12345678910';
 const AKTØRID = '1234567890123';
-const FAGSAK_ID = 42;
-const SAKSOVERSIKT_TEKST = `Saksoversikt for fagsak ${FAGSAK_ID}`;
+const fagsak = lagFagsak();
+const SAKSOVERSIKT_TEKST = `Saksoversikt for fagsak ${fagsak.id}`;
 
 function lagOppgaveMedIdenter(oppgavetype: string) {
     return lagOppgave({
@@ -75,7 +75,7 @@ function Wrapper({ children }: PropsWithChildren) {
                     }
                 />
                 <Route path={'/oppgaver/journalfor/:oppgaveId'} element={<p>Journalføring</p>} />
-                <Route path={`/fagsak/${FAGSAK_ID}/saksoversikt`} element={<p>{SAKSOVERSIKT_TEKST}</p>} />
+                <Route path={`/fagsak/${fagsak.id}/saksoversikt`} element={<p>{SAKSOVERSIKT_TEKST}</p>} />
             </Routes>
         </TestProviders>
     );
@@ -103,7 +103,8 @@ describe('OppgaveDirektelenke', () => {
         { oppgavetype: 'VURD_LIVS', knappetekst: 'Gå til fagsak', mål: SAKSOVERSIKT_TEKST },
         { oppgavetype: 'FREM', knappetekst: 'Gå til fagsak', mål: SAKSOVERSIKT_TEKST },
     ])('skal navigere til $mål for $oppgavetype-oppgave', async ({ oppgavetype, knappetekst, mål }) => {
-        mockFagsaker([lagFagsak({ id: FagsakId.fra(FAGSAK_ID) })]);
+        mockFagsaker([fagsak]);
+
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter(oppgavetype)} />, {
             wrapper: Wrapper,
         });
@@ -115,6 +116,7 @@ describe('OppgaveDirektelenke', () => {
 
     test('skal sjekke tilgang med fødselsnummeret fra oppgaven før navigering til journalføring', async () => {
         const tilgangPayload = mockTilgang(true);
+
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter('JFR')} />, {
             wrapper: Wrapper,
         });
@@ -127,7 +129,9 @@ describe('OppgaveDirektelenke', () => {
 
     test('skal navigere til journalføring uten tilgangssjekk når oppgaven mangler fødselsnummer', async () => {
         const tilgangHandler = vi.fn(() => HttpResponse.json(byggSuksessRessurs({})));
+
         server.use(http.post(TILGANG_URL, tilgangHandler));
+
         const { screen, user } = render(
             <OppgaveDirektelenke oppgave={lagOppgave({ oppgavetype: 'JFR', identer: [] })} />,
             { wrapper: Wrapper }
@@ -141,6 +145,7 @@ describe('OppgaveDirektelenke', () => {
 
     test('skal vise mangler tilgang-modal og ikke navigere til journalføring når saksbehandler mangler tilgang', async () => {
         mockTilgang(false);
+
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter('JFR')} />, {
             wrapper: Wrapper,
         });
@@ -154,6 +159,7 @@ describe('OppgaveDirektelenke', () => {
 
     test('skal vise teknisk feil-modal og ikke navigere til journalføring når tilgangssjekken feiler', async () => {
         server.use(http.post(TILGANG_URL, () => new HttpResponse(null, { status: 500 })));
+
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter('JFR')} />, {
             wrapper: Wrapper,
         });
@@ -167,7 +173,9 @@ describe('OppgaveDirektelenke', () => {
 
     test('skal sjekke tilgang og hente fagsaker med fødselsnummeret fra oppgaven', async () => {
         const tilgangPayload = mockTilgang(true);
-        const fagsakerPayload = mockFagsaker([lagFagsak({ id: FagsakId.fra(FAGSAK_ID) })]);
+
+        const fagsakerPayload = mockFagsaker([fagsak]);
+
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter('BEH_SAK')} />, {
             wrapper: Wrapper,
         });
@@ -194,9 +202,10 @@ describe('OppgaveDirektelenke', () => {
 
     test('skal vise toast og ikke navigere til fagsak når personen har flere relevante fagsaker', async () => {
         mockFagsaker([
-            lagFagsak({ id: FagsakId.fra(FAGSAK_ID), status: FagsakStatus.LØPENDE }),
-            lagFagsak({ id: FagsakId.fra(FAGSAK_ID + 1), status: FagsakStatus.LØPENDE }),
+            lagFagsak({ id: fagsak.id, status: FagsakStatus.LØPENDE }),
+            lagFagsak({ id: ANNEN_FAGSAK_ID, status: FagsakStatus.LØPENDE }),
         ]);
+
         const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgaveMedIdenter('BEH_SAK')} />, {
             wrapper: Wrapper,
         });

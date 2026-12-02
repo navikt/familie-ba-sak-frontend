@@ -1,9 +1,9 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useConfirmBrowserRefresh } from '@hooks/useConfirmBrowserRefresh';
 import { useFagsakId } from '@hooks/useFagsakId';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useOppdaterTilbakekreving } from '@hooks/useOppdaterTilbakekreving';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useSimuleringContext } from '@sider/Fagsak/Behandling/Sider/Simulering/SimuleringContext';
 import { useVedtakBehandling } from '@sider/Fagsak/Behandling/VedtakBehandlingContext';
 import { useQueryClient } from '@tanstack/react-query';
@@ -31,8 +31,8 @@ export function useTilbakekrevingForm() {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const fagsakId = useFagsakId();
+    const behandling = useBehandling();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { erFeilutbetaling, tilbakekreving } = useSimuleringContext();
     const vedtak = useVedtakBehandling();
 
@@ -72,7 +72,6 @@ export function useTilbakekrevingForm() {
             });
 
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
 
             navigate(`/fagsak/${fagsakId}/${behandling.behandlingId}/vedtak`);
         } catch (error: unknown) {

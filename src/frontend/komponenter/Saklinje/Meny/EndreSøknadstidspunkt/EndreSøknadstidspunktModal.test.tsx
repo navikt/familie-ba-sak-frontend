@@ -35,9 +35,7 @@ vi.mock('@hooks/useHentRegistrerteSøknadstidspunkter', () => ({
 vi.mock('@hooks/useEndreSøknadstidspunkt', () => ({
     useEndreSøknadstidspunkt: () => ({ mutateAsync: mockMutateAsync }),
 }));
-vi.mock('@sider/Fagsak/Behandling/BehandlingContext', () => ({
-    useBehandlingContext: () => ({ behandling: mockBehandling, settÅpenBehandling: vi.fn() }),
-}));
+vi.mock('@hooks/useBehandling', () => ({ useBehandling: () => mockBehandling }));
 vi.mock('@hooks/useErLesevisning', () => ({ useErLesevisning: () => false }));
 
 beforeEach(() => {

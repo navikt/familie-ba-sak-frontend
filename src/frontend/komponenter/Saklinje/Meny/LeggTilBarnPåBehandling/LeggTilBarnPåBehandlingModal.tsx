@@ -21,7 +21,7 @@ export const LeggTilBarnPåBehandlingModal = ({ lukkModal }: Props) => {
     } = form;
 
     return (
-        <Dialog open onOpenChange={lukkModal}>
+        <Dialog open onOpenChange={lukkModal} size={'small'}>
             <Dialog.Popup width={'35rem'} closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <HStack margin={'space-8'} marginInline={'space-4'}>

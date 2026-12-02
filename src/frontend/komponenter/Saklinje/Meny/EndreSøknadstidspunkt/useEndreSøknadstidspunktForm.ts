@@ -1,7 +1,7 @@
 import type { RegistrertSøknadstidspunkt } from '@api/hentRegistrerteSøknadstidspunkter';
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useEndreSøknadstidspunkt } from '@hooks/useEndreSøknadstidspunkt';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { erRevurderingKlage, type IBehandling } from '@typer/behandling';
 import { BehandlingUnderkategori } from '@typer/behandlingstema';
@@ -54,13 +54,12 @@ function mapTilPerson(søknadstidspunkter: RegistrertSøknadstidspunkt[], behand
 }
 
 export function useEndreSøknadstidspunktForm({ lukkModal, søknadstidspunkter }: Props) {
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const queryClient = useQueryClient();
+    const behandling = useBehandling();
 
     const { mutateAsync: endreSøknadstidspunkt } = useEndreSøknadstidspunkt({
         onSuccess: async oppdatertBehandling => {
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             await queryClient.invalidateQueries({
                 queryKey: queryKeys.registrerteSøknadstidspunkter(behandling.behandlingId),
             });

@@ -11,22 +11,24 @@ import { KONTROLLSIDER, kontrollerAlleSider } from '../kontrollsider';
 
 const IVERKSETT_VEDTAK_URL = '/familie-ba-sak/api/behandlinger/1/steg/iverksett-vedtak';
 const KONTROLLERTE_SIDER = KONTROLLSIDER.map(side => side.navn);
+const TOTRINNSKONTROLL = {
+    saksbehandler: 'Sak Behandler',
+    saksbehandlerId: 'A1',
+    godkjent: false,
+    opprettetTidspunkt: '2026-10-01T10:00:00.000',
+};
 
 function lagBehandlingSendtTilBeslutter() {
     return lagBehandlingPåSteg(BehandlingSteg.BESLUTTE_VEDTAK, {
         status: BehandlingStatus.FATTER_VEDTAK,
-        totrinnskontroll: {
-            saksbehandler: 'Sak Behandler',
-            saksbehandlerId: 'A1',
-            godkjent: false,
-            opprettetTidspunkt: '2026-10-01T10:00:00.000',
-        },
     });
 }
 
 test.describe('Totrinnskontroll', () => {
     test('skal kreve at beslutter kontrollerer alle steg før vedtaket godkjennes', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter());
+        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter(), {
+            totrinnskontroll: TOTRINNSKONTROLL,
+        });
         apiMock.use(innloggetSomBeslutter, ...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
         await page.goto('/fagsak/1/1/vedtak');
@@ -102,7 +104,9 @@ test.describe('Totrinnskontroll', () => {
         page,
         apiMock,
     }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter());
+        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter(), {
+            totrinnskontroll: TOTRINNSKONTROLL,
+        });
         apiMock.use(innloggetSomBeslutter, ...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
         await page.goto('/fagsak/1/1/vedtak');
@@ -134,7 +138,9 @@ test.describe('Totrinnskontroll', () => {
     });
 
     test('skal bare kunne underkjenne eget vedtak', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter());
+        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter(), {
+            totrinnskontroll: TOTRINNSKONTROLL,
+        });
         apiMock.use(...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
         await page.goto('/fagsak/1/1/vedtak');

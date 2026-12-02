@@ -1,6 +1,6 @@
 import { Button } from '@navikt/ds-react';
 import { kjønnType } from '@navikt/familie-typer';
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 import { type DefaultValues, FormProvider, useForm } from 'react-hook-form';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -9,7 +9,6 @@ import { render } from '../../../../../../../testutils/testrender';
 import type { IBehandling } from '../../../../../../../typer/behandling';
 import { PersonType } from '../../../../../../../typer/person';
 import { Målform } from '../../../../../../../typer/søknad';
-import { BehandlingProvider } from '../../../../BehandlingContext';
 import { EndretUtbetalingAndelFeltnavn, type EndretUtbetalingAndelFormValues } from '../useEndretUtbetalingAndel';
 import { Personvelger } from './Personvelger';
 
@@ -63,11 +62,8 @@ const defaultBehandling: IBehandling = lagBehandling({
 
 const TestBehandlingContext = createContext<IBehandling>(defaultBehandling);
 
-vi.mock('../../../../BehandlingContext', () => ({
-    useBehandlingContext: () => ({
-        behandling: useContext(TestBehandlingContext),
-    }),
-    BehandlingProvider: ({ children }: PropsWithChildren) => <>{children}</>,
+vi.mock('@hooks/useBehandling', () => ({
+    useBehandling: () => useContext(TestBehandlingContext),
 }));
 
 afterEach(() => {
@@ -94,14 +90,12 @@ function Wrapper({
     const form = useForm<EndretUtbetalingAndelFormValues>({ defaultValues });
     return (
         <TestBehandlingContext.Provider value={behandling}>
-            <BehandlingProvider behandling={behandling}>
-                <FormProvider {...form}>
-                    <form onSubmit={form.handleSubmit(() => onSubmit(onSubmitDelay))}>
-                        {children}
-                        <Button type="submit">Submit</Button>
-                    </form>
-                </FormProvider>
-            </BehandlingProvider>
+            <FormProvider {...form}>
+                <form onSubmit={form.handleSubmit(() => onSubmit(onSubmitDelay))}>
+                    {children}
+                    <Button type="submit">Submit</Button>
+                </form>
+            </FormProvider>
         </TestBehandlingContext.Provider>
     );
 }
