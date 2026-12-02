@@ -44,6 +44,16 @@ describe('useBehandlingIdParam', () => {
         expect(result.current).toEqual(undefined);
     });
 
+    it.each(['0', '-1', '1.5', '%20', '1e3', '0x10', '12abc', '007'])(
+        'skal returnere undefined for ugyldig behandlingId "%s"',
+        behandlingId => {
+            const { result } = renderHook(() => useBehandlingIdParam(), {
+                wrapper: Router(`/behandling/${behandlingId}`),
+            });
+            expect(result.current).toEqual(undefined);
+        }
+    );
+
     it('skal returnere undefined for URL sti uten behandlingId', () => {
         const fagsakId = '1234';
         const { result } = renderHook(() => useBehandlingIdParam(), {
