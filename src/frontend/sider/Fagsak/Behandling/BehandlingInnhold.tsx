@@ -18,7 +18,7 @@ import { TabContextProvider } from './Høyremeny/TabContextProvider';
 import { TotrinnskontrollModalContextProvider } from './Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { TotrinnskontrollProvider } from './TotrinnskontrollContext';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
-import { VedtakBehandlingProvider } from './VedtakBehandlingContext';
+import { VedtakProvider } from './VedtakContext';
 import { Venstremeny } from './Venstremeny/Venstremeny';
 
 interface Props {
@@ -86,7 +86,7 @@ export function BehandlingInnhold({ behandlingId }: Props) {
         <BehandlingProvider key={behandling.behandlingId} behandling={behandling}>
             <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
                 <TotrinnskontrollProvider totrinnskontroll={totrinnskontroll}>
-                    <VedtakBehandlingProvider vedtak={vedtak ?? undefined}>
+                    <VedtakProvider vedtak={vedtak}>
                         <KontrollsiderProvider>
                             <HenleggBehandlingModal />
                             <HenleggBehandlingVeivalgModal />
@@ -110,7 +110,7 @@ export function BehandlingInnhold({ behandlingId }: Props) {
                                 </HStack>
                             </VStack>
                         </KontrollsiderProvider>
-                    </VedtakBehandlingProvider>
+                    </VedtakProvider>
                 </TotrinnskontrollProvider>
             </BrevmottakereBehandlingProvider>
         </BehandlingProvider>

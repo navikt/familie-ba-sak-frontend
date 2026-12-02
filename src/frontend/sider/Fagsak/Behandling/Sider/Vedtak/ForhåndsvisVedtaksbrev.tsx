@@ -1,9 +1,9 @@
 import { useBehandling } from '@hooks/useBehandling';
 import { useHentEllerOpprettVedtaksbrevPdf } from '@hooks/useHentEllerOpprettVedtaksbrevPdf';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
+import { useVedtakId } from '@hooks/useVedtakId';
 import { FileTextIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
 import { Button, Dialog, ErrorMessage, Heading, HStack, Loader } from '@navikt/ds-react';
-import { useVedtakBehandling } from '@sider/Fagsak/Behandling/VedtakBehandlingContext';
 import { BehandlerRolle, BehandlingSteg, hentStegnummer } from '@typer/behandling';
 import { useState } from 'react';
 
@@ -12,7 +12,7 @@ import Styles from './ForhåndsvisVedtaksbrev.module.css';
 export function ForhåndsvisVedtaksbrev() {
     const behandling = useBehandling();
     const saksbehandler = useSaksbehandler();
-    const vedtak = useVedtakBehandling();
+    const vedtakId = useVedtakId();
 
     const [visDialog, settVisDialog] = useState(false);
 
@@ -24,8 +24,6 @@ export function ForhåndsvisVedtaksbrev() {
     } = useHentEllerOpprettVedtaksbrevPdf();
 
     function onVisVedtaksbrevClicked() {
-        const vedtakId = vedtak?.id;
-
         if (!vedtakId) {
             throw Error(`Fant ikke forventet vedtak for behandling ${behandling.behandlingId}`);
         }
