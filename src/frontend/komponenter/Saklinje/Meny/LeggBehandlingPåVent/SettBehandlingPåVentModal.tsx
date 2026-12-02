@@ -20,7 +20,7 @@ export function SettBehandlingPåVentModal({ lukkModal }: Props) {
     const tittel = erBehandlingAlleredePåVent ? 'Endre ventende behandling' : 'Sett behandling på vent';
 
     return (
-        <Dialog open onOpenChange={lukkModal}>
+        <Dialog open onOpenChange={lukkModal} size={'small'}>
             <Dialog.Popup width={'35rem'} closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>{tittel}</Dialog.Title>
