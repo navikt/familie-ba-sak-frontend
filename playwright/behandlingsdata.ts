@@ -141,7 +141,6 @@ export function lagBehandlingPåSteg(steg: BehandlingSteg, endringer: Partial<No
         personer: lagPersoner(),
         personResultater: lagPersonResultater(),
         ...lagTilkjentYtelse(),
-        vedtak: { aktiv: true, vedtaksdato: '', id: 1 },
         ...endringer,
     });
 }

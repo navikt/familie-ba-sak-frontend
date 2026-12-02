@@ -15,7 +15,6 @@ import type {
     TilbakekrevingsbehandlingÅrsak,
 } from './tilbakekrevingsbehandling';
 import type { IRestEndretUtbetalingAndel } from './utbetalingAndel';
-import type { IVedtakForBehandling } from './vedtak';
 import type { Utbetalingsperiode } from './vedtaksperiode';
 import type { IRestPersonResultat, IRestStegTilstand } from './vilkår';
 
@@ -317,7 +316,6 @@ export interface IBehandling {
     stegTilstand: IRestStegTilstand[];
     søknadsgrunnlag?: ISøknadDTO;
     type: Behandlingstype;
-    vedtak?: IVedtakForBehandling;
     utbetalingsperioder: Utbetalingsperiode[];
     endretUtbetalingAndeler: IRestEndretUtbetalingAndel[];
     personerMedAndelerTilkjentYtelse: IPersonMedAndelerTilkjentYtelse[];

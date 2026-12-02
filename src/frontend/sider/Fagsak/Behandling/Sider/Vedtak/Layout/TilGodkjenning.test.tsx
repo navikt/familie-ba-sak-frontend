@@ -260,6 +260,7 @@ describe('TilGodkjenning', () => {
 
         // Assert
         expect(invalidateQueriesMock).toHaveBeenCalled();
+        expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: queryKeys.vedtak(behandlingId) });
         expect(setQueryDataMock).toHaveBeenCalledWith(queryKeys.behandling(behandlingId), oppdatertBehandling);
         expect(åpneModalMock).toHaveBeenCalled();
     });

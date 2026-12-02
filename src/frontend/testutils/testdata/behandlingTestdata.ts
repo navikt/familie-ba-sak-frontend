@@ -51,7 +51,6 @@ export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): I
         stegTilstand: [],
         søknadsgrunnlag: undefined,
         type: Behandlingstype.FØRSTEGANGSBEHANDLING,
-        vedtak: undefined,
         utbetalingsperioder: [],
         endretUtbetalingAndeler: [],
         personerMedAndelerTilkjentYtelse: [],

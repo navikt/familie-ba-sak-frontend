@@ -5,6 +5,7 @@ import { useFagsakId } from '@hooks/useFagsakId';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useOppdaterTilbakekreving } from '@hooks/useOppdaterTilbakekreving';
 import { useSimuleringContext } from '@sider/Fagsak/Behandling/Sider/Simulering/SimuleringContext';
+import { useVedtak } from '@sider/Fagsak/Behandling/VedtakContext';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Tilbakekrevingsvalg } from '@typer/simulering';
 import { useForm } from 'react-hook-form';
@@ -31,6 +32,7 @@ export function useTilbakekrevingForm() {
     const navigate = useNavigate();
     const fagsakId = useFagsakId();
     const behandling = useBehandling();
+    const vedtak = useVedtak();
 
     const { erFeilutbetaling, tilbakekreving } = useSimuleringContext();
 
@@ -66,7 +68,7 @@ export function useTilbakekrevingForm() {
         try {
             const oppdatertBehandling = await oppdaterTilbakekreving({
                 behandlingId: behandling.behandlingId,
-                tilbakekreving: utledTilbakekreving(values, behandling.vedtak, erFeilutbetaling),
+                tilbakekreving: utledTilbakekreving(values, vedtak, erFeilutbetaling),
             });
 
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);

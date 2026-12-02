@@ -125,6 +125,9 @@ export const queryKeys = {
     validerBehandlingsresultat: (behandlingId: number) => {
         return [...behandlingQueryKey(behandlingId), 'valider-behandlingsresultat'] as const;
     },
+    vedtak: (behandlingId: number) => {
+        return [...behandlingQueryKey(behandlingId), 'vedtak'] as const;
+    },
 
     // Vedtaksperioder
     vedtaksperioder: vedtaksperioderQueryKey,

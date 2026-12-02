@@ -181,7 +181,6 @@ function tilVisningBehandling(behandling: IBehandling): VisningBehandling {
         type: behandling.type,
         kategori: behandling.kategori,
         underkategori: behandling.underkategori,
-        vedtaksdato: behandling.vedtak?.vedtaksdato || undefined,
         årsak: behandling.årsak,
     };
 }
