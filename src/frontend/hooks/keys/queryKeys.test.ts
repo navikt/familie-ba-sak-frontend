@@ -14,6 +14,7 @@ const behandlingId = BehandlingId.fra(10);
 const annenBehandlingId = BehandlingId.fra(20);
 const vedtaksperiodeId = 100;
 const annenVedtaksperiodeId = 200;
+const oppgaveId = '1';
 
 const personnøkler = {
     distribusjonskanal: queryKeys.distribusjonskanal(ident),
@@ -51,6 +52,7 @@ const behandlingsnøkler = {
 
 const frittståendeNøkler = {
     alleBegrunnelser: queryKeys.alleBegrunnelser(),
+    dataForManuellJournalføring: queryKeys.dataForManuellJournalføring(oppgaveId),
     featureToggles: queryKeys.featureToggles(),
     infotrygdSaker: queryKeys.infotrygdSaker(ident),
     personEnkel: queryKeys.personEnkel(ident),
