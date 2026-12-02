@@ -12,7 +12,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandling = lagBehandling({ behandlingId: 123 });
+const behandling = lagBehandling();
 
 const endretUtbetalingAndel: IRestEndretUtbetalingAndel = {
     id: 456,

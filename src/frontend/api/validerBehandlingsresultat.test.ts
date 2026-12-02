@@ -1,5 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { validerBehandlingsresultat } from './validerBehandlingsresultat';
@@ -7,8 +7,6 @@ import { validerBehandlingsresultat } from './validerBehandlingsresultat';
 vi.mock('@api/client/apiClient', () => ({
     apiClient: { get: vi.fn() },
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -20,11 +18,11 @@ describe('validerBehandlingsresultat', () => {
         vi.mocked(apiClient.get).mockResolvedValue(true);
 
         // Act
-        const result = await validerBehandlingsresultat(behandlingId);
+        const result = await validerBehandlingsresultat(BEHANDLING_ID);
 
         // Assert
         expect(apiClient.get).toHaveBeenCalledWith({
-            url: `/familie-ba-sak/api/behandlinger/${behandlingId}/steg/behandlingsresultat/valider`,
+            url: `/familie-ba-sak/api/behandlinger/${BEHANDLING_ID}/steg/behandlingsresultat/valider`,
         });
         expect(result).toBe(true);
     });
@@ -34,6 +32,6 @@ describe('validerBehandlingsresultat', () => {
         vi.mocked(apiClient.get).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(validerBehandlingsresultat(behandlingId)).rejects.toThrow();
+        await expect(validerBehandlingsresultat(BEHANDLING_ID)).rejects.toThrow();
     });
 });

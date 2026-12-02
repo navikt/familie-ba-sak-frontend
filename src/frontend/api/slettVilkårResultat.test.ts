@@ -1,7 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { slettVilkårResultat } from '@api/slettVilkårResultat';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -10,14 +9,13 @@ vi.mock('@api/client/apiClient', () => ({
     },
 }));
 
-const behandlingId = BehandlingId.fra(123);
-
 describe('slettVilkårResultat', () => {
     test('skal sende DELETE-forespørsel med riktig URL og personIdent som data', async () => {
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const behandlingId = behandling.behandlingId;
 
         const pathParams = {
-            behandlingId: behandling.behandlingId,
+            behandlingId,
             vilkårResultatId: 456,
         };
 
@@ -39,7 +37,7 @@ describe('slettVilkårResultat', () => {
 
     test('skal kaste videre feilen dersom apiClient.delete feiler', async () => {
         const pathParams = {
-            behandlingId,
+            behandlingId: BEHANDLING_ID,
             vilkårResultatId: 2,
         };
 

@@ -1,7 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { oppdaterVilkårsvurdering } from '@api/oppdaterVilkårsvurdering';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -10,15 +9,13 @@ vi.mock('@api/client/apiClient', () => ({
     },
 }));
 
-const behandlingId = BehandlingId.fra(123);
-
 afterEach(() => {
     vi.clearAllMocks();
 });
 
 describe('oppdaterVilkårsvurdering', () => {
     test('skal sende POST-forespørsel til vilkårsvurdering-steget og returnere behandlingen', async () => {
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.post).mockResolvedValueOnce(behandling);
 
         const svar = await oppdaterVilkårsvurdering(behandling.behandlingId);
@@ -34,6 +31,6 @@ describe('oppdaterVilkårsvurdering', () => {
         const feil = new Error('Noe gikk galt');
         vi.mocked(apiClient.post).mockRejectedValueOnce(feil);
 
-        await expect(oppdaterVilkårsvurdering(behandlingId)).rejects.toBe(feil);
+        await expect(oppdaterVilkårsvurdering(BEHANDLING_ID)).rejects.toBe(feil);
     });
 });
