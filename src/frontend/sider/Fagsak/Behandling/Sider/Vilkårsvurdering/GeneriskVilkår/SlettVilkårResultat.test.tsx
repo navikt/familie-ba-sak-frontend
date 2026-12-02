@@ -1,8 +1,8 @@
 import { slettVilkårResultat } from '@api/slettVilkårResultat';
 import { Table } from '@navikt/ds-react';
 import { useEkspanderbareVilkårResultatRader } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårResultatRaderContext';
-import { renderIVilkårsvurdering } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/testutils/renderIVilkårsvurdering';
 import { waitFor } from '@testing-library/react';
+import { renderIVilkårsvurdering } from '@testutils/renderIVilkårsvurdering';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagPersonResultat } from '@testutils/testdata/personResultatTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';

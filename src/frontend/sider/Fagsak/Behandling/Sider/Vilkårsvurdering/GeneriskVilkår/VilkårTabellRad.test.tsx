@@ -1,7 +1,7 @@
 import { oppdaterVilkårResultat } from '@api/oppdaterVilkårResultat';
 import { slettVilkårResultat } from '@api/slettVilkårResultat';
-import { renderIVilkårsvurdering } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/testutils/renderIVilkårsvurdering';
 import { waitFor } from '@testing-library/react';
+import { renderIVilkårsvurdering } from '@testutils/renderIVilkårsvurdering';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagPersonResultat } from '@testutils/testdata/personResultatTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';

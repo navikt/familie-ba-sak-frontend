@@ -1,5 +1,5 @@
 import { opplysningsdokumenter } from '@sider/Fagsak/Behandling/Høyremeny/Brev/typer';
-import { renderMedSkjema } from '@sider/Fagsak/Dokumentutsending/testutils/renderMedSkjema';
+import { renderMedSkjema } from '@testutils/renderMedSkjema';
 import { describe, expect, test } from 'vitest';
 
 import { Dokumentvelger } from './Dokumentvelger';

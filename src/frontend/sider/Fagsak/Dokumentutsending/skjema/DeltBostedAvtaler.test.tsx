@@ -1,6 +1,6 @@
 import { DokumentÅrsak } from '@sider/Fagsak/Dokumentutsending/dokumentÅrsakTyper';
-import { renderMedSkjema } from '@sider/Fagsak/Dokumentutsending/testutils/renderMedSkjema';
 import type { DokumentutsendingBarn } from '@sider/Fagsak/Dokumentutsending/useDokumentutsendingSkjema';
+import { renderMedSkjema } from '@testutils/renderMedSkjema';
 import { describe, expect, test } from 'vitest';
 import { DeltBostedAvtaler } from './DeltBostedAvtaler';
 
