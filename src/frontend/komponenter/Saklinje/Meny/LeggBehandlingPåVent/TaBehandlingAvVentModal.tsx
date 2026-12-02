@@ -1,7 +1,7 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useTaBehandlingAvVent } from '@hooks/useTaBehandlingAvVent';
 import { BodyShort, Box, Button, Dialog, LocalAlert } from '@navikt/ds-react';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { settPåVentÅrsaker } from '@typer/behandling';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
@@ -12,8 +12,7 @@ interface Props {
 
 export function TaBehandlingAvVentModal({ lukkModal }: Props) {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const {
         mutate: taBehandlingAvVent,
@@ -22,13 +21,12 @@ export function TaBehandlingAvVentModal({ lukkModal }: Props) {
     } = useTaBehandlingAvVent({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
             lukkModal();
         },
     });
 
     return (
-        <Dialog open onOpenChange={lukkModal}>
+        <Dialog open onOpenChange={lukkModal} size={'small'}>
             <Dialog.Popup width={'35rem'} closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>Fortsett behandling</Dialog.Title>

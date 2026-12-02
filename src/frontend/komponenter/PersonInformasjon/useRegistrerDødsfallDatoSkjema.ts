@@ -1,10 +1,9 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-
 import { useOnFormSubmitSuccessful } from '../../hooks/useOnFormSubmitSuccessful';
 import { useRegistrerDødsfallDato } from '../../hooks/useRegistrerDødsfallDato';
-import { useBehandlingContext } from '../../sider/Fagsak/Behandling/BehandlingContext';
 import type { IGrunnlagPerson } from '../../typer/person';
 import { dateTilIsoDatoString } from '../../utils/dato';
 
@@ -30,8 +29,7 @@ type TransformedRegistrerDødsfallDatoFormValues = {
 
 export const useRegistrerDødsfallDatoSkjema = ({ person, lukkModal }: Props) => {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const { mutateAsync: registrerDødsfallDato } = useRegistrerDødsfallDato();
 
@@ -43,6 +41,7 @@ export const useRegistrerDødsfallDatoSkjema = ({ person, lukkModal }: Props) =>
     });
 
     const { control, reset, setError } = form;
+
     useOnFormSubmitSuccessful(control, () => reset());
 
     async function onSubmit(values: TransformedRegistrerDødsfallDatoFormValues) {
@@ -58,7 +57,6 @@ export const useRegistrerDødsfallDatoSkjema = ({ person, lukkModal }: Props) =>
         return registrerDødsfallDato(registrerDødsfallParameters)
             .then(behandling => {
                 queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-                settÅpenBehandling(behandling);
                 lukkModal();
             })
             .catch((e: unknown) =>

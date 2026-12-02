@@ -1,9 +1,9 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useOpprettVilkårResultat } from '@hooks/useOpprettVilkårResultat';
 import { LightBulbFillIcon, PlusCircleIcon } from '@navikt/aksel-icons';
 import { Box, Button, Fieldset, Heading, HStack } from '@navikt/ds-react';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useEkspanderbareVilkårResultatRader } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårResultatRaderContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { BehandlingSteg, Behandlingstype, type IBehandling } from '@typer/behandling';
@@ -24,10 +24,10 @@ interface Props {
 
 export function GeneriskVilkår({ person, vilkårFraConfig, vilkårResultater, generiskVilkårKey }: Props) {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
-    const { ekspanderRad } = useEkspanderbareVilkårResultatRader();
+    const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
+
+    const { ekspanderRad } = useEkspanderbareVilkårResultatRader();
 
     const leggTilPeriodeKnappId = `${generiskVilkårKey}__legg_til_periode`;
 
@@ -57,7 +57,6 @@ export function GeneriskVilkår({ person, vilkårFraConfig, vilkårResultater, g
     } = useOpprettVilkårResultat({
         onSuccess: oppdatertBehandling => {
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             åpneNyeIkkeVurdertVilkårResultat(oppdatertBehandling);
         },
     });

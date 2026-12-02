@@ -1,10 +1,10 @@
 import { ApiFeil, RessursStatus } from '@api/client/apiClient';
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useConfirmBrowserRefresh } from '@hooks/useConfirmBrowserRefresh';
 import { useFagsak } from '@hooks/useFagsak';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useRegistrerSøknad } from '@hooks/useRegistrerSøknad';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useBekreftEndringModalContext } from '@sider/Fagsak/Behandling/Sider/RegistrerSøknad/form/BekreftEndringModalContext';
 import { useValgbareBarn } from '@sider/Fagsak/Behandling/Sider/RegistrerSøknad/form/useValgbareBarn';
 import { useQueryClient } from '@tanstack/react-query';
@@ -37,12 +37,12 @@ export interface TransformedRegistrerSøknadFormValues {
 
 export function useRegistrerSøknadForm() {
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
 
     const id = useId();
     const fagsak = useFagsak();
-    const navigate = useNavigate();
+    const behandling = useBehandling();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { åpneBekreftEndringModal, lukkBekreftEndringModal } = useBekreftEndringModalContext();
 
     const { mutateAsync: registrerSøknad } = useRegistrerSøknad();
@@ -102,7 +102,6 @@ export function useRegistrerSøknadForm() {
                 bekreftEndringerViaFrontend: modus === 'bekreftet',
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             navigate(`/fagsak/${fagsak.id}/${oppdatertBehandling.behandlingId}/vilkaarsvurdering`);
             if (modus === 'bekreftet') {
                 lukkBekreftEndringModal();

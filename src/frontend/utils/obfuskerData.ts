@@ -1,7 +1,6 @@
 import type { Ressurs } from '@navikt/familie-typer';
 import { RessursStatus } from '@navikt/familie-typer/dist/ressurs';
 
-import type { IBehandling } from '../typer/behandling';
 import { FagsakDeltagerRolle, type IFagsakDeltager } from '../typer/fagsakdeltager';
 import { type IGrunnlagPerson, PersonType } from '../typer/person';
 import type { ISamhandlerInfo } from '../typer/samhandler';
@@ -22,43 +21,6 @@ export const obfuskerSamhandler = (ressurs: Ressurs<ISamhandlerInfo>) => {
             adresse.postSted = 'Oslo';
         });
     }
-};
-
-export const obfuskerBehandling = (behandling: IBehandling) => {
-    let indeks = 1;
-    behandling.søknadsgrunnlag?.barnaMedOpplysninger?.sort(sammenlignFødselsdato).forEach(barn => {
-        barn.navn = '[' + indeks++ + '] Barn Barnesen';
-    });
-    indeks = 1;
-    behandling.personer?.sort(sammenlignFødselsdato).forEach(person => {
-        if (person.type === PersonType.BARN) {
-            person.navn = '[' + indeks++ + '] Barn Barnesen';
-        } else {
-            person.navn = 'Søker Søkersen';
-        }
-        person.registerhistorikk?.bostedsadresse.forEach((adresse, index: number) => {
-            adresse.verdi = `Bostedsadresse ${index + 1}`;
-        });
-        person.registerhistorikk?.oppholdsadresse.forEach((adresse, index: number) => {
-            adresse.verdi = `Oppholdsadresse ${index + 1}`;
-        });
-        person.registerhistorikk?.deltBosted.forEach((adresse, index: number) => {
-            adresse.verdi = `Deltbostedsadresse ${index + 1}`;
-        });
-        person.registerhistorikk?.dødsboadresse.forEach((adresse, index: number) => {
-            adresse.verdi = `Dødsbosadresse ${index + 1}`;
-        });
-    });
-    behandling.utbetalingsperioder.forEach(ubp => {
-        indeks = 1;
-        ubp.utbetalingsperiodeDetaljer?.sort(sammenlignFødselsdato).forEach(ubpd => {
-            if (ubpd.person.type === PersonType.BARN) {
-                ubpd.person.navn = '[' + indeks++ + '] Barn Barnesen';
-            } else {
-                ubpd.person.navn = 'Søker Søkersen';
-            }
-        });
-    });
 };
 
 function obfuskertNavnForRolle(rolle: FagsakDeltagerRolle): string {

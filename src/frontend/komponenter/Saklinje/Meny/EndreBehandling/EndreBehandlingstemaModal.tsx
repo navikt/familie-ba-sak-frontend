@@ -20,7 +20,7 @@ export const EndreBehandlingstemaModal = ({ lukkModal }: Props) => {
     } = form;
 
     return (
-        <Dialog open onOpenChange={lukkModal}>
+        <Dialog open onOpenChange={lukkModal} size={'small'}>
             <Dialog.Popup width={'35rem'} closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>Endre behandlingstema</Dialog.Title>

@@ -1,6 +1,6 @@
 import { oppdaterAnnenVurdering } from '@api/oppdaterAnnenVurdering';
-import { renderIVilkårsvurdering } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/testutils/renderIVilkårsvurdering';
 import { waitFor } from '@testing-library/react';
+import { renderIVilkårsvurdering } from '@testutils/renderIVilkårsvurdering';
 import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagPersonResultat } from '@testutils/testdata/personResultatTestdata';

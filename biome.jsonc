@@ -62,6 +62,34 @@
     },
     "overrides": [
         {
+            // Testverktøy og testdata skal aldri havne i produksjonskoden.
+            "includes": [
+                "**",
+                "!**/*.test.ts",
+                "!**/*.test.tsx",
+                "!src/frontend/testutils/**",
+                "!src/frontend/vitest.setup.ts",
+                "!playwright/**"
+            ],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "noRestrictedImports": {
+                            "level": "error",
+                            "options": {
+                                "patterns": [
+                                    {
+                                        "group": ["@testutils/**", "**/testutils/**"],
+                                        "message": "testutils skal bare brukes i tester."
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
             "includes": ["**/tsconfig*.json"],
             "json": {
                 "parser": {

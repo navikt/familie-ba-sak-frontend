@@ -1,11 +1,11 @@
 import { hentBehandling } from '@api/hentBehandling';
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useOppdaterTilbakekrevingsvedtakMotregning } from '@hooks/useOppdaterTilbakekrevingsvedtakMotregning';
 import { useSlettTilbakekrevingsvedtakMotregning } from '@hooks/useSlettTilbakekrevingsvedtakMotregning';
 import { ArrowUndoIcon, InformationSquareIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, Button, ConfirmationPanel, ErrorMessage, Heading, InfoCard, VStack } from '@navikt/ds-react';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { AvregningAlert } from '@sider/Fagsak/Behandling/Sider/Simulering/UlovfestetMotregning/AvregningAlert';
 import { BekreftSamtykkeTilMotregning } from '@sider/Fagsak/Behandling/Sider/Simulering/UlovfestetMotregning/BekreftSamtykkeTilMotregning';
 import { dagerFristForAvventerSamtykkeUlovfestetMotregning } from '@sider/Fagsak/Behandling/Sider/Simulering/UlovfestetMotregning/konstanter';
@@ -20,10 +20,9 @@ interface Props {
 }
 
 export function TilbakekrevingsvedtakMotregning({ tilbakekrevingsvedtakMotregning, avregningsperioder }: Props) {
-    const erLesevisning = useErLesevisning();
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
+    const erLesevisning = useErLesevisning();
 
     const {
         mutate: oppdaterTilbakekrevingsvedtakMotregning,
@@ -38,7 +37,6 @@ export function TilbakekrevingsvedtakMotregning({ tilbakekrevingsvedtakMotregnin
             // Backend setter behandlingen tilbake til simulering når valget endres.
             const oppdatertBehandling = await hentBehandling({ behandlingId: behandling.behandlingId });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         },
     });
 
