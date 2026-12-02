@@ -1,6 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { opprettKlagebehandling } from '@api/opprettKlagebehandling';
-import { FagsakId } from '@typer/fagsak';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -19,18 +19,16 @@ describe('opprettKlagebehandling', () => {
             klageMottattDato: '2026-08-05',
         };
 
-        const fagsakId = FagsakId.fra(123);
+        vi.mocked(apiClient.post).mockResolvedValueOnce(FAGSAK_ID);
 
-        vi.mocked(apiClient.post).mockResolvedValueOnce(fagsakId);
-
-        const svar = await opprettKlagebehandling(payload, fagsakId);
+        const svar = await opprettKlagebehandling(payload, FAGSAK_ID);
 
         expect(apiClient.post).toHaveBeenCalledTimes(1);
         expect(apiClient.post).toHaveBeenCalledWith({
             data: payload,
-            url: `/familie-ba-sak/api/fagsaker/${fagsakId}/opprett-klagebehandling`,
+            url: `/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/opprett-klagebehandling`,
         });
-        expect(svar).toEqual(fagsakId);
+        expect(svar).toEqual(FAGSAK_ID);
     });
 
     test('skal håndtere feil', async () => {
@@ -39,8 +37,7 @@ describe('opprettKlagebehandling', () => {
         const payload = {
             klageMottattDato: '2026-08-05',
         };
-        const fagsakId = FagsakId.fra(123);
 
-        await expect(opprettKlagebehandling(payload, fagsakId)).rejects.toThrow('Noe gikk galt');
+        await expect(opprettKlagebehandling(payload, FAGSAK_ID)).rejects.toThrow('Noe gikk galt');
     });
 });

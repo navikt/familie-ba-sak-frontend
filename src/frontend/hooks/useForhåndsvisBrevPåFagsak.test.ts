@@ -1,8 +1,8 @@
 import { forhåndsvisBrevPåFagsak } from '@api/forhåndsvisBrevPåFagsak';
 import { Informasjonsbrev } from '@sider/Fagsak/Behandling/Høyremeny/Brev/typer';
 import { renderHook, waitFor } from '@testing-library/react';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { FagsakId } from '@typer/fagsak';
 import { Målform } from '@typer/søknad';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -32,14 +32,14 @@ describe('useForhåndsvisBrevPåFagsak', () => {
     test('returnerer object URL ved vellykket forhåndsvisning', async () => {
         vi.mocked(forhåndsvisBrevPåFagsak).mockResolvedValue('base64-pdf-innhold');
 
-        const { result } = renderHook(() => useForhåndsvisBrevPåFagsak(FagsakId.fra(1)), {
+        const { result } = renderHook(() => useForhåndsvisBrevPåFagsak(FAGSAK_ID), {
             wrapper: TestProviders,
         });
 
         result.current.mutate(payload);
 
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(forhåndsvisBrevPåFagsak).toHaveBeenCalledWith(1, payload);
+        expect(forhåndsvisBrevPåFagsak).toHaveBeenCalledWith(FAGSAK_ID, payload);
         expect(result.current.data).toBe('blob:mock-url');
     });
 
@@ -47,7 +47,7 @@ describe('useForhåndsvisBrevPåFagsak', () => {
         vi.mocked(forhåndsvisBrevPåFagsak).mockResolvedValue('base64-pdf-innhold');
         const onSuccess = vi.fn();
 
-        const { result } = renderHook(() => useForhåndsvisBrevPåFagsak(FagsakId.fra(1), { onSuccess }), {
+        const { result } = renderHook(() => useForhåndsvisBrevPåFagsak(FAGSAK_ID, { onSuccess }), {
             wrapper: TestProviders,
         });
 
@@ -61,7 +61,7 @@ describe('useForhåndsvisBrevPåFagsak', () => {
     test('setter isError ved feil fra api-funksjon', async () => {
         vi.mocked(forhåndsvisBrevPåFagsak).mockRejectedValue(new Error('Noe gikk galt'));
 
-        const { result } = renderHook(() => useForhåndsvisBrevPåFagsak(FagsakId.fra(1)), {
+        const { result } = renderHook(() => useForhåndsvisBrevPåFagsak(FAGSAK_ID), {
             wrapper: TestProviders,
         });
 
