@@ -25,7 +25,7 @@ import { utenlandskPeriodeBeløpFeilmeldingId } from './Eøs/UtbetaltAnnetLand/u
 import { useEøs } from './Eøs/useEøs';
 import { valutakursFeilmeldingId } from './Eøs/Valutakurs/useValutakursSkjema';
 import Valutakurser from './Eøs/Valutakurs/Valutakurser';
-import MigreringInfoboks from './MigreringInfoboks';
+import { MigreringInfoboks } from './MigreringInfoboks';
 import { Oppsummeringsboks } from './Oppsummeringsboks';
 import TilkjentYtelseTidslinje from './TilkjentYtelseTidslinje';
 
@@ -149,7 +149,7 @@ const Behandlingsresultat = () => {
                     </LocalAlert>
                 </Box>
             )}
-            {erMigreringFraInfotrygd && <MigreringInfoboks behandlingId={behandling.behandlingId} />}
+            {erMigreringFraInfotrygd && <MigreringInfoboks />}
             <TilkjentYtelseTidslinje
                 grunnlagPersoner={grunnlagPersoner}
                 tidslinjePersoner={tidslinjePersoner}
