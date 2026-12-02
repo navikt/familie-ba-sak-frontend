@@ -1,8 +1,8 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { useSendVedtakTilBeslutter } from '@hooks/useSendVedtakTilBeslutter';
 import { Button } from '@navikt/ds-react';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useSimuleringsvurdering } from '@sider/Fagsak/Behandling/Sider/Simulering/useSimuleringsvurdering';
 import { useFeilutbetaltValutaTabellContext } from '@sider/Fagsak/Behandling/Sider/Vedtak/FeilutbetaltValuta/FeilutbetaltValutaTabellContext';
 import { useRefusjonEøsTabellContext } from '@sider/Fagsak/Behandling/Sider/Vedtak/RefusjonEøs/RefusjonEøsTabellContext';
@@ -36,16 +36,16 @@ interface Props {
 }
 
 export function TilGodkjenning({ settFeilmelding }: Props) {
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const queryClient = useQueryClient();
+    const saksbehandler = useSaksbehandler();
+    const behandling = useBehandling();
+    const simuleringsvurdering = useSimuleringsvurdering();
+
     const { åpneModal: åpneVisSendtTilTotrinnskontrollModal } = useSendtTilTotrinnskontrollModalContext();
     const { erLeggTilFeilutbetaltValutaFormÅpen } = useFeilutbetaltValutaTabellContext();
     const { erLeggTilRefusjonEøsFormÅpen } = useRefusjonEøsTabellContext();
     const { sammensattKontrollsak } = useSammensattKontrollsakContext();
-    const simuleringsvurdering = useSimuleringsvurdering();
     const { vedtaksperioder } = useVedtaksperioderContext();
-
-    const saksbehandler = useSaksbehandler();
-    const queryClient = useQueryClient();
 
     const erMigreringFraInfotrygd = behandling.type === Behandlingstype.MIGRERING_FRA_INFOTRYGD;
 
@@ -58,7 +58,6 @@ export function TilGodkjenning({ settFeilmelding }: Props) {
         onSuccess: async behandling => {
             await queryClient.invalidateQueries({ queryKey: queryKeys.vedtaksperioder(behandling.behandlingId) });
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
             åpneVisSendtTilTotrinnskontrollModal();
         },
         onError: error => settFeilmelding(error.message),

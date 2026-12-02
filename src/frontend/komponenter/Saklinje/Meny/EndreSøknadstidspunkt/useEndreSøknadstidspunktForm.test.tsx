@@ -44,17 +44,11 @@ const barnUtenPersistertVerdi = {
 
 let mockBehandling: IBehandling;
 
-const { mockMutateAsync, mockSettÅpenBehandling } = vi.hoisted(() => ({
+const { mockMutateAsync } = vi.hoisted(() => ({
     mockMutateAsync: vi.fn(),
-    mockSettÅpenBehandling: vi.fn(),
 }));
 
-vi.mock('@sider/Fagsak/Behandling/BehandlingContext', () => ({
-    useBehandlingContext: () => ({
-        behandling: mockBehandling,
-        settÅpenBehandling: mockSettÅpenBehandling,
-    }),
-}));
+vi.mock('@hooks/useBehandling', () => ({ useBehandling: () => mockBehandling }));
 
 vi.mock('@hooks/useEndreSøknadstidspunkt', () => ({
     useEndreSøknadstidspunkt: (options?: { onSuccess?: (behandling: unknown) => void | Promise<void> }) => ({
@@ -202,7 +196,6 @@ describe('useEndreSøknadstidspunktForm', () => {
             ],
         });
         expect(queryClient.getQueryData(queryKeys.behandling(mockBehandling))).toEqual(oppdatertBehandling);
-        expect(mockSettÅpenBehandling).toHaveBeenCalledTimes(1);
         expect(invalidateQueriesSpy).toHaveBeenCalledWith({
             queryKey: queryKeys.registrerteSøknadstidspunkter(mockBehandling.behandlingId),
         });
@@ -230,7 +223,6 @@ describe('useEndreSøknadstidspunktForm', () => {
 
         expect(mockMutateAsync).toHaveBeenCalledTimes(1);
         expect(queryClient.getQueryData(queryKeys.behandling(mockBehandling))).toBeUndefined();
-        expect(mockSettÅpenBehandling).not.toHaveBeenCalled();
         expect(lukkModal).not.toHaveBeenCalled();
     });
 

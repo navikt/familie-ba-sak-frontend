@@ -1,9 +1,9 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useFeatureToggles } from '@hooks/useFeatureToggles';
 import { useKopierVilkårFraSøkerTilBarna } from '@hooks/useKopierVilkårFraSøkerTilBarna';
 import { FilesIcon } from '@navikt/aksel-icons';
 import { Button, LocalAlert, VStack } from '@navikt/ds-react';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useEkspanderbareVilkårResultatRader } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårResultatRaderContext';
 import { useEkspanderbareVilkårsvurderingPaneler } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårsvurderingPanelerContext';
 import { useQueryClient } from '@tanstack/react-query';
@@ -16,11 +16,11 @@ const VILKÅRTYPER_SOM_SKAL_ÅPNES = [VilkårType.BOR_MED_SØKER, VilkårType.BO
 
 export function KopierVilkårFraSøkerTilBarna() {
     const queryClient = useQueryClient();
+    const toggles = useFeatureToggles();
+    const behandling = useBehandling();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { ekspanderPanel, kollapsPanel } = useEkspanderbareVilkårsvurderingPaneler();
     const { ekspanderRad, kollapsRad } = useEkspanderbareVilkårResultatRader();
-    const toggles = useFeatureToggles();
 
     const [feilmelding, settFeilmelding] = useState<string | undefined>(undefined);
 
@@ -31,7 +31,6 @@ export function KopierVilkårFraSøkerTilBarna() {
     } = useKopierVilkårFraSøkerTilBarna({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
 
             const barnasIdenter = behandling.personer
                 .filter(it => it.type === PersonType.BARN)

@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useOppdaterValutakurs } from '@hooks/useOppdaterValutakurs';
 import { useSlettValutakurs } from '@hooks/useSlettValutakurs';
@@ -14,8 +15,6 @@ import {
 import { konverterDesimalverdiTilSkjemaVisning, konverterSkjemaverdiTilDesimal } from '@utils/eøs';
 import { isBefore } from 'date-fns';
 import { useForm, useWatch } from 'react-hook-form';
-
-import { useBehandlingContext } from '../../../../BehandlingContext';
 
 export enum ValutakursFelt {
     BARN = 'barnIdenter',
@@ -47,8 +46,7 @@ interface Props {
 
 export const useValutakursSkjema = ({ valutakurs, barnIValutakurs, lukkSkjema }: Props) => {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const { mutateAsync: oppdaterValutakurs } = useOppdaterValutakurs();
     const { mutateAsync: slettValutakursMutate, isPending: sletterValutakurs } = useSlettValutakurs();
@@ -88,7 +86,6 @@ export const useValutakursSkjema = ({ valutakurs, barnIValutakurs, lukkSkjema }:
                 kurs: konverterSkjemaverdiTilDesimal(values.kurs),
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             lukkSkjema();
         } catch (error) {
             setError('root', {
@@ -104,7 +101,6 @@ export const useValutakursSkjema = ({ valutakurs, barnIValutakurs, lukkSkjema }:
                 valutakursId: valutakurs.id,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             lukkSkjema();
         } catch (error) {
             setError('root', {

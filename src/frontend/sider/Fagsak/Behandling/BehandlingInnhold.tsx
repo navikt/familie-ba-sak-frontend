@@ -21,7 +21,7 @@ interface Props {
     behandlingId: number;
 }
 
-export function BehandlingMedReactQuery({ behandlingId }: Props) {
+export function BehandlingInnhold({ behandlingId }: Props) {
     const {
         data: behandling,
         isPending: behandlingIsPending,
