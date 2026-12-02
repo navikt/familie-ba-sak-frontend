@@ -28,7 +28,7 @@ export function TaBehandlingAvVentModal({ lukkModal }: Props) {
     });
 
     return (
-        <Dialog open onOpenChange={lukkModal}>
+        <Dialog open onOpenChange={lukkModal} size={'small'}>
             <Dialog.Popup width={'35rem'} closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>Fortsett behandling</Dialog.Title>
