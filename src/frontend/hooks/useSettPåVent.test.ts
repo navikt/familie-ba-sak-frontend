@@ -2,21 +2,21 @@ import { settPåVent } from '@api/settPåVent';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId, SettPåVentÅrsak } from '@typer/behandling';
+import { SettPåVentÅrsak } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useSettPåVent } from './useSettPåVent';
 
 vi.mock('@api/settPåVent');
 
-const behandlingId = BehandlingId.fra(123);
-
 afterEach(() => {
     vi.clearAllMocks();
 });
 
+const behandling = lagBehandling();
+
 const parameters = {
-    behandlingId,
+    behandlingId: behandling.behandlingId,
     erBehandlingAlleredePåVent: false,
     frist: '2025-10-10',
     årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
@@ -25,7 +25,6 @@ const parameters = {
 describe('useSettPåVent', () => {
     test('kaller settPåVent med riktig payload, behandlingId og flagg', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
         vi.mocked(settPåVent).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useSettPåVent(), {
@@ -47,7 +46,6 @@ describe('useSettPåVent', () => {
 
     test('tråder erBehandlingAlleredePåVent=true gjennom til settPåVent', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
         vi.mocked(settPåVent).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useSettPåVent(), {
@@ -68,8 +66,8 @@ describe('useSettPåVent', () => {
 
     test('kaller onSuccess-callback med behandling ved vellykket mutasjon', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
         const onSuccess = vi.fn();
+
         vi.mocked(settPåVent).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useSettPåVent({ onSuccess }), {

@@ -3,10 +3,10 @@ import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
 import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { Brevmottakertype } from '@typer/brevmottaker';
 import type { Saksbehandler } from '@typer/saksbehandler';
 import { HttpResponse, http } from 'msw';
@@ -16,8 +16,6 @@ import { describe, expect, test } from 'vitest';
 import { useHentBrevmottakere } from './useHentBrevmottakere';
 
 const VEILEDER_GRUPPE = '93a26831-9866-4410-927b-74ff51a9107c';
-const behandlingId = BehandlingId.fra(42);
-
 interface WrapperProps extends PropsWithChildren {
     queryClient: QueryClient;
     saksbehandler: Saksbehandler;
@@ -42,7 +40,7 @@ describe('useHentBrevmottakere', () => {
     test('skal hente brevmottakere for behandlingen', async () => {
         // Arrange
         server.use(
-            http.get(`/familie-ba-sak/api/brevmottaker/${behandlingId}`, () =>
+            http.get(`/familie-ba-sak/api/brevmottaker/${BEHANDLING_ID}`, () =>
                 HttpResponse.json(byggSuksessRessurs([brevmottaker]))
             )
         );
@@ -51,7 +49,7 @@ describe('useHentBrevmottakere', () => {
         const saksbehandler = lagSaksbehandler();
 
         // Act
-        const { result } = renderHook(() => useHentBrevmottakere(behandlingId), {
+        const { result } = renderHook(() => useHentBrevmottakere(BEHANDLING_ID), {
             wrapper: ({ children }) => (
                 <Wrapper queryClient={queryClient} saksbehandler={saksbehandler}>
                     {children}
@@ -67,7 +65,7 @@ describe('useHentBrevmottakere', () => {
     test('skal returnere feil når henting feiler', async () => {
         // Arrange
         server.use(
-            http.get(`/familie-ba-sak/api/brevmottaker/${behandlingId}`, () =>
+            http.get(`/familie-ba-sak/api/brevmottaker/${BEHANDLING_ID}`, () =>
                 HttpResponse.json(byggFeiletRessurs('Noe gikk galt'))
             )
         );
@@ -76,7 +74,7 @@ describe('useHentBrevmottakere', () => {
         const saksbehandler = lagSaksbehandler();
 
         // Act
-        const { result } = renderHook(() => useHentBrevmottakere(behandlingId), {
+        const { result } = renderHook(() => useHentBrevmottakere(BEHANDLING_ID), {
             wrapper: ({ children }) => (
                 <Wrapper queryClient={queryClient} saksbehandler={saksbehandler}>
                     {children}
@@ -95,13 +93,13 @@ describe('useHentBrevmottakere', () => {
 
         server.use(
             http.get('/user/profile', () => HttpResponse.json(saksbehandler)),
-            http.get(`/familie-ba-sak/api/brevmottaker/${behandlingId}`, () =>
+            http.get(`/familie-ba-sak/api/brevmottaker/${BEHANDLING_ID}`, () =>
                 HttpResponse.json(byggSuksessRessurs([brevmottaker]))
             )
         );
 
         // Act
-        const { result } = renderHook(() => useHentBrevmottakere(behandlingId), {
+        const { result } = renderHook(() => useHentBrevmottakere(BEHANDLING_ID), {
             wrapper: ({ children }) => (
                 <Wrapper queryClient={queryClient} saksbehandler={saksbehandler}>
                     {children}
@@ -118,6 +116,6 @@ describe('useHentBrevmottakere', () => {
                 adresselinje2: undefined,
             })
         );
-        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toEqual([brevmottaker]);
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toEqual([brevmottaker]);
     });
 });

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 vi.mock('@api/opprettEndretUtbetalingAndel');
 vi.mock('@hooks/useBehandlingId');
 
-const behandling = lagBehandling({ behandlingId: 123 });
+const behandling = lagBehandling();
 
 beforeEach(() => {
     vi.mocked(useBehandlingId).mockReturnValue(behandling.behandlingId);

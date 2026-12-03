@@ -1,9 +1,9 @@
 import { angreKorrigertVedtak } from '@api/angreKorrigertVedtak';
 import { useAngreKorrigertVedtak } from '@hooks/useAngreKorrigertVedtak';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagKorrigertVedtak } from '@testutils/testdata/korrigertVedtakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/angreKorrigertVedtak');
@@ -12,7 +12,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(1);
 const korrigertVedtak = lagKorrigertVedtak();
 
 describe('useAngreKorrigertVedtak', () => {
@@ -25,11 +24,11 @@ describe('useAngreKorrigertVedtak', () => {
         });
 
         // Act
-        result.current.mutate(behandlingId);
+        result.current.mutate(BEHANDLING_ID);
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(angreKorrigertVedtak).toHaveBeenCalledWith(behandlingId);
+        expect(angreKorrigertVedtak).toHaveBeenCalledWith(BEHANDLING_ID);
         expect(result.current.data).toEqual(korrigertVedtak);
     });
 
@@ -43,11 +42,11 @@ describe('useAngreKorrigertVedtak', () => {
         });
 
         // Act
-        result.current.mutate(behandlingId);
+        result.current.mutate(BEHANDLING_ID);
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(onSuccess).toHaveBeenCalledWith(korrigertVedtak, behandlingId, undefined, expect.any(Object));
+        expect(onSuccess).toHaveBeenCalledWith(korrigertVedtak, BEHANDLING_ID, undefined, expect.any(Object));
     });
 
     test('skal sette isError dersom angreKorrigertVedtak feiler', async () => {
@@ -60,7 +59,7 @@ describe('useAngreKorrigertVedtak', () => {
         });
 
         // Act
-        result.current.mutate(behandlingId);
+        result.current.mutate(BEHANDLING_ID);
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));

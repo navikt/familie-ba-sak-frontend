@@ -1,12 +1,12 @@
 import { opprettSammensattKontrollsak } from '@api/opprettSammensattKontrollsak';
 import { useOpprettSammensattKontrollsak } from '@hooks/useOpprettSammensattKontrollsak';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import {
     lagOpprettSammensattKontrollsak,
     lagSammensattKontrollsak,
 } from '@testutils/testdata/sammensattKontrollsakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/opprettSammensattKontrollsak');
@@ -15,7 +15,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(1);
 const payload = lagOpprettSammensattKontrollsak();
 const resultat = lagSammensattKontrollsak();
 
@@ -24,7 +23,7 @@ describe('useOpprettSammensattKontrollsak', () => {
         // Arrange
         vi.mocked(opprettSammensattKontrollsak).mockResolvedValue(resultat);
 
-        const { result } = renderHook(() => useOpprettSammensattKontrollsak(behandlingId), {
+        const { result } = renderHook(() => useOpprettSammensattKontrollsak(BEHANDLING_ID), {
             wrapper: TestProviders,
         });
 
@@ -42,7 +41,7 @@ describe('useOpprettSammensattKontrollsak', () => {
         const onSuccess = vi.fn();
         vi.mocked(opprettSammensattKontrollsak).mockResolvedValue(resultat);
 
-        const { result } = renderHook(() => useOpprettSammensattKontrollsak(behandlingId, { onSuccess }), {
+        const { result } = renderHook(() => useOpprettSammensattKontrollsak(BEHANDLING_ID, { onSuccess }), {
             wrapper: TestProviders,
         });
 
@@ -58,7 +57,7 @@ describe('useOpprettSammensattKontrollsak', () => {
         // Arrange
         vi.mocked(opprettSammensattKontrollsak).mockRejectedValueOnce(new Error('Noe gikk galt'));
 
-        const { result } = renderHook(() => useOpprettSammensattKontrollsak(behandlingId), {
+        const { result } = renderHook(() => useOpprettSammensattKontrollsak(BEHANDLING_ID), {
             wrapper: TestProviders,
         });
 

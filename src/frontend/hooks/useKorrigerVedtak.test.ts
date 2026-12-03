@@ -1,14 +1,12 @@
 import { korrigerVedtak } from '@api/korrigerVedtak';
 import { useKorrigerVedtak } from '@hooks/useKorrigerVedtak';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagKorrigertVedtak } from '@testutils/testdata/korrigertVedtakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/korrigerVedtak');
-
-const behandlingId = BehandlingId.fra(1);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -19,7 +17,7 @@ const korrigertVedtak = lagKorrigertVedtak();
 const parameters = {
     vedtaksdato: '2024-01-01',
     begrunnelse: 'Begrunnelse for korrigering',
-    behandlingId,
+    behandlingId: BEHANDLING_ID,
 };
 
 describe('useKorrigerVedtak', () => {

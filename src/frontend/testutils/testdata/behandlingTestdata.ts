@@ -14,6 +14,7 @@ import { FagsakId } from '@typer/fagsak';
 import { FAGSAK_ID } from './fagsakTestdata';
 
 export const BEHANDLING_ID = BehandlingId.fra(1);
+export const ANNEN_BEHANDLING_ID = BehandlingId.fra(BEHANDLING_ID + 1);
 
 export function lagVisningBehandling(visningBehandling?: Partial<VisningBehandling>): VisningBehandling {
     return {

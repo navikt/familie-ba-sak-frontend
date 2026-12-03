@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import type { PropsWithChildren } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
@@ -21,11 +21,10 @@ function Router(entry: string) {
 
 describe('useBehandlingIdParam', () => {
     it('skal returnere behandlingId for gyldig URL sti', () => {
-        const behandlingId = BehandlingId.fra(1234);
         const { result } = renderHook(() => useBehandlingIdParam(), {
-            wrapper: Router(`/behandling/${behandlingId}`),
+            wrapper: Router(`/behandling/${BEHANDLING_ID}`),
         });
-        expect(result.current).toEqual(behandlingId);
+        expect(result.current).toEqual(BEHANDLING_ID);
     });
 
     it('skal returnere undefined of behandlingId er undefined', () => {

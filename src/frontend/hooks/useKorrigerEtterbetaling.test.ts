@@ -1,9 +1,9 @@
 import { korrigerEtterbetaling } from '@api/korrigerEtterbetaling';
 import { useKorrigerEtterbetaling } from '@hooks/useKorrigerEtterbetaling';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagKorrigertEtterbetaling } from '@testutils/testdata/korrigertEtterbetalingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/korrigerEtterbetaling');
@@ -12,7 +12,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(1);
 const korrigertEtterbetaling = lagKorrigertEtterbetaling();
 
 const payload = {
@@ -21,7 +20,7 @@ const payload = {
     begrunnelse: 'En begrunnelse',
 };
 
-const parameters = { ...payload, behandlingId };
+const parameters = { ...payload, behandlingId: BEHANDLING_ID };
 
 describe('useKorrigerEtterbetaling', () => {
     test('kaller korrigerEtterbetaling med riktig payload', async () => {
@@ -37,7 +36,7 @@ describe('useKorrigerEtterbetaling', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(korrigerEtterbetaling).toHaveBeenCalledWith(payload, behandlingId);
+        expect(korrigerEtterbetaling).toHaveBeenCalledWith(payload, BEHANDLING_ID);
         expect(result.current.data).toEqual(korrigertEtterbetaling);
     });
 

@@ -1,14 +1,12 @@
 import { hentPersonerMedUgyldigEtterbetalingsperiode } from '@api/hentPersonerMedUgyldigEtterbetalingsperiode';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useHentPersonerMedUgyldigEtterbetalingsperiode } from './useHentPersonerMedUgyldigEtterbetalingsperiode';
 
 vi.mock('@api/hentPersonerMedUgyldigEtterbetalingsperiode');
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -21,13 +19,13 @@ describe('useHentPersonerMedUgyldigEtterbetalingsperiode', () => {
         vi.mocked(hentPersonerMedUgyldigEtterbetalingsperiode).mockResolvedValue(personer);
 
         // Act
-        const { result } = renderHook(() => useHentPersonerMedUgyldigEtterbetalingsperiode(behandlingId), {
+        const { result } = renderHook(() => useHentPersonerMedUgyldigEtterbetalingsperiode(BEHANDLING_ID), {
             wrapper: TestProviders,
         });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(hentPersonerMedUgyldigEtterbetalingsperiode).toHaveBeenCalledWith(behandlingId);
+        expect(hentPersonerMedUgyldigEtterbetalingsperiode).toHaveBeenCalledWith(BEHANDLING_ID);
         expect(result.current.data).toEqual(personer);
     });
 
@@ -36,7 +34,7 @@ describe('useHentPersonerMedUgyldigEtterbetalingsperiode', () => {
         vi.mocked(hentPersonerMedUgyldigEtterbetalingsperiode).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act
-        const { result } = renderHook(() => useHentPersonerMedUgyldigEtterbetalingsperiode(behandlingId), {
+        const { result } = renderHook(() => useHentPersonerMedUgyldigEtterbetalingsperiode(BEHANDLING_ID), {
             wrapper: TestProviders,
         });
 
