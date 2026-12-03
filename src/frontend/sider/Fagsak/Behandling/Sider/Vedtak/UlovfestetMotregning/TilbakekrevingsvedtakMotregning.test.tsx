@@ -10,7 +10,6 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagTilbakekrevingsvedtakMotregning } from '@testutils/testdata/tilbakekrevingsvedtakMotregningTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import type { TilbakekrevingsvedtakMotregningDTO } from '@typer/tilbakekrevingsvedtakMotregning';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -22,7 +21,8 @@ import { useTilbakekrevingsvedtakMotregningContext } from './Tilbakekrevingsvedt
 const TILBAKEKREVINGSVEDTAK_MOTREGNING_URL =
     '/familie-ba-sak/api/behandling/:behandlingId/tilbakekrevingsvedtak-motregning';
 
-const behandlingId = BehandlingId.fra(1);
+const fagsak = lagFagsak();
+const behandling = lagBehandling();
 
 const tilbakekrevingsvedtakMotregning = lagTilbakekrevingsvedtakMotregning({
     samtykke: true,
@@ -48,8 +48,8 @@ interface Props extends PropsWithChildren {
 function Wrapper({ queryClient, children }: Props) {
     return (
         <TestProviders queryClient={queryClient}>
-            <FagsakProvider fagsak={lagFagsak()}>
-                <BehandlingProvider behandling={lagBehandling({ behandlingId })}>{children}</BehandlingProvider>
+            <FagsakProvider fagsak={fagsak}>
+                <BehandlingProvider behandling={behandling}>{children}</BehandlingProvider>
             </FagsakProvider>
         </TestProviders>
     );
@@ -114,11 +114,13 @@ describe('TilbakekrevingsvedtakMotregning', () => {
         await user.click(screen.getByRole('button', { name: 'Lagre' }));
 
         await waitFor(() =>
-            expect(queryClient.getQueryData(queryKeys.tilbakekrevingsvedtakMotregning(behandlingId))).toEqual(lagret)
+            expect(
+                queryClient.getQueryData(queryKeys.tilbakekrevingsvedtakMotregning(behandling.behandlingId))
+            ).toEqual(lagret)
         );
         expect(screen.queryByRole('textbox', { name: /^Vurdering av skyld/ })).not.toBeInTheDocument();
         expect(oppdaterForespørsel).toHaveBeenCalledExactlyOnceWith({
-            params: { behandlingId: '1' },
+            params: { behandlingId: String(behandling.behandlingId) },
             body: {
                 varselDato: '2026-01-15',
                 årsakTilFeilutbetaling: 'Lagret årsak',

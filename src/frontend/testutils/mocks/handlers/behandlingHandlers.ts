@@ -1,4 +1,5 @@
 import { byggSuksessRessurs } from '@navikt/familie-typer';
+import { BehandlingId } from '@typer/behandling';
 import { HttpResponse, http } from 'msw';
 
 import { BehandlingTestdata } from '../../testdata/behandlingTestdata';
@@ -8,7 +9,7 @@ export const behandlingHandlers = [
         return HttpResponse.json(byggSuksessRessurs([BehandlingTestdata.lagVisningBehandling()]));
     }),
     http.get<{ behandlingId: string }>('/familie-ba-sak/api/behandlinger/:behandlingId', ({ params }) => {
-        const behandlingId = Number(params.behandlingId);
+        const behandlingId = BehandlingId.fra(Number(params.behandlingId));
         return HttpResponse.json(byggSuksessRessurs(BehandlingTestdata.lagBehandling({ behandlingId })));
     }),
     http.get<{ behandlingId: string }>(

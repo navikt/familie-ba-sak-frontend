@@ -75,8 +75,8 @@ describe('useEndringstidspunktForm', () => {
     });
 
     test('oppdaterer behandling, lukker dialog og nullstiller skjemaet ved vellykket innsending', async () => {
-        const behandling = lagBehandling({ behandlingId: 1 });
-        const oppdatertBehandling = lagBehandling({ behandlingId: 1 });
+        const behandling = lagBehandling();
+        const oppdatertBehandling = lagBehandling();
 
         server.use(
             http.put('/familie-ba-sak/api/vedtaksperioder/endringstidspunkt', () =>
@@ -99,8 +99,8 @@ describe('useEndringstidspunktForm', () => {
     });
 
     test('venter på at vedtaksperioder er invalidert før dialogen lukkes', async () => {
-        const behandling = lagBehandling({ behandlingId: 4 });
-        const oppdatertBehandling = lagBehandling({ behandlingId: 4 });
+        const behandling = lagBehandling();
+        const oppdatertBehandling = lagBehandling();
 
         server.use(
             http.put('/familie-ba-sak/api/vedtaksperioder/endringstidspunkt', () =>
@@ -142,8 +142,8 @@ describe('useEndringstidspunktForm', () => {
     });
 
     test('invaliderer endringstidspunkt uten å vente på det før dialogen lukkes', async () => {
-        const behandling = lagBehandling({ behandlingId: 5 });
-        const oppdatertBehandling = lagBehandling({ behandlingId: 5 });
+        const behandling = lagBehandling();
+        const oppdatertBehandling = lagBehandling();
 
         server.use(
             http.put('/familie-ba-sak/api/vedtaksperioder/endringstidspunkt', () =>
@@ -179,7 +179,7 @@ describe('useEndringstidspunktForm', () => {
             )
         );
 
-        const { result } = renderUseEndringstidspunktForm(lagBehandling({ behandlingId: 2 }));
+        const { result } = renderUseEndringstidspunktForm(lagBehandling());
 
         act(() => result.current.form.setValue(Feltnavn.ENDRINGSTIDSPUNKT, '2024-01-01', { shouldDirty: true }));
 
@@ -194,7 +194,7 @@ describe('useEndringstidspunktForm', () => {
     test('setter generisk feilmelding ved nettverksfeil og lar dialogen stå åpen', async () => {
         server.use(http.put('/familie-ba-sak/api/vedtaksperioder/endringstidspunkt', () => HttpResponse.error()));
 
-        const { result } = renderUseEndringstidspunktForm(lagBehandling({ behandlingId: 3 }));
+        const { result } = renderUseEndringstidspunktForm(lagBehandling());
 
         act(() => result.current.form.setValue(Feltnavn.ENDRINGSTIDSPUNKT, '2024-01-01', { shouldDirty: true }));
 
