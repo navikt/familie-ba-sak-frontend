@@ -57,7 +57,6 @@ export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): I
         personerMedAndelerTilkjentYtelse: [],
         årsak: BehandlingÅrsak.SØKNAD,
         skalBehandlesAutomatisk: false,
-        aktivSettPåVent: undefined,
         søknadMottattDato: undefined,
         kompetanser: [],
         utenlandskePeriodebeløp: [],
