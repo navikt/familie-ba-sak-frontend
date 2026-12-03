@@ -1,11 +1,10 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FieldErrors, useForm } from 'react-hook-form';
-
 import { ModalType } from '../../../../context/ModalContext';
 import { useHenleggBehandling } from '../../../../hooks/useHenleggBehandling';
 import { useModal } from '../../../../hooks/useModal';
-import { useBehandlingContext } from '../../../../sider/Fagsak/Behandling/BehandlingContext';
 import type { HenleggÅrsak } from '../../../../typer/behandling';
 
 export const HenleggBehandlingServerErrors: Record<
@@ -35,8 +34,7 @@ export const HENLEGG_BEHANDLING_FORM_ID = 'henlegg_behandling_modal_form';
 
 export function useHenleggBehandlingForm() {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const { lukkModal } = useModal(ModalType.HENLEGG_BEHANDLING);
     const { åpneModal } = useModal(ModalType.HENLEGG_BEHANDLING_VEIVALG);
@@ -63,7 +61,6 @@ export function useHenleggBehandlingForm() {
         return mutateAsync({ behandling, årsak, begrunnelse })
             .then(behandling => {
                 queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-                settÅpenBehandling(behandling);
                 lukkModal();
                 åpneModal({ årsak });
             })

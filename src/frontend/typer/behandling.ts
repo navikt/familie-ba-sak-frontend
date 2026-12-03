@@ -1,4 +1,3 @@
-import type { BrevmottakerBehandling } from '@typer/brevmottaker';
 import type { IsoDatoString } from '@utils/dato';
 import { BehandlingKategori, type BehandlingUnderkategori } from './behandlingstema';
 import type { IPersonMedAndelerTilkjentYtelse } from './beregning';
@@ -15,9 +14,7 @@ import type {
     TilbakekrevingsbehandlingResultat,
     TilbakekrevingsbehandlingÅrsak,
 } from './tilbakekrevingsbehandling';
-import type { ITotrinnskontroll } from './totrinnskontroll';
 import type { IRestEndretUtbetalingAndel } from './utbetalingAndel';
-import type { IVedtakForBehandling } from './vedtak';
 import type { Utbetalingsperiode } from './vedtaksperiode';
 import type { IRestPersonResultat, IRestStegTilstand } from './vilkår';
 
@@ -318,9 +315,7 @@ export interface IBehandling {
     steg: BehandlingSteg;
     stegTilstand: IRestStegTilstand[];
     søknadsgrunnlag?: ISøknadDTO;
-    totrinnskontroll?: ITotrinnskontroll;
     type: Behandlingstype;
-    vedtak?: IVedtakForBehandling;
     utbetalingsperioder: Utbetalingsperiode[];
     endretUtbetalingAndeler: IRestEndretUtbetalingAndel[];
     personerMedAndelerTilkjentYtelse: IPersonMedAndelerTilkjentYtelse[];
@@ -331,7 +326,6 @@ export interface IBehandling {
     kompetanser: IRestKompetanse[];
     utenlandskePeriodebeløp: IRestUtenlandskPeriodeBeløp[];
     valutakurser: IRestValutakurs[];
-    brevmottakere: BrevmottakerBehandling[];
     vurderingsstrategiForValutakurser: VurderingsstrategiForValutakurser | null;
     manglendeSvalbardmerking: ManglendeFinnmarkSvalbardMerking[];
     manglendeFinnmarkmerking?: ManglendeFinnmarkSvalbardMerking;

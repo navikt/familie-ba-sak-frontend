@@ -1,15 +1,13 @@
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { ANNEN_FAGSAK_ID, FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { BehandlingId } from '@typer/behandling';
-import { FagsakId } from '@typer/fagsak';
 import { beforeEach, describe, expect, test } from 'vitest';
 
 import { queryKeys } from './queryKeys';
 
 const ident = '12345678910';
 const annenIdent = '10987654321';
-const fagsakId = FagsakId.fra(1);
-const annenFagsakId = FagsakId.fra(2);
 const behandlingId = BehandlingId.fra(10);
 const annenBehandlingId = BehandlingId.fra(20);
 const vedtaksperiodeId = 100;
@@ -21,11 +19,11 @@ const personnøkler = {
 };
 
 const fagsaknøkler = {
-    barnetrygdbehandlinger: queryKeys.barnetrygdbehandlinger(fagsakId),
-    gjeldendeUtbetalingsperioder: queryKeys.gjeldendeUtbetalingsperioder(fagsakId),
-    harÅpenTilbakekreving: queryKeys.harÅpenTilbakekreving(fagsakId),
-    klagebehandlinger: queryKeys.klagebehandlinger(fagsakId),
-    tilbakekrevingsbehandlinger: queryKeys.tilbakekrevingsbehandlinger(fagsakId),
+    barnetrygdbehandlinger: queryKeys.barnetrygdbehandlinger(FAGSAK_ID),
+    gjeldendeUtbetalingsperioder: queryKeys.gjeldendeUtbetalingsperioder(FAGSAK_ID),
+    harÅpenTilbakekreving: queryKeys.harÅpenTilbakekreving(FAGSAK_ID),
+    klagebehandlinger: queryKeys.klagebehandlinger(FAGSAK_ID),
+    tilbakekrevingsbehandlinger: queryKeys.tilbakekrevingsbehandlinger(FAGSAK_ID),
 };
 
 const behandlingsnøkler = {
@@ -45,7 +43,9 @@ const behandlingsnøkler = {
     simulering: queryKeys.simulering(behandlingId),
     tilbakekreving: queryKeys.tilbakekreving(behandlingId),
     tilbakekrevingsvedtakMotregning: queryKeys.tilbakekrevingsvedtakMotregning(behandlingId),
+    totrinnskontroll: queryKeys.totrinnskontroll(behandlingId),
     validerBehandlingsresultat: queryKeys.validerBehandlingsresultat(behandlingId),
+    vedtak: queryKeys.vedtak(behandlingId),
     vedtaksperioder: queryKeys.vedtaksperioder(behandlingId),
 };
 
@@ -90,9 +90,9 @@ describe('queryKeys', () => {
     });
 
     test.each(Object.entries(fagsaknøkler))('skal invalidere %s når fagsaken invalideres', async (_, nøkkel) => {
-        leggTilQueries(queryKeys.fagsak(fagsakId), nøkkel);
+        leggTilQueries(queryKeys.fagsak(FAGSAK_ID), nøkkel);
 
-        await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(fagsakId) });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(FAGSAK_ID) });
 
         expect(erInvalidert(nøkkel)).toBe(true);
     });
@@ -144,25 +144,25 @@ describe('queryKeys', () => {
     });
 
     test('skal ikke invalidere forelder når en underliggende nøkkel invalideres', async () => {
-        leggTilQueries(queryKeys.person(ident), queryKeys.fagsak(fagsakId), queryKeys.behandling(behandlingId));
+        leggTilQueries(queryKeys.person(ident), queryKeys.fagsak(FAGSAK_ID), queryKeys.behandling(behandlingId));
 
         await queryClient.invalidateQueries({ queryKey: personnøkler.fagsaker });
         await queryClient.invalidateQueries({ queryKey: fagsaknøkler.klagebehandlinger });
         await queryClient.invalidateQueries({ queryKey: behandlingsnøkler.simulering });
 
         expect(erInvalidert(queryKeys.person(ident))).toBe(false);
-        expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(false);
+        expect(erInvalidert(queryKeys.fagsak(FAGSAK_ID))).toBe(false);
         expect(erInvalidert(queryKeys.behandling(behandlingId))).toBe(false);
     });
 
     test('skal ikke invalidere nøkler for andre personer, fagsaker eller behandlinger', async () => {
         const annenPersonsFagsaker = queryKeys.fagsaker(annenIdent);
-        const annenFagsaksKlagebehandlinger = queryKeys.klagebehandlinger(annenFagsakId);
+        const annenFagsaksKlagebehandlinger = queryKeys.klagebehandlinger(ANNEN_FAGSAK_ID);
         const annenBehandlingsSimulering = queryKeys.simulering(annenBehandlingId);
         leggTilQueries(annenPersonsFagsaker, annenFagsaksKlagebehandlinger, annenBehandlingsSimulering);
 
         await queryClient.invalidateQueries({ queryKey: queryKeys.person(ident) });
-        await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(fagsakId) });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(FAGSAK_ID) });
         await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(behandlingId) });
 
         expect(erInvalidert(annenPersonsFagsaker)).toBe(false);
@@ -174,7 +174,7 @@ describe('queryKeys', () => {
         leggTilQueries(...Object.values(frittståendeNøkler));
 
         await queryClient.invalidateQueries({ queryKey: queryKeys.person(ident) });
-        await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(fagsakId) });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(FAGSAK_ID) });
         await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(behandlingId) });
 
         for (const nøkkel of Object.values(frittståendeNøkler)) {
@@ -189,7 +189,7 @@ describe('queryKeys', () => {
     test('skal ha unike nøkler', () => {
         const alleNøkler = [
             queryKeys.person(ident),
-            queryKeys.fagsak(fagsakId),
+            queryKeys.fagsak(FAGSAK_ID),
             queryKeys.behandling(behandlingId),
             ...Object.values(personnøkler),
             ...Object.values(fagsaknøkler),

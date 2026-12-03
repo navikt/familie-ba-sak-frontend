@@ -1,8 +1,11 @@
+import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useOpprettVilkårResultat } from '@hooks/useOpprettVilkårResultat';
 import { PlusCircleIcon, ShieldLockFillIcon } from '@navikt/aksel-icons';
 import { BodyShort, Button, ErrorMessage, Heading, HStack, List, LocalAlert, VStack } from '@navikt/ds-react';
 import { KopierVilkårFraSøkerTilBarna } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/Skjema/KopierVilkårFraSøkerTilBarna';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     BehandlingSteg,
     erRiktigBehandlingForKopieringAvVilkårFraSøkerTilBarna,
@@ -11,7 +14,6 @@ import {
 import { PersonType } from '@typer/person';
 import { annenVurderingConfig, VilkårType } from '@typer/vilkår';
 import { useLocation } from 'react-router';
-import { useBehandlingContext } from '../../../BehandlingContext';
 import { GeneriskAnnenVurdering } from '../GeneriskAnnenVurdering/GeneriskAnnenVurdering';
 import { GeneriskVilkår } from '../GeneriskVilkår/GeneriskVilkår';
 import { utledVilkårSomMåKontrolleresPerPerson } from '../utils';
@@ -22,7 +24,8 @@ import styles from './VilkårsvurderingSkjema.module.css';
 
 /** Konsept 2: viser kun personen som er valgt i personmenyen, med personkort og vilkårskort. */
 export function VilkårsvurderingSkjemaKonsept2() {
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const queryClient = useQueryClient();
+    const behandling = useBehandling();
     const { vilkårsvurdering } = useVilkårsvurderingContext();
     const { hash } = useLocation();
     const erLesevisning = useErLesevisning();
@@ -34,7 +37,9 @@ export function VilkårsvurderingSkjemaKonsept2() {
         isPending: opprettVilkårResultatIsPending,
         error: opprettVilkårResultatError,
     } = useOpprettVilkårResultat({
-        onSuccess: oppdatertBehandling => settÅpenBehandling(oppdatertBehandling),
+        onSuccess: oppdatertBehandling => {
+            queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
+        },
     });
 
     const leggTilVilkårUtvidet = (personIdent: string) =>

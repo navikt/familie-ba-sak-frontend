@@ -1,8 +1,8 @@
 import { opprettTilbakekreving } from '@api/opprettTilbakekreving';
 import { useOpprettTilbakekreving } from '@hooks/useOpprettTilbakekreving';
 import { renderHook, waitFor } from '@testing-library/react';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { FagsakId } from '@typer/fagsak';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/opprettTilbakekreving');
@@ -11,7 +11,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const fagsakId = FagsakId.fra(123);
 const tilbakemelding = 'Tilbakekreving opprettet';
 
 describe('useOpprettTilbakekreving', () => {
@@ -24,11 +23,11 @@ describe('useOpprettTilbakekreving', () => {
         });
 
         // Act
-        result.current.mutate({ fagsakId });
+        result.current.mutate({ fagsakId: FAGSAK_ID });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(opprettTilbakekreving).toHaveBeenCalledWith(fagsakId);
+        expect(opprettTilbakekreving).toHaveBeenCalledWith(FAGSAK_ID);
         expect(result.current.data).toEqual(tilbakemelding);
     });
 
@@ -42,11 +41,11 @@ describe('useOpprettTilbakekreving', () => {
         });
 
         // Act
-        result.current.mutate({ fagsakId });
+        result.current.mutate({ fagsakId: FAGSAK_ID });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(onSuccess).toHaveBeenCalledWith(tilbakemelding, { fagsakId }, undefined, expect.any(Object));
+        expect(onSuccess).toHaveBeenCalledWith(tilbakemelding, { fagsakId: FAGSAK_ID }, undefined, expect.any(Object));
     });
 
     test('skal sette isError dersom opprettTilbakekreving feiler', async () => {
@@ -59,7 +58,7 @@ describe('useOpprettTilbakekreving', () => {
         });
 
         // Act
-        result.current.mutate({ fagsakId });
+        result.current.mutate({ fagsakId: FAGSAK_ID });
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));

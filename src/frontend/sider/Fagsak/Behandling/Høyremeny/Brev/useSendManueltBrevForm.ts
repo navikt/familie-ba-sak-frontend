@@ -1,9 +1,9 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useBruker } from '@hooks/useBruker';
 import { useFagsak } from '@hooks/useFagsak';
 import { useSendManueltBrev } from '@hooks/useSendManueltBrev';
 import type { Regionkode } from '@komponenter/FlaggCombobox';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useQueryClient } from '@tanstack/react-query';
 import type { IBehandling } from '@typer/behandling';
 import { BehandlingKategori } from '@typer/behandlingstema';
@@ -128,8 +128,8 @@ export const useSendManueltBrevForm = ({ onSubmitSuccess }: Props) => {
     const queryClient = useQueryClient();
 
     const fagsak = useFagsak();
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const bruker = useBruker();
+    const behandling = useBehandling();
 
     const personer = behandling.personer;
 
@@ -196,7 +196,6 @@ export const useSendManueltBrevForm = ({ onSubmitSuccess }: Props) => {
             const oppdatertBehandling = await sendBrev(hentSkjemaData(values));
             onSubmitSuccess();
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         } catch (error) {
             const message = error instanceof Error ? error.message : 'En ukjent feil oppstod.';
             setError('root', { message });

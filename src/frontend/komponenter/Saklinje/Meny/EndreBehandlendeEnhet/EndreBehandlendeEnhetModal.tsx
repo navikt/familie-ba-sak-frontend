@@ -1,7 +1,8 @@
 import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
-import { Button, Fieldset, Modal, VStack } from '@navikt/ds-react';
+import { Button, Dialog, Fieldset, VStack } from '@navikt/ds-react';
+import { useTotrinnskontroll } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { BehandlingSteg, hentStegnummer } from '@typer/behandling';
 import { FormProvider } from 'react-hook-form';
 
@@ -16,6 +17,7 @@ interface Props {
 export function EndreBehandlendeEnhetModal({ lukkModal }: Props) {
     const saksbehandler = useSaksbehandler();
     const behandling = useBehandling();
+    const totrinnskontroll = useTotrinnskontroll();
     const erLesevisning = useErLesevisning({ sjekkTilgangTilEnhet: false, skalIgnorereOmEnhetErMidlertidig: true });
 
     const { form, onSubmit } = useEndreBehandlendeEnhetForm({ lukkModal });
@@ -26,46 +28,51 @@ export function EndreBehandlendeEnhetModal({ lukkModal }: Props) {
     } = form;
 
     const erStegBeslutteVedtak = hentStegnummer(behandling.steg) === hentStegnummer(BehandlingSteg.BESLUTTE_VEDTAK);
-    const erIkkeTotrinnskontrollSaksbehandler = saksbehandler.navIdent !== behandling.totrinnskontroll?.saksbehandlerId;
+    const erIkkeTotrinnskontrollSaksbehandler = saksbehandler.navIdent !== totrinnskontroll?.saksbehandlerId;
     const skalOverstyreLesevisning = erStegBeslutteVedtak && erIkkeTotrinnskontrollSaksbehandler;
     const erRedigeringDeaktivert = erLesevisning && !skalOverstyreLesevisning;
 
     return (
-        <Modal
-            open={true}
-            portal={true}
-            width={'35rem'}
-            header={{ heading: 'Endre enhet for denne behandlingen' }}
-            onClose={lukkModal}
-        >
-            <FormProvider {...form}>
-                <form onSubmit={handleSubmit(onSubmit)}>
-                    <Modal.Body>
-                        <Fieldset error={errors.root?.message} legend={'Endre enhet'} hideLegend={true}>
-                            <VStack gap={'space-20'}>
-                                <VelgNyEnhetField readOnly={erRedigeringDeaktivert} />
-                                <BegrunnelseField readOnly={erRedigeringDeaktivert} />
-                            </VStack>
-                        </Fieldset>
-                    </Modal.Body>
-                    <Modal.Footer>
-                        {!erRedigeringDeaktivert && (
-                            <Button type={'submit'} variant={'primary'} size={'small'} loading={isSubmitting}>
-                                Bekreft
-                            </Button>
-                        )}
+        <Dialog open={true} onOpenChange={lukkModal}>
+            <Dialog.Popup width={'35rem'} closeOnOutsideClick={false}>
+                <Dialog.Header>
+                    <Dialog.Title>Endre enhet for denne behandlingen</Dialog.Title>
+                </Dialog.Header>
+                <Dialog.Body>
+                    <FormProvider {...form}>
+                        <form onSubmit={handleSubmit(onSubmit)} id={'endre-behandlende-enhet-form'}>
+                            <Fieldset error={errors.root?.message} legend={'Endre enhet'} hideLegend={true}>
+                                <VStack gap={'space-20'}>
+                                    <VelgNyEnhetField readOnly={erRedigeringDeaktivert} />
+                                    <BegrunnelseField readOnly={erRedigeringDeaktivert} />
+                                </VStack>
+                            </Fieldset>
+                        </form>
+                    </FormProvider>
+                </Dialog.Body>
+                <Dialog.Footer>
+                    <Button
+                        type={'button'}
+                        variant={'secondary'}
+                        size={'small'}
+                        onClick={lukkModal}
+                        disabled={isSubmitting}
+                    >
+                        Avbryt
+                    </Button>
+                    {!erRedigeringDeaktivert && (
                         <Button
-                            type={'button'}
-                            variant={'secondary'}
+                            type={'submit'}
+                            variant={'primary'}
                             size={'small'}
-                            onClick={lukkModal}
-                            disabled={isSubmitting}
+                            loading={isSubmitting}
+                            form={'endre-behandlende-enhet-form'}
                         >
-                            Avbryt
+                            Bekreft
                         </Button>
-                    </Modal.Footer>
-                </form>
-            </FormProvider>
-        </Modal>
+                    )}
+                </Dialog.Footer>
+            </Dialog.Popup>
+        </Dialog>
     );
 }

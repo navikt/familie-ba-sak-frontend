@@ -5,8 +5,8 @@ import { Behandlingstype } from '@typer/behandling';
 import { BehandlingKategori } from '@typer/behandlingstema';
 
 export function useSkalViseFeilutbetaltValutaMenyvalg() {
-    const erLesevisning = useErLesevisning();
     const behandling = useBehandling();
+    const erLesevisning = useErLesevisning();
 
     const { erFeilutbetaltValutaTabellSynlig } = useFeilutbetaltValutaTabellContext();
 

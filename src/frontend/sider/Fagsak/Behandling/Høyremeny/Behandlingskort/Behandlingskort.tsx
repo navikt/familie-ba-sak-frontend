@@ -2,6 +2,7 @@ import { useErNyttOppsett } from '@hooks/useKonsept';
 import { BodyShort, Box, Heading, HStack, Tag, VStack } from '@navikt/ds-react';
 import { TextDangerSubtle, TextInfoSubtle, TextNeutral, TextSuccessSubtle } from '@navikt/ds-tokens/dist/tokens';
 import type { AkselColoredBorderToken } from '@navikt/ds-tokens/types';
+import { useVedtak } from '@sider/Fagsak/Behandling/VedtakContext';
 import { useBehandling } from '../../../../../hooks/useBehandling';
 import { useFagsak } from '../../../../../hooks/useFagsak';
 import {
@@ -80,6 +81,7 @@ function utledTagger(behandling: IBehandling): string[] {
 export function Behandlingskort() {
     const fagsak = useFagsak();
     const behandling = useBehandling();
+    const vedtak = useVedtak();
     const erNyttOppsett = useErNyttOppsett();
 
     const behandlinger = fagsak.behandlinger;
@@ -152,7 +154,7 @@ export function Behandlingskort() {
                     <Informasjonsbolk
                         label="Vedtaksdato"
                         tekst={isoStringTilFormatertString({
-                            isoString: behandling.vedtak?.vedtaksdato,
+                            isoString: vedtak?.vedtaksdato,
                             tilFormat: Datoformat.DATO,
                             defaultString: 'Ikke satt',
                         })}

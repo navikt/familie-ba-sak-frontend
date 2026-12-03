@@ -1,12 +1,11 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useConfirmBrowserRefresh } from '@hooks/useConfirmBrowserRefresh';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useOppdaterEndringstidspunkt } from '@hooks/useOppdaterEndringstidspunkt';
 import { useQueryClient } from '@tanstack/react-query';
 import type { IsoDatoString } from '@utils/dato';
 import { useForm } from 'react-hook-form';
-
-import { useBehandlingContext } from '../../../BehandlingContext';
 import { useEndringstidspunktDialogContext } from './EndringstidspunktDialogContext';
 
 export interface FormValues {
@@ -22,11 +21,10 @@ export enum Feltnavn {
 }
 
 export function useEndringstidspunktForm() {
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const queryClient = useQueryClient();
+    const behandling = useBehandling();
 
     const { lukkDialog } = useEndringstidspunktDialogContext();
-
-    const queryClient = useQueryClient();
 
     const { mutateAsync: oppdaterEndringstidspunkt } = useOppdaterEndringstidspunkt(behandling.behandlingId);
 
@@ -56,7 +54,6 @@ export function useEndringstidspunktForm() {
             });
             queryClient.invalidateQueries({ queryKey: queryKeys.endringstidspunkt(oppdatertBehandling.behandlingId) });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             lukkDialog();
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : 'En ukjent feil oppstod.';

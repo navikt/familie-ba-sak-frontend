@@ -1,4 +1,3 @@
-import { useBehandling } from '@hooks/useBehandling';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { BodyShort, Button, Fieldset, Heading, VStack } from '@navikt/ds-react';
 import { EgetVedtakInformasjon } from '@sider/Fagsak/Behandling/Høyremeny/Totrinnskontroll/EgetVedtakInformasjon';
@@ -9,6 +8,7 @@ import {
     TotrinnskontrollFormField,
     useTotrinnskontrollForm,
 } from '@sider/Fagsak/Behandling/Høyremeny/Totrinnskontroll/useTotrinnskontrollForm';
+import { useTotrinnskontroll } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 import { FormProvider } from 'react-hook-form';
 
@@ -24,7 +24,7 @@ function finnSubmitKnappText(egetVedtak: boolean, beslutning: TotrinnskontrollBe
 
 export function TotrinnskontrollForm() {
     const saksbehandler = useSaksbehandler();
-    const behandling = useBehandling();
+    const totrinnskontroll = useTotrinnskontroll();
 
     const { form, onSubmit } = useTotrinnskontrollForm();
 
@@ -36,7 +36,7 @@ export function TotrinnskontrollForm() {
 
     const beslutning = watch(TotrinnskontrollFormField.BESLUTNING);
 
-    const egetVedtak = behandling.totrinnskontroll?.saksbehandlerId === saksbehandler.navIdent;
+    const egetVedtak = totrinnskontroll?.saksbehandlerId === saksbehandler.navIdent;
 
     return (
         <FormProvider {...form}>

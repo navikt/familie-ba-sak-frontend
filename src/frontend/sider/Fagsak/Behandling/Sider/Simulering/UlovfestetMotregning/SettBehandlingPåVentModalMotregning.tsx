@@ -1,7 +1,7 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useSettPåVent } from '@hooks/useSettPåVent';
-import { BodyShort, Button, DatePicker, Fieldset, Modal, Select, useDatepicker, VStack } from '@navikt/ds-react';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
+import { BodyShort, Button, DatePicker, Dialog, Fieldset, Select, useDatepicker, VStack } from '@navikt/ds-react';
 import { dagerFristForAvventerSamtykkeUlovfestetMotregning } from '@sider/Fagsak/Behandling/Sider/Simulering/UlovfestetMotregning/konstanter';
 import { useQueryClient } from '@tanstack/react-query';
 import { SettPåVentÅrsak, settPåVentÅrsaker } from '@typer/behandling';
@@ -14,8 +14,7 @@ interface Props {
 
 export function SettBehandlingPåVentModalMotregning({ lukkModal }: Props) {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const årsak = SettPåVentÅrsak.AVVENTER_SAMTYKKE_ULOVFESTET_MOTREGNING;
     const frist = addDays(dagensDato, dagerFristForAvventerSamtykkeUlovfestetMotregning);
@@ -29,7 +28,6 @@ export function SettBehandlingPåVentModalMotregning({ lukkModal }: Props) {
     } = useSettPåVent({
         onSuccess: oppdatertBehandling => {
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             // Backend oppretter motregningen når behandlingen settes på vent med denne årsaken.
             queryClient.invalidateQueries({
                 queryKey: queryKeys.tilbakekrevingsvedtakMotregning(behandling.behandlingId),
@@ -41,58 +39,61 @@ export function SettBehandlingPåVentModalMotregning({ lukkModal }: Props) {
     const { datepickerProps, inputProps } = useDatepicker({ defaultSelected: frist });
 
     return (
-        <Modal
-            open
-            onClose={lukkModal}
-            width={'37rem'}
-            header={{
-                heading: erBehandlingAlleredePåVent ? 'Endre ventende behandling' : 'Sett behandling på vent',
-                size: 'small',
-            }}
-            portal
-        >
-            <Modal.Body>
-                <Fieldset error={error?.message} errorPropagation={false} legend="Sett behandling på vent" hideLegend>
-                    <VStack gap={'space-32'}>
-                        {erBehandlingAlleredePåVent && <BodyShort>Behandlingen er satt på vent.</BodyShort>}
+        <Dialog open onOpenChange={lukkModal} size={'small'}>
+            <Dialog.Popup width={'37rem'} closeOnOutsideClick={false}>
+                <Dialog.Header>
+                    <Dialog.Title>
+                        {erBehandlingAlleredePåVent ? 'Endre ventende behandling' : 'Sett behandling på vent'}
+                    </Dialog.Title>
+                </Dialog.Header>
+                <Dialog.Body>
+                    <Fieldset
+                        error={error?.message}
+                        errorPropagation={false}
+                        legend="Sett behandling på vent"
+                        hideLegend
+                    >
+                        <VStack gap={'space-32'}>
+                            {erBehandlingAlleredePåVent && <BodyShort>Behandlingen er satt på vent.</BodyShort>}
 
-                        <BodyShort>
-                            Behandlingen settes på vent i {dagerFristForAvventerSamtykkeUlovfestetMotregning} dager mens
-                            vi venter på svar fra bruker.
-                        </BodyShort>
+                            <BodyShort>
+                                Behandlingen settes på vent i {dagerFristForAvventerSamtykkeUlovfestetMotregning} dager
+                                mens vi venter på svar fra bruker.
+                            </BodyShort>
 
-                        <DatePicker dropdownCaption {...datepickerProps}>
-                            <DatePicker.Input {...inputProps} label={'Frist'} readOnly={true} />
-                        </DatePicker>
-                        <Select label={'Årsak'} readOnly={true}>
-                            <option value={årsak.valueOf()} key={årsak.valueOf()}>
-                                {settPåVentÅrsaker[årsak]}
-                            </option>
-                        </Select>
-                    </VStack>
-                </Fieldset>
-            </Modal.Body>
-            <Modal.Footer>
-                <Button
-                    variant={'primary'}
-                    size={'medium'}
-                    onClick={() =>
-                        settPåVent({
-                            behandlingId: behandling.behandlingId,
-                            erBehandlingAlleredePåVent,
-                            frist: dateTilIsoDatoString(frist),
-                            årsak,
-                        })
-                    }
-                    loading={setterPåVent}
-                    disabled={setterPåVent}
-                >
-                    {erBehandlingAlleredePåVent ? 'Oppdater' : 'Bekreft'}
-                </Button>
-                <Button variant={'tertiary'} size="medium" onClick={lukkModal}>
-                    Avbryt
-                </Button>
-            </Modal.Footer>
-        </Modal>
+                            <DatePicker dropdownCaption {...datepickerProps}>
+                                <DatePicker.Input {...inputProps} label={'Frist'} readOnly={true} />
+                            </DatePicker>
+                            <Select label={'Årsak'} readOnly={true}>
+                                <option value={årsak.valueOf()} key={årsak.valueOf()}>
+                                    {settPåVentÅrsaker[årsak]}
+                                </option>
+                            </Select>
+                        </VStack>
+                    </Fieldset>
+                </Dialog.Body>
+                <Dialog.Footer>
+                    <Button variant={'tertiary'} size="medium" onClick={lukkModal}>
+                        Avbryt
+                    </Button>
+                    <Button
+                        variant={'primary'}
+                        size={'medium'}
+                        onClick={() =>
+                            settPåVent({
+                                behandlingId: behandling.behandlingId,
+                                erBehandlingAlleredePåVent,
+                                frist: dateTilIsoDatoString(frist),
+                                årsak,
+                            })
+                        }
+                        loading={setterPåVent}
+                        disabled={setterPåVent}
+                    >
+                        {erBehandlingAlleredePåVent ? 'Oppdater' : 'Bekreft'}
+                    </Button>
+                </Dialog.Footer>
+            </Dialog.Popup>
+        </Dialog>
     );
 }

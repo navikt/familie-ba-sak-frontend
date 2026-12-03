@@ -119,8 +119,14 @@ export const queryKeys = {
     tilbakekrevingsvedtakMotregning: (behandlingId: number) => {
         return [...behandlingQueryKey(behandlingId), 'tilbakekrevingsvedtak-motregning'] as const;
     },
+    totrinnskontroll: (behandlingId: number) => {
+        return [...behandlingQueryKey(behandlingId), 'totrinnskontroll'] as const;
+    },
     validerBehandlingsresultat: (behandlingId: number) => {
         return [...behandlingQueryKey(behandlingId), 'valider-behandlingsresultat'] as const;
+    },
+    vedtak: (behandlingId: number) => {
+        return [...behandlingQueryKey(behandlingId), 'vedtak'] as const;
     },
 
     // Vedtaksperioder

@@ -1,10 +1,10 @@
 import { BarnIBrevÅrsak } from '@sider/Fagsak/Dokumentutsending/barnIBrevÅrsak';
 import { DokumentÅrsak } from '@sider/Fagsak/Dokumentutsending/dokumentÅrsakTyper';
-import { renderMedSkjema } from '@sider/Fagsak/Dokumentutsending/testutils/renderMedSkjema';
 import type {
     DokumentutsendingBarn,
     DokumentutsendingFormValues,
 } from '@sider/Fagsak/Dokumentutsending/useDokumentutsendingSkjema';
+import { renderMedSkjema } from '@testutils/renderMedSkjema';
 import { useFormContext } from 'react-hook-form';
 import { describe, expect, test } from 'vitest';
 import { BarnCheckboxGruppe } from './BarnCheckboxGruppe';

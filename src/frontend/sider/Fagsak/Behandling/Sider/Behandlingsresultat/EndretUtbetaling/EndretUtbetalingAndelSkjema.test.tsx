@@ -1,9 +1,9 @@
+import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import type { ReactNode } from 'react';
 
 import { type DefaultValues, type SubmitHandler, useForm } from 'react-hook-form';
 import { describe, expect, test, vi } from 'vitest';
 import { lagBehandling } from '../../../../../../testutils/testdata/behandlingTestdata';
-import { lagFagsak } from '../../../../../../testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '../../../../../../testutils/testrender';
 import { BehandlingStatus, BehandlingSteg, type IBehandling } from '../../../../../../typer/behandling';
 import type { IRestEndretUtbetalingAndel } from '../../../../../../typer/utbetalingAndel';
@@ -49,7 +49,9 @@ function Wrapper({
     endretUtbetalingAndel?: IRestEndretUtbetalingAndel;
 }) {
     return (
-        <TestProviders initialEntries={[{ pathname: `/fagsak/1/${behandling.behandlingId}/tilkjent-ytelse` }]}>
+        <TestProviders
+            initialEntries={[{ pathname: `/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse` }]}
+        >
             <FagsakProvider fagsak={lagFagsak()}>
                 <BehandlingProvider behandling={behandling}>
                     <EndretUtbetalingAndelProvider endretUtbetalingAndel={endretUtbetalingAndel}>

@@ -6,10 +6,10 @@ import {
     BodyLong,
     Box,
     Button,
+    Dialog,
     Heading,
     HStack,
     LocalAlert,
-    Modal,
     Spacer,
     Switch,
     Table,
@@ -19,7 +19,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Behandlingstype, type IBehandling, VurderingsstrategiForValutakurser } from '@typer/behandling';
 import { EøsPeriodeStatus, type IRestValutakurs, Vurderingsform } from '@typer/eøsPerioder';
 import { useState } from 'react';
-import { useBehandlingContext } from '../../../../BehandlingContext';
 import Styles from './Valutakurser.module.css';
 import ValutakursTabellRad from './ValutakursTabellRad';
 
@@ -33,7 +32,6 @@ interface IProps {
 const Valutakurser = ({ valutakurser, erValutakurserGyldige, åpenBehandling, visFeilmeldinger }: IProps) => {
     const queryClient = useQueryClient();
 
-    const { settÅpenBehandling } = useBehandlingContext();
     const { mutateAsync: endreVurderingsstrategi } = useEndreVurderingsstrategiForValutakurser();
     const [erGjenopprettAutomatiskeValutakurserModalÅpen, settErGjenopprettAutomatiskeValutakurserModalÅpen] =
         useState(false);
@@ -65,7 +63,6 @@ const Valutakurser = ({ valutakurser, erValutakurserGyldige, åpenBehandling, vi
             vurderingsstrategi: nesteVurderingsstrategi,
         }).then(oppdatertBehandling => {
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         });
     };
 
@@ -160,36 +157,40 @@ const Valutakurser = ({ valutakurser, erValutakurserGyldige, åpenBehandling, vi
             </Table>
 
             {erGjenopprettAutomatiskeValutakurserModalÅpen && (
-                <Modal
+                <Dialog
                     open={erGjenopprettAutomatiskeValutakurserModalÅpen}
-                    onClose={() => settErGjenopprettAutomatiskeValutakurserModalÅpen(false)}
-                    header={{ heading: 'Gjenopprett automatiske valutakurser' }}
+                    onOpenChange={() => settErGjenopprettAutomatiskeValutakurserModalÅpen(false)}
                 >
-                    <Modal.Body>
-                        <BodyLong>
-                            Er du sikker på at du vil gjenopprette de automatiske valutakursene? Alle manuelle endringer
-                            du har gjort i valutakursene denne behandlingen vil bli slettet.
-                        </BodyLong>
-                    </Modal.Body>
-                    <Modal.Footer>
-                        <Button
-                            type="button"
-                            onClick={() => {
-                                endreVurderingsstrategiForValutakurser();
-                                settErGjenopprettAutomatiskeValutakurserModalÅpen(false);
-                            }}
-                        >
-                            Gjenopprett automatiske valutakurser
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() => settErGjenopprettAutomatiskeValutakurserModalÅpen(false)}
-                        >
-                            Avbryt
-                        </Button>
-                    </Modal.Footer>
-                </Modal>
+                    <Dialog.Popup closeOnOutsideClick={false}>
+                        <Dialog.Header>
+                            <Dialog.Title>Gjenopprett automatiske valutakurser</Dialog.Title>
+                        </Dialog.Header>
+                        <Dialog.Body>
+                            <BodyLong>
+                                Er du sikker på at du vil gjenopprette de automatiske valutakursene? Alle manuelle
+                                endringer du har gjort i valutakursene denne behandlingen vil bli slettet.
+                            </BodyLong>
+                        </Dialog.Body>
+                        <Dialog.Footer>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={() => settErGjenopprettAutomatiskeValutakurserModalÅpen(false)}
+                            >
+                                Avbryt
+                            </Button>
+                            <Button
+                                type="button"
+                                onClick={() => {
+                                    endreVurderingsstrategiForValutakurser();
+                                    settErGjenopprettAutomatiskeValutakurserModalÅpen(false);
+                                }}
+                            >
+                                Gjenopprett automatiske valutakurser
+                            </Button>
+                        </Dialog.Footer>
+                    </Dialog.Popup>
+                </Dialog>
             )}
         </Box>
     );

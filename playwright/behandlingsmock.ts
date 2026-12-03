@@ -4,7 +4,7 @@ import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
 import { BehandlingResultat, BehandlingStatus, BehandlingSteg, type IBehandling } from '@typer/behandling';
 import type { IMinimalFagsak } from '@typer/fagsak';
-import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
+import { type ITotrinnskontroll, TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 import type { IRestPersonResultat } from '@typer/vilkår';
 import { HttpResponse, http, type RequestHandler } from 'msw';
 
@@ -38,11 +38,14 @@ export interface Behandlingsmock {
  * - `opprettes`: behandlingen finnes ikke på fagsaken før appen har kalt `POST /behandlinger`.
  * - `etterSteg`: endringer som legges på behandlingen etter at backend har tatt imot et stegkall, i tillegg til nytt
  *   steg.
+ * - `totrinnskontroll`: totrinnskontrollen på behandlingen ved start. Den endres når appen sender vedtaket til
+ *   beslutter og når beslutter iverksetter.
  */
 interface Valg {
     fagsak?: IMinimalFagsak;
     opprettes?: boolean;
     etterSteg?: Partial<Record<Stegkall, Partial<IBehandling>>>;
+    totrinnskontroll?: ITotrinnskontroll;
 }
 
 /**
@@ -55,9 +58,10 @@ interface Valg {
  */
 export function lagBehandlingsmock(
     startbehandling: IBehandling,
-    { fagsak = lagFagsak(), opprettes = false, etterSteg = {} }: Valg = {}
+    { fagsak = lagFagsak(), opprettes = false, etterSteg = {}, totrinnskontroll: starttotrinnskontroll }: Valg = {}
 ): Behandlingsmock {
     let behandling = startbehandling;
+    let totrinnskontroll = starttotrinnskontroll ?? null;
     let erOpprettet = !opprettes;
 
     function hentFagsak(): IMinimalFagsak {
@@ -82,6 +86,9 @@ export function lagBehandlingsmock(
             HttpResponse.json(byggSuksessRessurs(hentFagsak()))
         ),
         http.get(BEHANDLING_URL, () => HttpResponse.json(byggSuksessRessurs(behandling))),
+        http.get('/familie-ba-sak/api/totrinnskontroll/behandling/:behandlingId', () =>
+            HttpResponse.json(byggSuksessRessurs(totrinnskontroll))
+        ),
         http.put(`${BEHANDLING_URL}/oppdatert-valutakurs`, () => HttpResponse.json(byggSuksessRessurs(behandling))),
         http.post('/familie-ba-sak/api/behandlinger', () => {
             erOpprettet = true;
@@ -126,15 +133,15 @@ export function lagBehandlingsmock(
         ),
         http.post(stegUrl('send-til-beslutter'), () => {
             const saksbehandler = lagSaksbehandler();
+            totrinnskontroll = {
+                saksbehandler: saksbehandler.displayName,
+                saksbehandlerId: saksbehandler.navIdent,
+                godkjent: false,
+                opprettetTidspunkt: '2025-01-02T10:00:00.000',
+            };
             return fullførSteg('send-til-beslutter', {
                 steg: BehandlingSteg.BESLUTTE_VEDTAK,
                 status: BehandlingStatus.FATTER_VEDTAK,
-                totrinnskontroll: {
-                    saksbehandler: saksbehandler.displayName,
-                    saksbehandlerId: saksbehandler.navIdent,
-                    godkjent: false,
-                    opprettetTidspunkt: '2025-01-02T10:00:00.000',
-                },
             });
         }),
         http.post<never, { beslutning: TotrinnskontrollBeslutning }>(
@@ -142,21 +149,19 @@ export function lagBehandlingsmock(
             async ({ request }) => {
                 const { beslutning } = await request.json();
                 // Backend beholder totrinnskontrollen og setter beslutter, men mocken vet ikke hvem som er innlogget.
-                const totrinnskontroll = behandling.totrinnskontroll && {
-                    ...behandling.totrinnskontroll,
+                totrinnskontroll = totrinnskontroll && {
+                    ...totrinnskontroll,
                     godkjent: beslutning === TotrinnskontrollBeslutning.GODKJENT,
                 };
                 if (beslutning === TotrinnskontrollBeslutning.UNDERKJENT) {
                     return fullførSteg('iverksett-vedtak', {
                         steg: BehandlingSteg.SEND_TIL_BESLUTTER,
                         status: BehandlingStatus.UTREDES,
-                        totrinnskontroll,
                     });
                 }
                 return fullførSteg('iverksett-vedtak', {
                     steg: BehandlingSteg.IVERKSETT_MOT_OPPDRAG,
                     status: BehandlingStatus.IVERKSETTER_VEDTAK,
-                    totrinnskontroll,
                 });
             }
         ),
@@ -176,7 +181,6 @@ function tilVisningBehandling(behandling: IBehandling): VisningBehandling {
         type: behandling.type,
         kategori: behandling.kategori,
         underkategori: behandling.underkategori,
-        vedtaksdato: behandling.vedtak?.vedtaksdato || undefined,
         årsak: behandling.årsak,
     };
 }

@@ -1,12 +1,11 @@
+import { useBehandlingId } from '@hooks/useBehandlingId';
 import { useFyllUtVilkårsvurderingITestmiljø } from '@hooks/useFyllUtVilkårsvurderingITestmiljø';
 import { Button } from '@navikt/ds-react';
 import { erProd } from '@utils/miljø';
 
-interface Props {
-    behandlingId: number;
-}
+export function FyllUtVilkårsvurderingITestmiljøKnapp() {
+    const behandlingId = useBehandlingId();
 
-export function FyllUtVilkårsvurderingITestmiljøKnapp({ behandlingId }: Props) {
     const { mutate: fyllUtVilkårsvurdering, isPending } = useFyllUtVilkårsvurderingITestmiljø({
         onSuccess: () => window.location.reload(),
     });

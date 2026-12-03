@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useErNyttOppsett } from '@hooks/useKonsept';
 import { useOppdaterRegisteropplysninger } from '@hooks/useOppdaterRegisteropplysninger';
@@ -6,7 +7,6 @@ import { ArrowsSquarepathIcon } from '@navikt/aksel-icons';
 import { BodyLong, Button, Detail, ErrorMessage, HStack, VStack } from '@navikt/ds-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
-import { useBehandlingContext } from '../../BehandlingContext';
 import { useVilkårsvurderingContext } from './VilkårsvurderingContext';
 
 const FALLBACK_MESSAGE =
@@ -25,17 +25,15 @@ function formaterTidspunkt(registeropplysningerHentetTidpsunkt: string | undefin
 
 export function OppdaterRegisteropplysninger() {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
-    const { vilkårsvurdering } = useVilkårsvurderingContext();
-
+    const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
     const erNyttOppsett = useErNyttOppsett();
+
+    const { vilkårsvurdering } = useVilkårsvurderingContext();
 
     const { mutate, isPending, error } = useOppdaterRegisteropplysninger({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
         },
     });
 
