@@ -3,6 +3,7 @@ import { useModal } from '@hooks/useModal';
 import { RegistrerteBrevmottakereBehandling } from '@komponenter/Brevmottaker/Behandling/RegistrerteBrevmottakereBehandling';
 import { BrevmottakerDialogProvider } from '@komponenter/Brevmottaker/Felles/BrevmottakerDialogContext';
 import { Heading } from '@navikt/ds-react';
+import { AktivSettPåVentProvider } from '@sider/Fagsak/Behandling/AktivSettPåVentContext';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { BrevmottakereBehandlingProvider } from '@sider/Fagsak/Behandling/BrevmottakereBehandlingContext';
 import { TotrinnskontrollProvider } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
@@ -13,14 +14,15 @@ import { lagBehandling, lagVisningBehandling } from '@testutils/testdata/behandl
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagPerson } from '@testutils/testdata/personTestdata';
+import { lagSettPåVent } from '@testutils/testdata/settPåVentTestdata';
 import { render, TestProviders } from '@testutils/testrender';
 import {
     BehandlingSteg,
     Behandlingstype,
     BehandlingÅrsak,
     type IBehandling,
+    type ISettPåVent,
     MIDLERTIDIG_BEHANDLENDE_ENHET_ID,
-    SettPåVentÅrsak,
 } from '@typer/behandling';
 import type { BrevmottakerBehandling } from '@typer/brevmottaker';
 import type { IMinimalFagsak } from '@typer/fagsak';
@@ -44,6 +46,7 @@ interface WrapperProps extends PropsWithChildren {
     fagsak?: IMinimalFagsak;
     behandling?: IBehandling;
     brevmottakere?: BrevmottakerBehandling[];
+    aktivSettPåVent?: ISettPåVent | null;
 }
 
 function Wrapper({
@@ -51,6 +54,7 @@ function Wrapper({
     fagsak = lagFagsak({ behandlinger: [lagVisningBehandling({ behandlingId: behandling.behandlingId })] }),
     side = 'registrer-soknad',
     brevmottakere = [],
+    aktivSettPåVent = null,
     children,
 }: WrapperProps) {
     return (
@@ -63,11 +67,9 @@ function Wrapper({
                             <Route
                                 path={'/fagsak/:fagsakId/dokumentutsending'}
                                 element={
-                                    <>
-                                        <Heading level={'1'} size={'medium'}>
-                                            Dokumentutsending
-                                        </Heading>
-                                    </>
+                                    <Heading level={'1'} size={'medium'}>
+                                        Dokumentutsending
+                                    </Heading>
                                 }
                             />
                             <Route
@@ -76,8 +78,10 @@ function Wrapper({
                                     <BehandlingProvider behandling={behandling}>
                                         <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
                                             <TotrinnskontrollProvider totrinnskontroll={null}>
-                                                <HenleggBehandlingModal />
-                                                <BrevmottakerDialogProvider>{children}</BrevmottakerDialogProvider>
+                                                <AktivSettPåVentProvider aktivSettPåVent={aktivSettPåVent}>
+                                                    <HenleggBehandlingModal />
+                                                    <BrevmottakerDialogProvider>{children}</BrevmottakerDialogProvider>
+                                                </AktivSettPåVentProvider>
                                             </TotrinnskontrollProvider>
                                         </BrevmottakereBehandlingProvider>
                                     </BehandlingProvider>
@@ -325,17 +329,7 @@ describe('Behandlingsmeny', () => {
 
     test('skal kunne åpne ta behandling av vent modal', async () => {
         const { screen, user } = render(<Behandlingsmeny />, {
-            wrapper: props => (
-                <Wrapper
-                    {...props}
-                    behandling={lagBehandling({
-                        aktivSettPåVent: {
-                            frist: '2025-10-10',
-                            årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
-                        },
-                    })}
-                />
-            ),
+            wrapper: props => <Wrapper {...props} aktivSettPåVent={lagSettPåVent()} />,
         });
         await user.click(screen.getByRole('button', { name: 'Avbryt' }));
         const meny = screen.getByRole('button', { name: 'Meny' });
@@ -409,17 +403,7 @@ describe('Behandlingsmeny', () => {
 
     test('skal vise behandling på vent modal med en gang hvis behandlingen er på vent', () => {
         const { screen } = render(<Behandlingsmeny />, {
-            wrapper: props => (
-                <Wrapper
-                    {...props}
-                    behandling={lagBehandling({
-                        aktivSettPåVent: {
-                            frist: '2025-10-10',
-                            årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
-                        },
-                    })}
-                />
-            ),
+            wrapper: props => <Wrapper {...props} aktivSettPåVent={lagSettPåVent()} />,
         });
         expect(screen.getByRole('dialog', { name: 'Endre ventende behandling' })).toBeInTheDocument();
     });

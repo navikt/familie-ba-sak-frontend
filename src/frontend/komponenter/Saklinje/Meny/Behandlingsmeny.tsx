@@ -3,6 +3,7 @@ import { BrevmottakerDialogBehandling } from '@komponenter/Brevmottaker/Behandli
 import { useBrevmottakerDialogContext } from '@komponenter/Brevmottaker/Felles/BrevmottakerDialogContext';
 import { ChevronDownIcon } from '@navikt/aksel-icons';
 import { ActionMenu, Button } from '@navikt/ds-react';
+import { useAktivSettPåVent } from '@sider/Fagsak/Behandling/AktivSettPåVentContext';
 import { SideId, sider } from '@sider/Fagsak/Behandling/Sider/sider';
 import { BehandlingÅrsak, erRevurderingKlage, sjekkErBehandleneEnhetMidlertidig } from '@typer/behandling';
 import { useState } from 'react';
@@ -32,10 +33,11 @@ import { SendInformasjonsbrev } from './SendInformasjonsbrev/SendInformasjonsbre
 
 export function Behandlingsmeny() {
     const behandling = useBehandling();
+    const aktivSettPåVent = useAktivSettPåVent();
     const location = useLocation();
 
     const erBehandleneEnhetMidlertidig = sjekkErBehandleneEnhetMidlertidig(behandling);
-    const erBehandlingPåVent = !!behandling.aktivSettPåVent;
+    const erBehandlingPåVent = !!aktivSettPåVent;
 
     const erPåBehandlingsresultatside = location.pathname.includes(sider[SideId.BEHANDLINGRESULTAT].href);
     const kanEndreSøknadstidspunkt =

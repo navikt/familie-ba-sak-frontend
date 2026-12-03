@@ -1,10 +1,12 @@
+import { queryKeys } from '@hooks/keys/queryKeys';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
+import type { QueryClient } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
 import { BehandlingTestdata, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagGrunnlagPerson, lagPerson } from '@testutils/testdata/personTestdata';
-import { render, TestProviders } from '@testutils/testrender';
+import { lagTestQueryClient, render, TestProviders } from '@testutils/testrender';
 import {
     BehandlingStatus,
     BehandlingSteg,
@@ -36,11 +38,13 @@ interface WrapperProps {
     children: ReactNode;
     bruker?: IPersonInfo;
     behandlingForVisning?: IBehandling;
+    queryClient?: QueryClient;
 }
 
-function Wrapper({ children, bruker = lagPerson(), behandlingForVisning = behandling }: WrapperProps) {
+function Wrapper({ children, bruker = lagPerson(), behandlingForVisning = behandling, queryClient }: WrapperProps) {
     return (
         <TestProviders
+            queryClient={queryClient}
             initialEntries={[
                 {
                     pathname: `/fagsak/${behandlingForVisning.fagsakId}/${behandlingForVisning.behandlingId}/vilkaarsvurdering`,
@@ -144,6 +148,36 @@ describe('Brevskjema validering', () => {
         // Innsending skal ikke blokkeres av delt bosted-validering når brevmalen ikke gjelder delt bosted
         expect(screen.queryByText('Du må velge barn')).not.toBeInTheDocument();
         await waitFor(() => expect(onSubmitSuccess).toHaveBeenCalledOnce());
+    });
+});
+
+describe('Brevskjema innsending', () => {
+    test('skal invalidere aktiv sett på vent når brevet er sendt', async () => {
+        // Arrange
+        server.use(
+            http.post('/familie-ba-sak/api/dokument/send-brev/:behandlingId', () =>
+                HttpResponse.json(byggSuksessRessurs(behandling))
+            )
+        );
+        const queryClient = lagTestQueryClient();
+        const invalidateQueriesSpy = vi.spyOn(queryClient, 'invalidateQueries');
+        const onSubmitSuccess = vi.fn();
+        const { screen, user } = render(<Brevskjema onSubmitSuccess={onSubmitSuccess} />, {
+            wrapper: props => <Wrapper {...props} queryClient={queryClient} />,
+        });
+        await user.selectOptions(screen.getByRole('combobox', { name: /Velg brevmal/ }), 'VARSEL_OM_REVURDERING');
+        await user.type(screen.getByLabelText('Skriv inn kulepunkt'), 'Et kulepunkt');
+
+        // Act
+        await user.click(screen.getByRole('button', { name: 'Send brev' }));
+
+        // Assert
+        await waitFor(() =>
+            expect(invalidateQueriesSpy).toHaveBeenCalledWith({
+                queryKey: queryKeys.aktivSettPåVent(behandling.behandlingId),
+            })
+        );
+        expect(onSubmitSuccess).toHaveBeenCalledOnce();
     });
 });
 

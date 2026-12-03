@@ -1,20 +1,20 @@
-import { useBehandling } from '@hooks/useBehandling';
 import { InformationSquareIcon } from '@navikt/aksel-icons';
 import { InfoCard } from '@navikt/ds-react';
+import { useAktivSettPåVent } from '@sider/Fagsak/Behandling/AktivSettPåVentContext';
 import { SettPåVentÅrsak, settPåVentÅrsaker } from '@typer/behandling';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
 
 export function BehandlingPåVentAlert() {
-    const behandling = useBehandling();
+    const aktivSettPåVent = useAktivSettPåVent();
 
-    if (!behandling.aktivSettPåVent) {
+    if (!aktivSettPåVent) {
         return null;
     }
 
-    const årsak = settPåVentÅrsaker[behandling.aktivSettPåVent.årsak] ?? SettPåVentÅrsak.AVVENTER_DOKUMENTASJON;
+    const årsak = settPåVentÅrsaker[aktivSettPåVent.årsak] ?? SettPåVentÅrsak.AVVENTER_DOKUMENTASJON;
 
     const dato = isoStringTilFormatertString({
-        isoString: behandling.aktivSettPåVent.frist,
+        isoString: aktivSettPåVent.frist,
         tilFormat: Datoformat.DATO,
     });
 

@@ -1,6 +1,7 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useSettPåVent } from '@hooks/useSettPåVent';
+import { useAktivSettPåVent } from '@sider/Fagsak/Behandling/AktivSettPåVentContext';
 import { useQueryClient } from '@tanstack/react-query';
 import type { SettPåVentÅrsak } from '@typer/behandling';
 import { dagensDato, dateTilIsoDatoString, type IsoDatoString } from '@utils/dato';
@@ -34,7 +35,7 @@ export function useSettPåVentSkjema({ lukkModal }: Props) {
     const queryClient = useQueryClient();
     const behandling = useBehandling();
 
-    const aktivSettPåVent = behandling.aktivSettPåVent;
+    const aktivSettPåVent = useAktivSettPåVent();
     const erBehandlingAlleredePåVent = !!aktivSettPåVent;
 
     const standardfrist = dateTilIsoDatoString(addDays(dagensDato, STANDARD_ANTALL_DAGER_FRIST));
@@ -58,6 +59,7 @@ export function useSettPåVentSkjema({ lukkModal }: Props) {
                 behandlingId: behandling.behandlingId,
                 erBehandlingAlleredePåVent,
             });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.aktivSettPåVent(behandling.behandlingId) });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
             lukkModal();
         } catch (error) {

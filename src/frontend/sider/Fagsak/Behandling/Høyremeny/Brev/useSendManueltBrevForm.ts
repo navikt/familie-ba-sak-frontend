@@ -195,6 +195,7 @@ export const useSendManueltBrevForm = ({ onSubmitSuccess }: Props) => {
         try {
             const oppdatertBehandling = await sendBrev(hentSkjemaData(values));
             onSubmitSuccess();
+            await queryClient.invalidateQueries({ queryKey: queryKeys.aktivSettPåVent(behandling.behandlingId) });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
         } catch (error) {
             const message = error instanceof Error ? error.message : 'En ukjent feil oppstod.';

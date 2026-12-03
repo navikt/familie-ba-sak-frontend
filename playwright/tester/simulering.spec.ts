@@ -396,16 +396,12 @@ test.describe('Simulering', () => {
             http.get(TILBAKEKREVINGSVEDTAK_MOTREGNING_URL, () => HttpResponse.json(byggSuksessRessurs(motregning))),
             http.post(encodeURI('/familie-ba-sak/api/sett-på-vent/:behandlingId'), () => {
                 motregning = TilbakekrevingsvedtakMotregningTestdata.lagTilbakekrevingsvedtakMotregning();
+                behandlingsmock.oppdaterAktivSettPåVent({
+                    frist: '2026-12-10',
+                    årsak: SettPåVentÅrsak.AVVENTER_SAMTYKKE_ULOVFESTET_MOTREGNING,
+                });
                 return HttpResponse.json(
-                    byggSuksessRessurs(
-                        behandlingsmock.oppdater({
-                            status: BehandlingStatus.SATT_PÅ_VENT,
-                            aktivSettPåVent: {
-                                frist: '2026-12-10',
-                                årsak: SettPåVentÅrsak.AVVENTER_SAMTYKKE_ULOVFESTET_MOTREGNING,
-                            },
-                        })
-                    )
+                    byggSuksessRessurs(behandlingsmock.oppdater({ status: BehandlingStatus.SATT_PÅ_VENT }))
                 );
             })
         );

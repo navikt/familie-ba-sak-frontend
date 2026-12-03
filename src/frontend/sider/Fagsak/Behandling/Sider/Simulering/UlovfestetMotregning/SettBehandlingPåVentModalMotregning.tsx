@@ -2,6 +2,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useSettPåVent } from '@hooks/useSettPåVent';
 import { BodyShort, Button, DatePicker, Dialog, Fieldset, Select, useDatepicker, VStack } from '@navikt/ds-react';
+import { useAktivSettPåVent } from '@sider/Fagsak/Behandling/AktivSettPåVentContext';
 import { dagerFristForAvventerSamtykkeUlovfestetMotregning } from '@sider/Fagsak/Behandling/Sider/Simulering/UlovfestetMotregning/konstanter';
 import { useQueryClient } from '@tanstack/react-query';
 import { SettPåVentÅrsak, settPåVentÅrsaker } from '@typer/behandling';
@@ -15,18 +16,20 @@ interface Props {
 export function SettBehandlingPåVentModalMotregning({ lukkModal }: Props) {
     const queryClient = useQueryClient();
     const behandling = useBehandling();
+    const aktivSettPåVent = useAktivSettPåVent();
 
     const årsak = SettPåVentÅrsak.AVVENTER_SAMTYKKE_ULOVFESTET_MOTREGNING;
     const frist = addDays(dagensDato, dagerFristForAvventerSamtykkeUlovfestetMotregning);
 
-    const erBehandlingAlleredePåVent = !!behandling.aktivSettPåVent;
+    const erBehandlingAlleredePåVent = !!aktivSettPåVent;
 
     const {
         mutate: settPåVent,
         isPending: setterPåVent,
         error,
     } = useSettPåVent({
-        onSuccess: oppdatertBehandling => {
+        onSuccess: async oppdatertBehandling => {
+            await queryClient.invalidateQueries({ queryKey: queryKeys.aktivSettPåVent(behandling.behandlingId) });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
             // Backend oppretter motregningen når behandlingen settes på vent med denne årsaken.
             queryClient.invalidateQueries({

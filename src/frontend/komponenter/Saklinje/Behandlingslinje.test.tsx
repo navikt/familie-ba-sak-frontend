@@ -1,3 +1,4 @@
+import { AktivSettPåVentProvider } from '@sider/Fagsak/Behandling/AktivSettPåVentContext';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { BrevmottakereBehandlingProvider } from '@sider/Fagsak/Behandling/BrevmottakereBehandlingContext';
 import { BrevmottakereFagsakProvider } from '@sider/Fagsak/BrevmottakereFagsakContext';
@@ -45,7 +46,9 @@ function Wrapper({
                                 <BrevmottakereFagsakProvider>
                                     <BehandlingProvider behandling={behandling}>
                                         <BrevmottakereBehandlingProvider brevmottakere={[]}>
-                                            {children}
+                                            <AktivSettPåVentProvider aktivSettPåVent={null}>
+                                                {children}
+                                            </AktivSettPåVentProvider>
                                         </BrevmottakereBehandlingProvider>
                                     </BehandlingProvider>
                                 </BrevmottakereFagsakProvider>

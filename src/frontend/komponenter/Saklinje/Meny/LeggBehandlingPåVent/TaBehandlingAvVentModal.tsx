@@ -2,6 +2,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useTaBehandlingAvVent } from '@hooks/useTaBehandlingAvVent';
 import { BodyShort, Box, Button, Dialog, LocalAlert } from '@navikt/ds-react';
+import { useAktivSettPåVent } from '@sider/Fagsak/Behandling/AktivSettPåVentContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { settPåVentÅrsaker } from '@typer/behandling';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
@@ -13,13 +14,15 @@ interface Props {
 export function TaBehandlingAvVentModal({ lukkModal }: Props) {
     const queryClient = useQueryClient();
     const behandling = useBehandling();
+    const aktivSettPåVent = useAktivSettPåVent();
 
     const {
         mutate: taBehandlingAvVent,
         isPending,
         error,
     } = useTaBehandlingAvVent({
-        onSuccess: behandling => {
+        onSuccess: async behandling => {
+            await queryClient.invalidateQueries({ queryKey: queryKeys.aktivSettPåVent(behandling.behandlingId) });
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
             lukkModal();
         },
@@ -35,12 +38,11 @@ export function TaBehandlingAvVentModal({ lukkModal }: Props) {
                 <Dialog.Body>
                     <BodyShort>
                         Behandlingen er satt på vent.
-                        {behandling?.aktivSettPåVent &&
-                            ` Årsak: ${settPåVentÅrsaker[behandling?.aktivSettPåVent?.årsak]}. `}
+                        {aktivSettPåVent && ` Årsak: ${settPåVentÅrsaker[aktivSettPåVent?.årsak]}. `}
                     </BodyShort>
                     <BodyShort>
                         {`Frist: ${isoStringTilFormatertString({
-                            isoString: behandling?.aktivSettPåVent?.frist,
+                            isoString: aktivSettPåVent?.frist,
                             tilFormat: Datoformat.DATO,
                         })}. `}
                         Gå via meny for å endre årsak og frist på ventende behandling.

@@ -6,6 +6,7 @@ import { useOppdaterTilbakekrevingsvedtakMotregning } from '@hooks/useOppdaterTi
 import { useSlettTilbakekrevingsvedtakMotregning } from '@hooks/useSlettTilbakekrevingsvedtakMotregning';
 import { ArrowUndoIcon, InformationSquareIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, Button, ConfirmationPanel, ErrorMessage, Heading, InfoCard, VStack } from '@navikt/ds-react';
+import { useAktivSettPåVent } from '@sider/Fagsak/Behandling/AktivSettPåVentContext';
 import { AvregningAlert } from '@sider/Fagsak/Behandling/Sider/Simulering/UlovfestetMotregning/AvregningAlert';
 import { BekreftSamtykkeTilMotregning } from '@sider/Fagsak/Behandling/Sider/Simulering/UlovfestetMotregning/BekreftSamtykkeTilMotregning';
 import { dagerFristForAvventerSamtykkeUlovfestetMotregning } from '@sider/Fagsak/Behandling/Sider/Simulering/UlovfestetMotregning/konstanter';
@@ -22,6 +23,7 @@ interface Props {
 export function TilbakekrevingsvedtakMotregning({ tilbakekrevingsvedtakMotregning, avregningsperioder }: Props) {
     const queryClient = useQueryClient();
     const behandling = useBehandling();
+    const aktivSettPåVent = useAktivSettPåVent();
     const erLesevisning = useErLesevisning();
 
     const {
@@ -54,7 +56,7 @@ export function TilbakekrevingsvedtakMotregning({ tilbakekrevingsvedtakMotregnin
     const error = oppdaterError ?? slettError;
 
     const erBehandlingSattPåVentMedÅrsakAvventerSamtykke =
-        behandling.aktivSettPåVent?.årsak === SettPåVentÅrsak.AVVENTER_SAMTYKKE_ULOVFESTET_MOTREGNING;
+        aktivSettPåVent?.årsak === SettPåVentÅrsak.AVVENTER_SAMTYKKE_ULOVFESTET_MOTREGNING;
 
     return (
         <VStack marginBlock="space-40 space-0" width="90%" maxWidth="40rem" gap="space-16">
