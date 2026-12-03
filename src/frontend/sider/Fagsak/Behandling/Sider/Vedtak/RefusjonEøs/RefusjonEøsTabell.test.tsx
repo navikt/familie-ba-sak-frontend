@@ -11,7 +11,6 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagRefusjonEøs } from '@testutils/testdata/refusjonEøsTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import type { IRestRefusjonEøs } from '@typer/refusjon-eøs';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren, ReactNode } from 'react';
@@ -24,7 +23,8 @@ import { RefusjonEøsTabellProvider, useRefusjonEøsTabellContext } from './Refu
 const PERIODER_URL = encodeURI('/familie-ba-sak/api/refusjon-eøs/behandlinger/:behandlingId');
 const ENKELTPERIODE_URL = encodeURI('/familie-ba-sak/api/refusjon-eøs/behandlinger/:behandlingId/perioder/:id');
 
-const behandlingId = BehandlingId.fra(1);
+const fagsak = lagFagsak();
+const behandling = lagBehandling();
 
 const periode = lagRefusjonEøs({ id: 5, fom: '2024-01-01', tom: '2024-03-31', refusjonsbeløp: 500 });
 const annenPeriode = lagRefusjonEøs({ id: 6, fom: '2024-05-01', tom: '2024-05-31', refusjonsbeløp: 250 });
@@ -43,8 +43,8 @@ interface Props extends PropsWithChildren {
 function Wrapper({ queryClient, children }: Props) {
     return (
         <TestProviders queryClient={queryClient}>
-            <FagsakProvider fagsak={lagFagsak()}>
-                <BehandlingProvider behandling={lagBehandling({ behandlingId })}>{children}</BehandlingProvider>
+            <FagsakProvider fagsak={fagsak}>
+                <BehandlingProvider behandling={behandling}>{children}</BehandlingProvider>
             </FagsakProvider>
         </TestProviders>
     );
@@ -69,12 +69,12 @@ function Tabell() {
 
 function renderMedProvidere(ui: ReactNode) {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
+    queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
     const result = render(ui, {
         wrapper: ({ children }) => <Wrapper queryClient={queryClient}>{children}</Wrapper>,
     });
     const erHistorikkinnslagInvalidert = () =>
-        queryClient.getQueryState(queryKeys.historikkinnslag(behandlingId))?.isInvalidated;
+        queryClient.getQueryState(queryKeys.historikkinnslag(behandling.behandlingId))?.isInvalidated;
     return { ...result, erHistorikkinnslagInvalidert };
 }
 
@@ -147,7 +147,10 @@ describe('RefusjonEøsTabell', () => {
         await user.click(within(rad).getByRole('button', { name: 'Fjern periode' }));
 
         expect(await screen.findByText('Tabellen er skjult')).toBeInTheDocument();
-        expect(slettForespørsel).toHaveBeenCalledExactlyOnceWith({ behandlingId: '1', id: '5' });
+        expect(slettForespørsel).toHaveBeenCalledExactlyOnceWith({
+            behandlingId: String(behandling.behandlingId),
+            id: '5',
+        });
         expect(erHistorikkinnslagInvalidert()).toBe(true);
     });
 
@@ -174,7 +177,7 @@ describe('RefusjonEøsTabell', () => {
             await within(screen.getByRole('row', radMedPeriode)).findByRole('button', { name: 'Vis mer' })
         ).toBeInTheDocument();
         expect(oppdaterForespørsel).toHaveBeenCalledExactlyOnceWith({
-            params: { behandlingId: '1', id: '5' },
+            params: { behandlingId: String(behandling.behandlingId), id: '5' },
             body: { fom: '2024-01-01', tom: '2024-03-31', refusjonsbeløp: 750, land: 'SE', refusjonAvklart: true },
         });
         expect(erHistorikkinnslagInvalidert()).toBe(true);
@@ -205,7 +208,7 @@ describe('RefusjonEøsTabell', () => {
             expect(screen.queryByRole('textbox', { name: 'Refusjonsbeløp (kr/mnd)' })).not.toBeInTheDocument()
         );
         expect(opprettForespørsel).toHaveBeenCalledExactlyOnceWith({
-            params: { behandlingId: '1' },
+            params: { behandlingId: String(behandling.behandlingId) },
             body: { fom: '2024-05-01', tom: '2024-05-31', refusjonsbeløp: 250, land: 'SE', refusjonAvklart: true },
         });
         expect(erHistorikkinnslagInvalidert()).toBe(true);

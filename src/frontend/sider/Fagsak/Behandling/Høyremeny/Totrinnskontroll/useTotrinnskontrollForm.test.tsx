@@ -4,7 +4,7 @@ import { TabContextProvider } from '@sider/Fagsak/Behandling/Høyremeny/TabConte
 import { TotrinnskontrollModalContextProvider } from '@sider/Fagsak/Behandling/Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { TotrinnskontrollProvider } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { act, renderHook } from '@testing-library/react';
-import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagTotrinnskontroll } from '@testutils/testdata/totrinnskontrollTestdata';
 import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
 import { BehandlingStatus } from '@typer/behandling';
@@ -52,6 +52,8 @@ describe('useTotrinnskontrollForm', () => {
         await act(() => result.current.onSubmit({ beslutning: TotrinnskontrollBeslutning.GODKJENT, begrunnelse: '' }));
 
         // Assert
-        expect(invalidateQueriesSpy).toHaveBeenCalledWith({ queryKey: queryKeys.totrinnskontroll(BEHANDLING_ID) });
+        expect(invalidateQueriesSpy).toHaveBeenCalledWith({
+            queryKey: queryKeys.totrinnskontroll(behandling.behandlingId),
+        });
     });
 });

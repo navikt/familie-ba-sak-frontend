@@ -11,7 +11,6 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagKorrigertEtterbetaling } from '@testutils/testdata/korrigertEtterbetalingTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { type IRestKorrigertEtterbetaling, KorrigertEtterbetalingÅrsak } from '@typer/vedtak';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -22,7 +21,8 @@ import { useKorrigertEtterbetalingContext } from './KorrigertEtterbetalingContex
 
 const KORRIGERT_ETTERBETALING_URL = '/familie-ba-sak/api/korrigertetterbetaling/behandling/:behandlingId';
 
-const behandlingId = BehandlingId.fra(1);
+const fagsak = lagFagsak();
+const behandling = lagBehandling();
 
 const korrigertEtterbetaling = lagKorrigertEtterbetaling({
     årsak: KorrigertEtterbetalingÅrsak.MOTREGNING,
@@ -43,8 +43,8 @@ interface Props extends PropsWithChildren {
 function Wrapper({ queryClient, children }: Props) {
     return (
         <TestProviders queryClient={queryClient}>
-            <FagsakProvider fagsak={lagFagsak()}>
-                <BehandlingProvider behandling={lagBehandling({ behandlingId })}>{children}</BehandlingProvider>
+            <FagsakProvider fagsak={fagsak}>
+                <BehandlingProvider behandling={behandling}>{children}</BehandlingProvider>
             </FagsakProvider>
         </TestProviders>
     );
@@ -62,7 +62,7 @@ function Vedtaksside() {
 
 function renderVedtaksside() {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
+    queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
     const result = render(
         <VedtakContainer>
             <Vedtaksside />
@@ -72,7 +72,7 @@ function renderVedtaksside() {
         }
     );
     const erHistorikkinnslagInvalidert = () =>
-        queryClient.getQueryState(queryKeys.historikkinnslag(behandlingId))?.isInvalidated;
+        queryClient.getQueryState(queryKeys.historikkinnslag(behandling.behandlingId))?.isInvalidated;
     return { ...result, erHistorikkinnslagInvalidert };
 }
 
@@ -120,7 +120,7 @@ describe('KorrigerEtterbetaling', () => {
         expect(await screen.findByText('Etterbetalingsbeløp i brevet er manuelt korrigert')).toBeInTheDocument();
         expect(screen.queryByRole('textbox', { name: 'Nytt beløp' })).not.toBeInTheDocument();
         expect(korrigerForespørsel).toHaveBeenCalledExactlyOnceWith({
-            params: { behandlingId: '1' },
+            params: { behandlingId: String(behandling.behandlingId) },
             body: {
                 årsak: KorrigertEtterbetalingÅrsak.MOTREGNING,
                 beløp: 2500,
@@ -149,7 +149,7 @@ describe('KorrigerEtterbetaling', () => {
             expect(screen.queryByText('Etterbetalingsbeløp i brevet er manuelt korrigert')).not.toBeInTheDocument()
         );
         expect(screen.queryByRole('textbox', { name: 'Nytt beløp' })).not.toBeInTheDocument();
-        expect(angreForespørsel).toHaveBeenCalledExactlyOnceWith({ behandlingId: '1' });
+        expect(angreForespørsel).toHaveBeenCalledExactlyOnceWith({ behandlingId: String(behandling.behandlingId) });
         expect(erHistorikkinnslagInvalidert()).toBe(true);
     });
 });

@@ -240,8 +240,8 @@ describe('EndringstidspunktDialog', () => {
     });
 
     test('lukker ikke dialogen mens skjemaet sendes inn', async () => {
-        const behandling = lagBehandling({ behandlingId: 3 });
-        const oppdatertBehandling = lagBehandling({ behandlingId: 3 });
+        const behandling = lagBehandling();
+        const oppdatertBehandling = lagBehandling();
 
         let fullførForespørsel: () => void = () => {};
         const forespørselFullført = new Promise<void>(resolve => {

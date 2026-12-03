@@ -1,9 +1,11 @@
 import { type IRestVilkårResultat, Resultat, VilkårType } from '@typer/vilkår';
 
+import { BEHANDLING_ID } from './behandlingTestdata';
+
 export function lagVilkårResultat(vilkårResultat: Partial<IRestVilkårResultat>): IRestVilkårResultat {
     return {
         begrunnelse: 'begrunnelse',
-        behandlingId: 1,
+        behandlingId: BEHANDLING_ID,
         endretAv: '',
         endretTidspunkt: '',
         erAutomatiskVurdert: false,
