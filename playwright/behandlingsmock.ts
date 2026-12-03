@@ -2,7 +2,13 @@ import { byggSuksessRessurs } from '@navikt/familie-typer';
 import type { VisningBehandling } from '@sider/Fagsak/Saksoversikt/visningBehandling';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
-import { BehandlingResultat, BehandlingStatus, BehandlingSteg, type IBehandling } from '@typer/behandling';
+import {
+    BehandlingResultat,
+    BehandlingStatus,
+    BehandlingSteg,
+    type IBehandling,
+    type ISettPåVent,
+} from '@typer/behandling';
 import type { IMinimalFagsak } from '@typer/fagsak';
 import { type ITotrinnskontroll, TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 import type { IRestPersonResultat } from '@typer/vilkår';
@@ -26,10 +32,13 @@ export type Stegkall =
 /**
  * - `hent`: behandlingen slik den er nå, etter alle kall som har endret den.
  * - `oppdater`: endrer behandlingen direkte, f.eks. fra en handler som overstyres i én test.
+ * - `oppdaterAktivSettPåVent`: endrer sett på vent på behandlingen direkte, f.eks. fra en handler som overstyres i én
+ *   test.
  */
 export interface Behandlingsmock {
     hent: () => IBehandling;
     oppdater: (endringer: Partial<IBehandling>) => IBehandling;
+    oppdaterAktivSettPåVent: (aktivSettPåVent: ISettPåVent | null) => void;
     handlers: RequestHandler[];
 }
 
@@ -40,12 +49,14 @@ export interface Behandlingsmock {
  *   steg.
  * - `totrinnskontroll`: totrinnskontrollen på behandlingen ved start. Den endres når appen sender vedtaket til
  *   beslutter og når beslutter iverksetter.
+ * - `aktivSettPåVent`: sett på vent på behandlingen ved start.
  */
 interface Valg {
     fagsak?: IMinimalFagsak;
     opprettes?: boolean;
     etterSteg?: Partial<Record<Stegkall, Partial<IBehandling>>>;
     totrinnskontroll?: ITotrinnskontroll;
+    aktivSettPåVent?: ISettPåVent;
 }
 
 /**
@@ -58,10 +69,17 @@ interface Valg {
  */
 export function lagBehandlingsmock(
     startbehandling: IBehandling,
-    { fagsak = lagFagsak(), opprettes = false, etterSteg = {}, totrinnskontroll: starttotrinnskontroll }: Valg = {}
+    {
+        fagsak = lagFagsak(),
+        opprettes = false,
+        etterSteg = {},
+        totrinnskontroll: starttotrinnskontroll,
+        aktivSettPåVent: startAktivSettPåVent,
+    }: Valg = {}
 ): Behandlingsmock {
     let behandling = startbehandling;
     let totrinnskontroll = starttotrinnskontroll ?? null;
+    let aktivSettPåVent = startAktivSettPåVent ?? null;
     let erOpprettet = !opprettes;
 
     function hentFagsak(): IMinimalFagsak {
@@ -77,6 +95,10 @@ export function lagBehandlingsmock(
         return behandling;
     }
 
+    function oppdaterAktivSettPåVent(nyAktivSettPåVent: ISettPåVent | null) {
+        aktivSettPåVent = nyAktivSettPåVent;
+    }
+
     function fullførSteg(stegkall: Stegkall, endringer: Partial<IBehandling>) {
         return HttpResponse.json(byggSuksessRessurs(oppdater({ ...endringer, ...etterSteg[stegkall] })));
     }
@@ -88,6 +110,9 @@ export function lagBehandlingsmock(
         http.get(BEHANDLING_URL, () => HttpResponse.json(byggSuksessRessurs(behandling))),
         http.get('/familie-ba-sak/api/totrinnskontroll/behandling/:behandlingId', () =>
             HttpResponse.json(byggSuksessRessurs(totrinnskontroll))
+        ),
+        http.get(encodeURI('/familie-ba-sak/api/sett-på-vent/behandling/:behandlingId'), () =>
+            HttpResponse.json(byggSuksessRessurs(aktivSettPåVent))
         ),
         http.put(`${BEHANDLING_URL}/oppdatert-valutakurs`, () => HttpResponse.json(byggSuksessRessurs(behandling))),
         http.post('/familie-ba-sak/api/behandlinger', () => {
@@ -167,7 +192,7 @@ export function lagBehandlingsmock(
         ),
     ];
 
-    return { hent: () => behandling, oppdater, handlers };
+    return { hent: () => behandling, oppdater, oppdaterAktivSettPåVent, handlers };
 }
 
 function tilVisningBehandling(behandling: IBehandling): VisningBehandling {

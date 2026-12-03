@@ -24,6 +24,7 @@ const fagsaknøkler = {
 };
 
 const behandlingsnøkler = {
+    aktivSettPåVent: queryKeys.aktivSettPåVent(BEHANDLING_ID),
     brevmottakere: queryKeys.brevmottakere(BEHANDLING_ID),
     endringstidspunkt: queryKeys.endringstidspunkt(BEHANDLING_ID),
     feilutbetaltValuta: queryKeys.feilutbetaltValuta(BEHANDLING_ID),

@@ -13,6 +13,7 @@ import { oppgaveHandlers } from './oppgaveHandlers';
 import { personHandlers } from './personHandlers';
 import { saksbehandlerHandlers } from './saksbehandlerHandlers';
 import { samhandlerHandlers } from './samhandlerHandlers';
+import { settPåVentHandlers } from './settPåVentHandlers';
 import { simuleringHandlers } from './simuleringHandlers';
 import { tilbakekrevingHandlers } from './tilbakekrevingHandlers';
 import { totrinnskontrollHandlers } from './totrinnskontrollHandlers';
@@ -37,6 +38,7 @@ export const handlers = [
     ...journalpostHandlers,
     ...historikkinnslagHandlers,
     ...samhandlerHandlers,
+    ...settPåVentHandlers,
     ...simuleringHandlers,
     ...totrinnskontrollHandlers,
     ...vedtakHandlers,

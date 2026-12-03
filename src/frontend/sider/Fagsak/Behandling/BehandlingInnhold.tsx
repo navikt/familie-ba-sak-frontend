@@ -1,4 +1,5 @@
 import { ApiFeil, RessursStatus } from '@api/client/apiClient';
+import { useHentAktivSettPåVent } from '@hooks/useHentAktivSettPåVent';
 import { useHentBehandling } from '@hooks/useHentBehandling';
 import { useHentBrevmottakere } from '@hooks/useHentBrevmottakere';
 import { useHentTotrinnskontroll } from '@hooks/useHentTotrinnskontroll';
@@ -10,6 +11,7 @@ import { Box, GlobalAlert, HStack, Loader, VStack } from '@navikt/ds-react';
 import { KontrollsiderProvider } from '@sider/Fagsak/Behandling/KontrollsiderContext';
 import { Outlet } from 'react-router';
 
+import { AktivSettPåVentProvider } from './AktivSettPåVentContext';
 import Styles from './Behandling.module.css';
 import { BehandlingProvider } from './BehandlingContext';
 import { BrevmottakereBehandlingProvider } from './BrevmottakereBehandlingContext';
@@ -46,7 +48,19 @@ export function BehandlingInnhold({ behandlingId }: Props) {
 
     const { data: vedtak, isPending: vedtakIsPending, error: vedtakError } = useHentVedtak(behandlingId);
 
-    if (behandlingIsPending || brevmottakereIsPending || totrinnskontrollIsPending || vedtakIsPending) {
+    const {
+        data: aktivSettPåVent,
+        isPending: aktivSettPåVentIsPending,
+        error: aktivSettPåVentError,
+    } = useHentAktivSettPåVent(behandlingId);
+
+    if (
+        behandlingIsPending ||
+        brevmottakereIsPending ||
+        totrinnskontrollIsPending ||
+        vedtakIsPending ||
+        aktivSettPåVentIsPending
+    ) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -55,8 +69,9 @@ export function BehandlingInnhold({ behandlingId }: Props) {
         );
     }
 
-    if (behandlingError || brevmottakereError || totrinnskontrollError || vedtakError) {
-        const error = behandlingError ?? brevmottakereError ?? totrinnskontrollError ?? vedtakError;
+    if (behandlingError || brevmottakereError || totrinnskontrollError || vedtakError || aktivSettPåVentError) {
+        const error =
+            behandlingError ?? brevmottakereError ?? totrinnskontrollError ?? vedtakError ?? aktivSettPåVentError;
 
         if (error instanceof ApiFeil && error.ressursStatus === RessursStatus.IKKE_TILGANG) {
             return (
@@ -87,29 +102,31 @@ export function BehandlingInnhold({ behandlingId }: Props) {
             <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
                 <TotrinnskontrollProvider totrinnskontroll={totrinnskontroll}>
                     <VedtakProvider vedtak={vedtak}>
-                        <KontrollsiderProvider>
-                            <HenleggBehandlingModal />
-                            <HenleggBehandlingVeivalgModal />
-                            <VStack className={Styles.skrollbarStack}>
-                                <Behandlingslinje />
-                                <UgyldigSideAdvarsel />
-                                <HStack className={Styles.skrollbarStack}>
-                                    <Box className={Styles.venstreKolonne}>
-                                        <Venstremeny />
-                                    </Box>
-                                    <Box className={Styles.midtreKolonne}>
-                                        <Outlet />
-                                    </Box>
-                                    <Box className={Styles.høyreKolonne}>
-                                        <TotrinnskontrollModalContextProvider>
-                                            <TabContextProvider>
-                                                <Høyremeny />
-                                            </TabContextProvider>
-                                        </TotrinnskontrollModalContextProvider>
-                                    </Box>
-                                </HStack>
-                            </VStack>
-                        </KontrollsiderProvider>
+                        <AktivSettPåVentProvider aktivSettPåVent={aktivSettPåVent}>
+                            <KontrollsiderProvider>
+                                <HenleggBehandlingModal />
+                                <HenleggBehandlingVeivalgModal />
+                                <VStack className={Styles.skrollbarStack}>
+                                    <Behandlingslinje />
+                                    <UgyldigSideAdvarsel />
+                                    <HStack className={Styles.skrollbarStack}>
+                                        <Box className={Styles.venstreKolonne}>
+                                            <Venstremeny />
+                                        </Box>
+                                        <Box className={Styles.midtreKolonne}>
+                                            <Outlet />
+                                        </Box>
+                                        <Box className={Styles.høyreKolonne}>
+                                            <TotrinnskontrollModalContextProvider>
+                                                <TabContextProvider>
+                                                    <Høyremeny />
+                                                </TabContextProvider>
+                                            </TotrinnskontrollModalContextProvider>
+                                        </Box>
+                                    </HStack>
+                                </VStack>
+                            </KontrollsiderProvider>
+                        </AktivSettPåVentProvider>
                     </VedtakProvider>
                 </TotrinnskontrollProvider>
             </BrevmottakereBehandlingProvider>
