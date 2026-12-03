@@ -1,9 +1,9 @@
 import { slettSammensattKontrollsak } from '@api/slettSammensattKontrollsak';
 import { useSlettSammensattKontrollsak } from '@hooks/useSlettSammensattKontrollsak';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagSammensattKontrollsak } from '@testutils/testdata/sammensattKontrollsakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/slettSammensattKontrollsak');
@@ -12,7 +12,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(1);
 const payload = lagSammensattKontrollsak({ id: 42 });
 const resultat = 42;
 
@@ -21,7 +20,7 @@ describe('useSlettSammensattKontrollsak', () => {
         // Arrange
         vi.mocked(slettSammensattKontrollsak).mockResolvedValue(resultat);
 
-        const { result } = renderHook(() => useSlettSammensattKontrollsak(behandlingId), {
+        const { result } = renderHook(() => useSlettSammensattKontrollsak(BEHANDLING_ID), {
             wrapper: TestProviders,
         });
 
@@ -39,7 +38,7 @@ describe('useSlettSammensattKontrollsak', () => {
         const onSuccess = vi.fn();
         vi.mocked(slettSammensattKontrollsak).mockResolvedValue(resultat);
 
-        const { result } = renderHook(() => useSlettSammensattKontrollsak(behandlingId, { onSuccess }), {
+        const { result } = renderHook(() => useSlettSammensattKontrollsak(BEHANDLING_ID, { onSuccess }), {
             wrapper: TestProviders,
         });
 
@@ -55,7 +54,7 @@ describe('useSlettSammensattKontrollsak', () => {
         // Arrange
         vi.mocked(slettSammensattKontrollsak).mockRejectedValueOnce(new Error('Noe gikk galt'));
 
-        const { result } = renderHook(() => useSlettSammensattKontrollsak(behandlingId), {
+        const { result } = renderHook(() => useSlettSammensattKontrollsak(BEHANDLING_ID), {
             wrapper: TestProviders,
         });
 

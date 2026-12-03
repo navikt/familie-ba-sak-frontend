@@ -1,15 +1,12 @@
 import { taBehandlingAvVent } from '@api/taBehandlingAvVent';
 import { renderHook, waitFor } from '@testing-library/react';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useTaBehandlingAvVent } from './useTaBehandlingAvVent';
 
 vi.mock('@api/taBehandlingAvVent');
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -18,7 +15,7 @@ afterEach(() => {
 describe('useTaBehandlingAvVent', () => {
     test('kaller taBehandlingAvVent med riktig behandlingId', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(taBehandlingAvVent).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useTaBehandlingAvVent(), {
@@ -36,7 +33,7 @@ describe('useTaBehandlingAvVent', () => {
 
     test('kaller onSuccess-callback med behandling ved vellykket mutasjon', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         const onSuccess = vi.fn();
         vi.mocked(taBehandlingAvVent).mockResolvedValue(behandling);
 
@@ -62,7 +59,7 @@ describe('useTaBehandlingAvVent', () => {
         });
 
         // Act
-        result.current.mutate(behandlingId);
+        result.current.mutate(BEHANDLING_ID);
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));

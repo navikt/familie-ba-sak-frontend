@@ -1,14 +1,12 @@
 import { type OpprettRefusjonEøsPayload, opprettRefusjonEøs } from '@api/opprettRefusjonEøs';
 import { useOpprettRefusjonEøs } from '@hooks/useOpprettRefusjonEøs';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagRefusjonEøs } from '@testutils/testdata/refusjonEøsTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/opprettRefusjonEøs');
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -24,7 +22,7 @@ const payload: OpprettRefusjonEøsPayload = {
     refusjonAvklart: true,
 };
 
-const parameters = { behandlingId, payload };
+const parameters = { behandlingId: BEHANDLING_ID, payload };
 
 describe('useOpprettRefusjonEøs', () => {
     test('skal kalle opprettRefusjonEøs med riktige parametere', async () => {
@@ -38,7 +36,7 @@ describe('useOpprettRefusjonEøs', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(opprettRefusjonEøs).toHaveBeenCalledWith(behandlingId, payload);
+        expect(opprettRefusjonEøs).toHaveBeenCalledWith(BEHANDLING_ID, payload);
         expect(result.current.data).toEqual(refusjonEøsPerioder);
     });
 

@@ -2,7 +2,7 @@ import { slettVilkårResultat } from '@api/slettVilkårResultat';
 import { type Parameters, useSlettVilkårResultat } from '@hooks/useSlettVilkårResultat';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { type PropsWithChildren, useState } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -11,8 +11,6 @@ import { useSlettVilkårResultatError } from './useSlettVilkårResultatError';
 vi.mock('@api/slettVilkårResultat', () => ({
     slettVilkårResultat: vi.fn(),
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 function Wrapper({ children }: PropsWithChildren) {
     const [queryClient] = useState(
@@ -29,7 +27,7 @@ function Wrapper({ children }: PropsWithChildren) {
 const VILKÅR_RESULTAT_ID = 456;
 
 const parameters: Parameters = {
-    behandlingId,
+    behandlingId: BEHANDLING_ID,
     vilkårResultatId: VILKÅR_RESULTAT_ID,
     personIdent: '12345678910',
 };

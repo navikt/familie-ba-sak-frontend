@@ -1,15 +1,13 @@
 import { hentTotrinnskontroll } from '@api/hentTotrinnskontroll';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagTotrinnskontroll } from '@testutils/testdata/totrinnskontrollTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useHentTotrinnskontroll } from './useHentTotrinnskontroll';
 
 vi.mock('@api/hentTotrinnskontroll');
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -20,17 +18,17 @@ describe('useHentTotrinnskontroll', () => {
         const totrinnskontroll = lagTotrinnskontroll();
         vi.mocked(hentTotrinnskontroll).mockResolvedValue(totrinnskontroll);
 
-        const { result } = renderHook(() => useHentTotrinnskontroll(behandlingId), {
+        const { result } = renderHook(() => useHentTotrinnskontroll(BEHANDLING_ID), {
             wrapper: TestProviders,
         });
 
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(hentTotrinnskontroll).toHaveBeenCalledWith(behandlingId);
+        expect(hentTotrinnskontroll).toHaveBeenCalledWith(BEHANDLING_ID);
         expect(result.current.data).toBe(totrinnskontroll);
     });
 
     test('henter ikke totrinnskontroll når enabled er false', () => {
-        const { result } = renderHook(() => useHentTotrinnskontroll(behandlingId, { enabled: false }), {
+        const { result } = renderHook(() => useHentTotrinnskontroll(BEHANDLING_ID, { enabled: false }), {
             wrapper: TestProviders,
         });
 
@@ -41,7 +39,7 @@ describe('useHentTotrinnskontroll', () => {
     test('setter isError ved feil fra api-funksjon', async () => {
         vi.mocked(hentTotrinnskontroll).mockRejectedValue(new Error('Noe gikk galt'));
 
-        const { result } = renderHook(() => useHentTotrinnskontroll(behandlingId), {
+        const { result } = renderHook(() => useHentTotrinnskontroll(BEHANDLING_ID), {
             wrapper: TestProviders,
         });
 

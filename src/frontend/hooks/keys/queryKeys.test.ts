@@ -1,15 +1,12 @@
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { ANNEN_BEHANDLING_ID, BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { ANNEN_FAGSAK_ID, FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
-import { BehandlingId } from '@typer/behandling';
 import { beforeEach, describe, expect, test } from 'vitest';
 
 import { queryKeys } from './queryKeys';
 
 const ident = '12345678910';
 const annenIdent = '10987654321';
-const behandlingId = BehandlingId.fra(10);
-const annenBehandlingId = BehandlingId.fra(20);
 const vedtaksperiodeId = 100;
 const annenVedtaksperiodeId = 200;
 
@@ -27,26 +24,26 @@ const fagsaknøkler = {
 };
 
 const behandlingsnøkler = {
-    brevmottakere: queryKeys.brevmottakere(behandlingId),
-    endringstidspunkt: queryKeys.endringstidspunkt(behandlingId),
-    feilutbetaltValuta: queryKeys.feilutbetaltValuta(behandlingId),
-    filtreringsresultater: queryKeys.filtreringsresultater(behandlingId),
-    genererteBrevbegrunnelser: queryKeys.genererteBrevbegrunnelser(behandlingId, vedtaksperiodeId),
-    historikkinnslag: queryKeys.historikkinnslag(behandlingId),
-    korrigertEtterbetaling: queryKeys.korrigertEtterbetaling(behandlingId),
-    korrigertVedtak: queryKeys.korrigertVedtak(behandlingId),
-    migreringsdato: queryKeys.migreringsdato(behandlingId),
-    personerMedUgyldigEtterbetalingsperiode: queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId),
-    refusjonEøs: queryKeys.refusjonEøs(behandlingId),
-    registrerteSøknadstidspunkter: queryKeys.registrerteSøknadstidspunkter(behandlingId),
-    sammensattKontrollsak: queryKeys.sammensattKontrollsak(behandlingId),
-    simulering: queryKeys.simulering(behandlingId),
-    tilbakekreving: queryKeys.tilbakekreving(behandlingId),
-    tilbakekrevingsvedtakMotregning: queryKeys.tilbakekrevingsvedtakMotregning(behandlingId),
-    totrinnskontroll: queryKeys.totrinnskontroll(behandlingId),
-    validerBehandlingsresultat: queryKeys.validerBehandlingsresultat(behandlingId),
-    vedtak: queryKeys.vedtak(behandlingId),
-    vedtaksperioder: queryKeys.vedtaksperioder(behandlingId),
+    brevmottakere: queryKeys.brevmottakere(BEHANDLING_ID),
+    endringstidspunkt: queryKeys.endringstidspunkt(BEHANDLING_ID),
+    feilutbetaltValuta: queryKeys.feilutbetaltValuta(BEHANDLING_ID),
+    filtreringsresultater: queryKeys.filtreringsresultater(BEHANDLING_ID),
+    genererteBrevbegrunnelser: queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, vedtaksperiodeId),
+    historikkinnslag: queryKeys.historikkinnslag(BEHANDLING_ID),
+    korrigertEtterbetaling: queryKeys.korrigertEtterbetaling(BEHANDLING_ID),
+    korrigertVedtak: queryKeys.korrigertVedtak(BEHANDLING_ID),
+    migreringsdato: queryKeys.migreringsdato(BEHANDLING_ID),
+    personerMedUgyldigEtterbetalingsperiode: queryKeys.personerMedUgyldigEtterbetalingsperiode(BEHANDLING_ID),
+    refusjonEøs: queryKeys.refusjonEøs(BEHANDLING_ID),
+    registrerteSøknadstidspunkter: queryKeys.registrerteSøknadstidspunkter(BEHANDLING_ID),
+    sammensattKontrollsak: queryKeys.sammensattKontrollsak(BEHANDLING_ID),
+    simulering: queryKeys.simulering(BEHANDLING_ID),
+    tilbakekreving: queryKeys.tilbakekreving(BEHANDLING_ID),
+    tilbakekrevingsvedtakMotregning: queryKeys.tilbakekrevingsvedtakMotregning(BEHANDLING_ID),
+    totrinnskontroll: queryKeys.totrinnskontroll(BEHANDLING_ID),
+    validerBehandlingsresultat: queryKeys.validerBehandlingsresultat(BEHANDLING_ID),
+    vedtak: queryKeys.vedtak(BEHANDLING_ID),
+    vedtaksperioder: queryKeys.vedtaksperioder(BEHANDLING_ID),
 };
 
 const frittståendeNøkler = {
@@ -100,37 +97,37 @@ describe('queryKeys', () => {
     test.each(Object.entries(behandlingsnøkler))(
         'skal invalidere %s når behandlingen invalideres',
         async (_, nøkkel) => {
-            leggTilQueries(queryKeys.behandling(behandlingId), nøkkel);
+            leggTilQueries(queryKeys.behandling(BEHANDLING_ID), nøkkel);
 
-            await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(behandlingId) });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(BEHANDLING_ID) });
 
             expect(erInvalidert(nøkkel)).toBe(true);
         }
     );
 
     test('skal invalidere genererte brevbegrunnelser for alle vedtaksperioder når vedtaksperiodene invalideres', async () => {
-        const brevbegrunnelser = queryKeys.genererteBrevbegrunnelser(behandlingId, vedtaksperiodeId);
-        const andreBrevbegrunnelser = queryKeys.genererteBrevbegrunnelser(behandlingId, annenVedtaksperiodeId);
+        const brevbegrunnelser = queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, vedtaksperiodeId);
+        const andreBrevbegrunnelser = queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, annenVedtaksperiodeId);
         leggTilQueries(
-            queryKeys.behandling(behandlingId),
-            queryKeys.vedtaksperioder(behandlingId),
+            queryKeys.behandling(BEHANDLING_ID),
+            queryKeys.vedtaksperioder(BEHANDLING_ID),
             brevbegrunnelser,
             andreBrevbegrunnelser
         );
 
-        await queryClient.invalidateQueries({ queryKey: queryKeys.vedtaksperioder(behandlingId) });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.vedtaksperioder(BEHANDLING_ID) });
 
         expect(erInvalidert(brevbegrunnelser)).toBe(true);
         expect(erInvalidert(andreBrevbegrunnelser)).toBe(true);
-        expect(erInvalidert(queryKeys.behandling(behandlingId))).toBe(false);
+        expect(erInvalidert(queryKeys.behandling(BEHANDLING_ID))).toBe(false);
     });
 
     test('skal kun invalidere genererte brevbegrunnelser for én vedtaksperiode', async () => {
-        const brevbegrunnelser = queryKeys.genererteBrevbegrunnelser(behandlingId, vedtaksperiodeId);
-        const andreBrevbegrunnelser = queryKeys.genererteBrevbegrunnelser(behandlingId, annenVedtaksperiodeId);
+        const brevbegrunnelser = queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, vedtaksperiodeId);
+        const andreBrevbegrunnelser = queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, annenVedtaksperiodeId);
         leggTilQueries(
-            queryKeys.behandling(behandlingId),
-            queryKeys.vedtaksperioder(behandlingId),
+            queryKeys.behandling(BEHANDLING_ID),
+            queryKeys.vedtaksperioder(BEHANDLING_ID),
             brevbegrunnelser,
             andreBrevbegrunnelser
         );
@@ -139,12 +136,12 @@ describe('queryKeys', () => {
 
         expect(erInvalidert(brevbegrunnelser)).toBe(true);
         expect(erInvalidert(andreBrevbegrunnelser)).toBe(false);
-        expect(erInvalidert(queryKeys.vedtaksperioder(behandlingId))).toBe(false);
-        expect(erInvalidert(queryKeys.behandling(behandlingId))).toBe(false);
+        expect(erInvalidert(queryKeys.vedtaksperioder(BEHANDLING_ID))).toBe(false);
+        expect(erInvalidert(queryKeys.behandling(BEHANDLING_ID))).toBe(false);
     });
 
     test('skal ikke invalidere forelder når en underliggende nøkkel invalideres', async () => {
-        leggTilQueries(queryKeys.person(ident), queryKeys.fagsak(FAGSAK_ID), queryKeys.behandling(behandlingId));
+        leggTilQueries(queryKeys.person(ident), queryKeys.fagsak(FAGSAK_ID), queryKeys.behandling(BEHANDLING_ID));
 
         await queryClient.invalidateQueries({ queryKey: personnøkler.fagsaker });
         await queryClient.invalidateQueries({ queryKey: fagsaknøkler.klagebehandlinger });
@@ -152,18 +149,18 @@ describe('queryKeys', () => {
 
         expect(erInvalidert(queryKeys.person(ident))).toBe(false);
         expect(erInvalidert(queryKeys.fagsak(FAGSAK_ID))).toBe(false);
-        expect(erInvalidert(queryKeys.behandling(behandlingId))).toBe(false);
+        expect(erInvalidert(queryKeys.behandling(BEHANDLING_ID))).toBe(false);
     });
 
     test('skal ikke invalidere nøkler for andre personer, fagsaker eller behandlinger', async () => {
         const annenPersonsFagsaker = queryKeys.fagsaker(annenIdent);
         const annenFagsaksKlagebehandlinger = queryKeys.klagebehandlinger(ANNEN_FAGSAK_ID);
-        const annenBehandlingsSimulering = queryKeys.simulering(annenBehandlingId);
+        const annenBehandlingsSimulering = queryKeys.simulering(ANNEN_BEHANDLING_ID);
         leggTilQueries(annenPersonsFagsaker, annenFagsaksKlagebehandlinger, annenBehandlingsSimulering);
 
         await queryClient.invalidateQueries({ queryKey: queryKeys.person(ident) });
         await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(FAGSAK_ID) });
-        await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(behandlingId) });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(BEHANDLING_ID) });
 
         expect(erInvalidert(annenPersonsFagsaker)).toBe(false);
         expect(erInvalidert(annenFagsaksKlagebehandlinger)).toBe(false);
@@ -175,7 +172,7 @@ describe('queryKeys', () => {
 
         await queryClient.invalidateQueries({ queryKey: queryKeys.person(ident) });
         await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(FAGSAK_ID) });
-        await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(behandlingId) });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(BEHANDLING_ID) });
 
         for (const nøkkel of Object.values(frittståendeNøkler)) {
             expect(erInvalidert(nøkkel)).toBe(false);
@@ -183,14 +180,15 @@ describe('queryKeys', () => {
     });
 
     test('skal gi samme behandlingsnøkkel for behandling som for behandlingId', () => {
-        expect(queryKeys.behandling(lagBehandling({ behandlingId }))).toEqual(queryKeys.behandling(behandlingId));
+        const behandling = lagBehandling();
+        expect(queryKeys.behandling(behandling)).toEqual(queryKeys.behandling(behandling.behandlingId));
     });
 
     test('skal ha unike nøkler', () => {
         const alleNøkler = [
             queryKeys.person(ident),
             queryKeys.fagsak(FAGSAK_ID),
-            queryKeys.behandling(behandlingId),
+            queryKeys.behandling(BEHANDLING_ID),
             ...Object.values(personnøkler),
             ...Object.values(fagsaknøkler),
             ...Object.values(behandlingsnøkler),

@@ -3,7 +3,6 @@ import { type Parameters, useSlettVilkårResultat } from '@hooks/useSlettVilkår
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
 import { type PropsWithChildren, useState } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -12,8 +11,6 @@ import { useSlettVilkårResultatIsPending } from './useSlettVilkårResultatIsPen
 vi.mock('@api/slettVilkårResultat', () => ({
     slettVilkårResultat: vi.fn(),
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 function lagDeferred<T>() {
     let resolve!: (value: T) => void;
@@ -38,8 +35,10 @@ function Wrapper({ children }: PropsWithChildren) {
 
 const VILKÅR_RESULTAT_ID = 456;
 
+const behandling = lagBehandling();
+
 const parameters: Parameters = {
-    behandlingId,
+    behandlingId: behandling.behandlingId,
     vilkårResultatId: VILKÅR_RESULTAT_ID,
     personIdent: '12345678910',
 };
@@ -74,7 +73,7 @@ describe('useSlettVilkårResultatIsPending', () => {
 
         await waitFor(() => expect(result.current.isPending).toBe(true));
 
-        deferred.resolve(lagBehandling());
+        deferred.resolve(behandling);
 
         await waitFor(() => expect(result.current.isPending).toBe(false));
     });
@@ -100,7 +99,7 @@ describe('useSlettVilkårResultatIsPending', () => {
 
         expect(result.current.isPending).toBe(false);
 
-        deferred.resolve(lagBehandling());
+        deferred.resolve(behandling);
 
         await waitFor(() => expect(result.current.slett.isPending).toBe(false));
     });
