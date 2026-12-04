@@ -1,4 +1,5 @@
 import { byggSuksessRessurs } from '@navikt/familie-typer';
+import type { Request as PlaywrightRequest } from '@playwright/test';
 import { VedtakTestdata } from '@testutils/testdata/vedtakTestdata';
 import { BehandlingStatus, BehandlingSteg } from '@typer/behandling';
 import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
@@ -9,7 +10,6 @@ import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
 import { KONTROLLSIDER, kontrollerAlleSider } from '../kontrollsider';
 
-const IVERKSETT_VEDTAK_URL = '/familie-ba-sak/api/behandlinger/1/steg/iverksett-vedtak';
 const KONTROLLERTE_SIDER = KONTROLLSIDER.map(side => side.navn);
 const TOTRINNSKONTROLL = {
     saksbehandler: 'Sak Behandler',
@@ -17,6 +17,11 @@ const TOTRINNSKONTROLL = {
     godkjent: false,
     opprettetTidspunkt: '2026-10-01T10:00:00.000',
 };
+
+function erIverksettVedtakKall(behandlingId: number) {
+    return (request: PlaywrightRequest) =>
+        request.url().endsWith(`/familie-ba-sak/api/behandlinger/${behandlingId}/steg/iverksett-vedtak`);
+}
 
 function lagBehandlingSendtTilBeslutter() {
     return lagBehandlingPåSteg(BehandlingSteg.BESLUTTE_VEDTAK, {
@@ -26,12 +31,15 @@ function lagBehandlingSendtTilBeslutter() {
 
 test.describe('Totrinnskontroll', () => {
     test('skal kreve at beslutter kontrollerer alle steg før vedtaket godkjennes', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter(), {
+        const behandling = lagBehandlingSendtTilBeslutter();
+
+        const behandlingsmock = lagBehandlingsmock(behandling, {
             totrinnskontroll: TOTRINNSKONTROLL,
         });
+
         apiMock.use(innloggetSomBeslutter, ...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
 
         const totrinnskontroll = page
             .locator('form')
@@ -50,9 +58,7 @@ test.describe('Totrinnskontroll', () => {
         await kontrollerAlleSider(page);
         await expect(totrinnskontroll.getByText('Du må kontrollere alle steg i løsningen.')).toBeHidden();
 
-        const iverksettRequest = page.waitForRequest(request =>
-            request.url().endsWith(encodeURI(IVERKSETT_VEDTAK_URL))
-        );
+        const iverksettRequest = page.waitForRequest(erIverksettVedtakKall(behandling.behandlingId));
         await totrinnskontroll.getByRole('button', { name: 'Godkjenn vedtaket' }).click();
 
         expect((await iverksettRequest).postDataJSON()).toEqual({
@@ -66,7 +72,10 @@ test.describe('Totrinnskontroll', () => {
     });
 
     test('skal vise vedtaksdatoen i behandlingskortet når vedtaket er godkjent', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter());
+        const behandling = lagBehandlingSendtTilBeslutter();
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         // Backend setter vedtaksdatoen når beslutter godkjenner vedtaket.
         const vedtakHandler = http.get('/familie-ba-sak/api/vedtak/behandling/:behandlingId', () =>
             HttpResponse.json(
@@ -80,6 +89,7 @@ test.describe('Totrinnskontroll', () => {
                 )
             )
         );
+
         apiMock.use(
             innloggetSomBeslutter,
             vedtakHandler,
@@ -87,7 +97,7 @@ test.describe('Totrinnskontroll', () => {
             ...lagVedtaksperiodemock().handlers
         );
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
         await expect(page.getByText('Ikke satt')).toBeVisible();
         await kontrollerAlleSider(page);
 
@@ -104,12 +114,15 @@ test.describe('Totrinnskontroll', () => {
         page,
         apiMock,
     }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter(), {
+        const behandling = lagBehandlingSendtTilBeslutter();
+
+        const behandlingsmock = lagBehandlingsmock(behandling, {
             totrinnskontroll: TOTRINNSKONTROLL,
         });
+
         apiMock.use(innloggetSomBeslutter, ...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
         await kontrollerAlleSider(page);
 
         const totrinnskontroll = page
@@ -120,9 +133,7 @@ test.describe('Totrinnskontroll', () => {
         await expect(totrinnskontroll.getByText('Du må fylle ut en begrunnelse.')).toBeVisible();
 
         await totrinnskontroll.getByLabel('Begrunnelse').fill('Vilkåret om lovlig opphold må vurderes på nytt.');
-        const iverksettRequest = page.waitForRequest(request =>
-            request.url().endsWith(encodeURI(IVERKSETT_VEDTAK_URL))
-        );
+        const iverksettRequest = page.waitForRequest(erIverksettVedtakKall(behandling.behandlingId));
         await totrinnskontroll.getByRole('button', { name: 'Send til saksbehandler' }).click();
 
         expect((await iverksettRequest).postDataJSON()).toEqual({
@@ -138,12 +149,15 @@ test.describe('Totrinnskontroll', () => {
     });
 
     test('skal bare kunne underkjenne eget vedtak', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingSendtTilBeslutter(), {
+        const behandling = lagBehandlingSendtTilBeslutter();
+
+        const behandlingsmock = lagBehandlingsmock(behandling, {
             totrinnskontroll: TOTRINNSKONTROLL,
         });
+
         apiMock.use(...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
 
         const totrinnskontroll = page
             .locator('form')
@@ -157,9 +171,7 @@ test.describe('Totrinnskontroll', () => {
 
         await totrinnskontroll.getByRole('radio', { name: 'Vurdér på nytt' }).check();
         await totrinnskontroll.getByLabel('Begrunnelse').fill('Jeg har sendt feil vedtak.');
-        const iverksettRequest = page.waitForRequest(request =>
-            request.url().endsWith(encodeURI(IVERKSETT_VEDTAK_URL))
-        );
+        const iverksettRequest = page.waitForRequest(erIverksettVedtakKall(behandling.behandlingId));
         await totrinnskontroll.getByRole('button', { name: 'Underkjenn eget vedtak' }).click();
 
         expect((await iverksettRequest).postDataJSON()).toMatchObject({

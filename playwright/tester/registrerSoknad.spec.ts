@@ -1,5 +1,5 @@
 import { byggFeiletRessurs, byggFunksjonellFeilRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
-import { BehandlingTestdata } from '@testutils/testdata/behandlingTestdata';
+import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { PersonResultatTestdata } from '@testutils/testdata/personResultatTestdata';
 import { PersonTestdata } from '@testutils/testdata/personTestdata';
 import { VedtaksperiodeTestdata } from '@testutils/testdata/vedtaksperiodeTestdata';
@@ -24,7 +24,7 @@ const FJERN_VILKÅR_ADVARSEL =
     '\n01012212345:\n   - Er under 18 år\n   - Bor med søker\n';
 
 function lagBehandlingIVilkårsvurdering(): IBehandling {
-    return BehandlingTestdata.lagBehandling({
+    return lagBehandling({
         steg: BehandlingSteg.VILKÅRSVURDERING,
         personer: [
             PersonTestdata.lagGrunnlagPerson({ personIdent: SØKER_IDENT, navn: 'Test Testersen' }),
@@ -53,6 +53,8 @@ function lagBehandlingIVilkårsvurdering(): IBehandling {
 }
 
 test.describe('Registrer søknad', () => {
+    const behandling = lagBehandlingIVilkårsvurdering();
+
     test.beforeEach(async ({ page, apiMock }) => {
         apiMock.use(
             http.post<never, { ident: string }>('/familie-ba-sak/api/person', async ({ request }) => {
@@ -73,7 +75,7 @@ test.describe('Registrer søknad', () => {
             })
         );
 
-        await page.goto('/fagsak/1/1/registrer-soknad');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/registrer-soknad`);
         await expect(page.getByRole('heading', { name: 'Registrer opplysninger fra søknaden' })).toBeVisible();
     });
 
@@ -85,11 +87,7 @@ test.describe('Registrer søknad', () => {
     });
 
     test('skal registrere søknad med valgt barn og gå videre til vilkårsvurderingen', async ({ page, apiMock }) => {
-        apiMock.use(
-            http.post(REGISTRER_SØKNAD_URL, () =>
-                HttpResponse.json(byggSuksessRessurs(lagBehandlingIVilkårsvurdering()))
-            )
-        );
+        apiMock.use(http.post(REGISTRER_SØKNAD_URL, () => HttpResponse.json(byggSuksessRessurs(behandling))));
 
         await page.getByRole('checkbox', { name: /Barn Testersen/ }).check();
         await page.getByRole('radio', { name: 'Bokmål' }).check();
@@ -104,7 +102,9 @@ test.describe('Registrer søknad', () => {
             },
             bekreftEndringerViaFrontend: false,
         });
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vilkaarsvurdering$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering$`)
+        );
         await expect(page.getByRole('heading', { name: 'Vilkårsvurdering', level: 1 })).toBeVisible();
     });
 
@@ -130,9 +130,7 @@ test.describe('Registrer søknad', () => {
                     ])
                 )
             ),
-            http.post(REGISTRER_SØKNAD_URL, () =>
-                HttpResponse.json(byggSuksessRessurs(lagBehandlingIVilkårsvurdering()))
-            )
+            http.post(REGISTRER_SØKNAD_URL, () => HttpResponse.json(byggSuksessRessurs(behandling)))
         );
         await page.reload();
 
@@ -147,7 +145,9 @@ test.describe('Registrer søknad', () => {
         expect((await registrerRequest).postDataJSON()).toMatchObject({
             søknad: { barnaMedOpplysninger: [{ ident: BARN_IDENT, inkludertISøknaden: false }] },
         });
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vilkaarsvurdering$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering$`)
+        );
     });
 
     test('skal vise feilmelding når utbetalingene på fagsaken ikke kan hentes', async ({ page, apiMock }) => {
@@ -172,7 +172,7 @@ test.describe('Registrer søknad', () => {
                 if (!bekreftEndringerViaFrontend) {
                     return HttpResponse.json(byggFunksjonellFeilRessurs(FJERN_VILKÅR_ADVARSEL));
                 }
-                return HttpResponse.json(byggSuksessRessurs(lagBehandlingIVilkårsvurdering()));
+                return HttpResponse.json(byggSuksessRessurs(behandling));
             })
         );
 
@@ -185,7 +185,9 @@ test.describe('Registrer søknad', () => {
 
         await modal.getByRole('button', { name: 'Ja' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vilkaarsvurdering$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering$`)
+        );
         expect(mottatteBekreftelser).toEqual([false, true]);
     });
 });

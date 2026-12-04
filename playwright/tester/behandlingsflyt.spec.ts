@@ -1,5 +1,5 @@
 import { byggSuksessRessurs } from '@navikt/familie-typer';
-import { FagsakTestdata } from '@testutils/testdata/fagsakTestdata';
+import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { PersonTestdata } from '@testutils/testdata/personTestdata';
 import { BehandlingStatus, BehandlingSteg } from '@typer/behandling';
 import { FagsakStatus } from '@typer/fagsak';
@@ -36,30 +36,33 @@ const søkerMedBarn = http.post<never, { ident: string }>('/familie-ba-sak/api/p
 });
 
 test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ page, apiMock }) => {
-    const behandlingsmock = lagBehandlingsmock(
-        lagBehandlingPåSteg(BehandlingSteg.REGISTRERE_SØKNAD, {
-            personResultater: [],
-            utbetalingsperioder: [],
-            personerMedAndelerTilkjentYtelse: [],
-        }),
-        {
-            fagsak: FagsakTestdata.lagFagsak({ status: FagsakStatus.OPPRETTET, behandlinger: [] }),
-            opprettes: true,
-            etterSteg: {
-                // Forenklet: i backend er bare «under 18 år» og «gift/partnerskap» vurdert etter registrering av
-                // søknaden. Her står bare søkers «bosatt i riket» igjen, så flyten holder seg kort.
-                'registrer-søknad': {
-                    personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
-                },
-                vilkårsvurdering: lagTilkjentYtelse(),
+    const fagsak = lagFagsak({ status: FagsakStatus.OPPRETTET, behandlinger: [] });
+
+    const behandling = lagBehandlingPåSteg(BehandlingSteg.REGISTRERE_SØKNAD, {
+        personResultater: [],
+        utbetalingsperioder: [],
+        personerMedAndelerTilkjentYtelse: [],
+    });
+
+    const behandlingsmock = lagBehandlingsmock(behandling, {
+        fagsak,
+        opprettes: true,
+        etterSteg: {
+            // Forenklet: i backend er bare «under 18 år» og «gift/partnerskap» vurdert etter registrering av
+            // søknaden. Her står bare søkers «bosatt i riket» igjen, så flyten holder seg kort.
+            'registrer-søknad': {
+                personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
             },
-        }
-    );
+            vilkårsvurdering: lagTilkjentYtelse(),
+        },
+    });
+
     const vedtaksperiodemock = lagVedtaksperiodemock();
+
     apiMock.use(søkerMedBarn, ...behandlingsmock.handlers, ...vedtaksperiodemock.handlers);
 
     await test.step('Opprett førstegangsbehandling', async () => {
-        await page.goto('/fagsak/1/saksoversikt');
+        await page.goto(`/fagsak/${fagsak.id}/saksoversikt`);
         await page.getByRole('button', { name: 'Meny' }).click();
         await page.getByRole('menuitem', { name: 'Opprett behandling' }).click();
 
@@ -69,7 +72,9 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
         await modal.getByLabel('Søknad mottatt dato').fill(format(new Date(), 'dd.MM.yyyy'));
         await modal.getByRole('button', { name: 'Bekreft' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/registrer-soknad$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/registrer-soknad$`)
+        );
     });
 
     await test.step('Registrer søknad', async () => {
@@ -77,7 +82,9 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
         await page.getByRole('radio', { name: 'Bokmål' }).check();
         await page.getByRole('button', { name: 'Bekreft og fortsett' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vilkaarsvurdering$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering$`)
+        );
     });
 
     await test.step('Vurder vilkår', async () => {
@@ -89,21 +96,25 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
 
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/tilkjent-ytelse$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse$`)
+        );
     });
 
     await test.step('Kontroller behandlingsresultat', async () => {
         await expect(page.getByText(/^2\s012 kr$/)).toHaveCount(2);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/simulering$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering$`)
+        );
     });
 
     await test.step('Kontroller simulering', async () => {
         await expect(page.getByText('Det er ingen etterbetaling, feilutbetaling eller neste utbetaling')).toBeVisible();
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vedtak$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak$`));
     });
 
     await test.step('Begrunn vedtaket og send det til godkjenning', async () => {
@@ -120,7 +131,8 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
 
     await test.step('Beslutter kontrollerer og godkjenner vedtaket', async () => {
         apiMock.use(innloggetSomBeslutter);
-        await page.goto('/fagsak/1/1/vedtak');
+
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
 
         const totrinnskontroll = page
             .locator('form')
