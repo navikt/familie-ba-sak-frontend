@@ -1,14 +1,12 @@
 import { slettRefusjonEøs } from '@api/slettRefusjonEøs';
 import { useSlettRefusjonEøs } from '@hooks/useSlettRefusjonEøs';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagRefusjonEøs } from '@testutils/testdata/refusjonEøsTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/slettRefusjonEøs');
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -16,7 +14,7 @@ afterEach(() => {
 
 const refusjonEøsPerioder = [lagRefusjonEøs()];
 
-const parameters = { behandlingId, refusjonEøsId: 5 };
+const parameters = { behandlingId: BEHANDLING_ID, refusjonEøsId: 5 };
 
 describe('useSlettRefusjonEøs', () => {
     test('skal kalle slettRefusjonEøs med riktige parametere', async () => {
@@ -30,7 +28,7 @@ describe('useSlettRefusjonEøs', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(slettRefusjonEøs).toHaveBeenCalledWith(behandlingId, 5);
+        expect(slettRefusjonEøs).toHaveBeenCalledWith(BEHANDLING_ID, 5);
         expect(result.current.data).toEqual(refusjonEøsPerioder);
     });
 

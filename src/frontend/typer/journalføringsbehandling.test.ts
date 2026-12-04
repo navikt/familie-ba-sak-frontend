@@ -1,4 +1,4 @@
-import { BehandlingId } from '@typer/behandling';
+import { lagVisningBehandling } from '../testutils/testdata/behandlingTestdata';
 import { KlageTestdata } from '../testutils/testdata/klageTestdata';
 import { BehandlingStatus, Behandlingstype, BehandlingÅrsak, behandlingÅrsak } from './behandling';
 import { BehandlingKategori, BehandlingUnderkategori } from './behandlingstema';
@@ -8,8 +8,6 @@ import {
     opprettJournalføringsbehandlingFraKlagebehandling,
 } from './journalføringsbehandling';
 import { Klagebehandlingstype, KlageStatus, KlageÅrsak } from './klage';
-
-const behandlingId = BehandlingId.fra(123);
 
 describe('Journalføringsbehandling', () => {
     describe('FinnVisningstekstForJournalføringsbehandlingsårsak', () => {
@@ -73,16 +71,7 @@ describe('Journalføringsbehandling', () => {
 
         test('skal opprette journalføringsbehandling fra barnetrygdbehandling hvor behandlingsiden er et number', () => {
             // Arrange
-            const barnetrygdbehandling = {
-                aktiv: true,
-                behandlingId,
-                opprettetTidspunkt: '2015-03-06',
-                aktivertTidspunkt: '2015-03-06',
-                status: BehandlingStatus.UTREDES,
-                type: Behandlingstype.FØRSTEGANGSBEHANDLING,
-                kategori: BehandlingKategori.NASJONAL,
-                underkategori: BehandlingUnderkategori.ORDINÆR,
-            };
+            const barnetrygdbehandling = lagVisningBehandling();
 
             // Act
             const journalføringsbehandling =

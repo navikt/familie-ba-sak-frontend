@@ -11,7 +11,6 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagKorrigertVedtak } from '@testutils/testdata/korrigertVedtakTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import type { IRestKorrigertVedtak } from '@typer/vedtak';
 import { delay, HttpResponse, http } from 'msw';
 import { type PropsWithChildren, useState } from 'react';
@@ -24,7 +23,8 @@ import { KorrigerVedtakModal } from './KorrigerVedtakModal';
 
 const KORRIGERT_VEDTAK_URL = '/familie-ba-sak/api/korrigertvedtak/behandling/:behandlingId';
 
-const behandlingId = BehandlingId.fra(1);
+const fagsak = lagFagsak();
+const behandling = lagBehandling();
 
 const korrigertVedtak = lagKorrigertVedtak({ vedtaksdato: '2024-02-01', begrunnelse: 'Feil i tidligere vedtak' });
 
@@ -39,8 +39,8 @@ interface Props extends PropsWithChildren {
 function Wrapper({ queryClient, children }: Props) {
     return (
         <TestProviders queryClient={queryClient}>
-            <FagsakProvider fagsak={lagFagsak()}>
-                <BehandlingProvider behandling={lagBehandling({ behandlingId })}>{children}</BehandlingProvider>
+            <FagsakProvider fagsak={fagsak}>
+                <BehandlingProvider behandling={behandling}>{children}</BehandlingProvider>
             </FagsakProvider>
         </TestProviders>
     );
@@ -67,7 +67,7 @@ function Vedtaksside() {
 
 function renderVedtaksside() {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
+    queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
     const result = render(
         <VedtakContainer>
             <Vedtaksside />
@@ -77,7 +77,7 @@ function renderVedtaksside() {
         }
     );
     const erHistorikkinnslagInvalidert = () =>
-        queryClient.getQueryState(queryKeys.historikkinnslag(behandlingId))?.isInvalidated;
+        queryClient.getQueryState(queryKeys.historikkinnslag(behandling.behandlingId))?.isInvalidated;
     return { ...result, erHistorikkinnslagInvalidert };
 }
 
@@ -122,7 +122,7 @@ describe('KorrigerVedtak', () => {
         expect(await screen.findByText('Vedtaket er korrigert etter § 35')).toBeInTheDocument();
         expect(screen.queryByRole('textbox', { name: 'Vedtaksdato' })).not.toBeInTheDocument();
         expect(korrigerForespørsel).toHaveBeenCalledExactlyOnceWith({
-            params: { behandlingId: '1' },
+            params: { behandlingId: String(behandling.behandlingId) },
             body: { vedtaksdato: '2024-02-01', begrunnelse: 'Feil i tidligere vedtak' },
         });
         expect(erHistorikkinnslagInvalidert()).toBe(true);
@@ -145,7 +145,7 @@ describe('KorrigerVedtak', () => {
 
         await waitFor(() => expect(screen.queryByText('Vedtaket er korrigert etter § 35')).not.toBeInTheDocument());
         expect(screen.queryByRole('textbox', { name: 'Vedtaksdato' })).not.toBeInTheDocument();
-        expect(angreForespørsel).toHaveBeenCalledExactlyOnceWith({ behandlingId: '1' });
+        expect(angreForespørsel).toHaveBeenCalledExactlyOnceWith({ behandlingId: String(behandling.behandlingId) });
         expect(erHistorikkinnslagInvalidert()).toBe(true);
     });
 

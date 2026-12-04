@@ -6,9 +6,9 @@ import { byggSuksessRessurs } from '@navikt/familie-typer';
 import type { QueryClient } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { Brevmottakertype } from '@typer/brevmottaker';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -18,7 +18,6 @@ import { useBrevmottakerFormBehandling } from './useBrevmottakerFormBehandling';
 
 vi.mock('@hooks/useBehandlingId');
 
-const behandlingId = BehandlingId.fra(42);
 const OPPRETT_BREVMOTTAKER_URL = '/familie-ba-sak/api/brevmottaker/:behandlingId';
 const oppdaterteBrevmottakere = [lagBrevmottakerBehandling()];
 const settToast = vi.fn();
@@ -42,7 +41,7 @@ describe('useBrevmottakerFormBehandling', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         queryClient = lagTestQueryClient();
-        vi.mocked(useBehandlingId).mockReturnValue(behandlingId);
+        vi.mocked(useBehandlingId).mockReturnValue(BEHANDLING_ID);
         vi.spyOn(ToastContext, 'useToastContext').mockReturnValue({
             settToast,
             settToasts: vi.fn(),
@@ -59,7 +58,7 @@ describe('useBrevmottakerFormBehandling', () => {
         const onSubmitSuccess = vi.fn();
         const forespørsel = vi.fn();
 
-        queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
+        queryClient.setQueryData(queryKeys.historikkinnslag(BEHANDLING_ID), []);
 
         server.use(
             http.post(OPPRETT_BREVMOTTAKER_URL, async ({ params, request }) => {
@@ -81,7 +80,7 @@ describe('useBrevmottakerFormBehandling', () => {
 
         // Assert
         expect(forespørsel).toHaveBeenCalledExactlyOnceWith({
-            params: { behandlingId: '42' },
+            params: { behandlingId: String(BEHANDLING_ID) },
             body: {
                 type: Brevmottakertype.VERGE,
                 navn: 'Vera Verge',
@@ -91,8 +90,8 @@ describe('useBrevmottakerFormBehandling', () => {
                 landkode: 'NO',
             },
         });
-        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toEqual(oppdaterteBrevmottakere);
-        expect(queryClient.getQueryState(queryKeys.historikkinnslag(behandlingId))?.isInvalidated).toBe(true);
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toEqual(oppdaterteBrevmottakere);
+        expect(queryClient.getQueryState(queryKeys.historikkinnslag(BEHANDLING_ID))?.isInvalidated).toBe(true);
         expect(settToast).toHaveBeenCalledWith(ToastTyper.BREVMOTTAKER_LAGRET, {
             alertType: AlertType.SUCCESS,
             tekst: 'Brevmottaker ble lagret',
@@ -108,7 +107,7 @@ describe('useBrevmottakerFormBehandling', () => {
         const utdaterteBrevmottakere = [lagBrevmottakerBehandling({ id: 1, navn: 'Utdatert Verge' })];
 
         void queryClient.prefetchQuery({
-            queryKey: queryKeys.brevmottakere(behandlingId),
+            queryKey: queryKeys.brevmottakere(BEHANDLING_ID),
             queryFn: () =>
                 new Promise(resolve => {
                     fullførHenting = () => resolve(utdaterteBrevmottakere);
@@ -129,7 +128,7 @@ describe('useBrevmottakerFormBehandling', () => {
         await act(async () => fullførHenting());
 
         // Assert
-        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toEqual(oppdaterteBrevmottakere);
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toEqual(oppdaterteBrevmottakere);
     });
 
     test('skal vise feilmelding uten å oppdatere brevmottakerne når lagring feiler', async () => {
@@ -159,7 +158,7 @@ describe('useBrevmottakerFormBehandling', () => {
 
         // Assert
         expect(result.current.rootFeilmelding).toBe('Brevmottakeren kunne ikke lagres.');
-        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toBeUndefined();
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toBeUndefined();
         expect(settToast).not.toHaveBeenCalled();
         expect(onSubmitSuccess).not.toHaveBeenCalled();
     });

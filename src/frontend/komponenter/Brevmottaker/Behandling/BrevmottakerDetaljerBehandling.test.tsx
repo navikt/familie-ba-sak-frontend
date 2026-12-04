@@ -7,9 +7,9 @@ import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { QueryClient } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import type { BrevmottakerBehandling } from '@typer/brevmottaker';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -18,7 +18,6 @@ import { BrevmottakerDetaljerBehandling } from './BrevmottakerDetaljerBehandling
 vi.mock('@hooks/useErLesevisning');
 vi.mock('@hooks/useBehandlingId');
 
-const behandlingId = BehandlingId.fra(42);
 const SLETT_BREVMOTTAKER_URL = '/familie-ba-sak/api/brevmottaker/:behandlingId/:brevmottakerId';
 const brevmottaker = lagBrevmottakerBehandling({ id: 7 });
 const oppdaterteBrevmottakere: BrevmottakerBehandling[] = [];
@@ -30,7 +29,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
         vi.clearAllMocks();
         queryClient = new QueryClient();
         vi.mocked(useErLesevisning).mockReturnValue(false);
-        vi.mocked(useBehandlingId).mockReturnValue(behandlingId);
+        vi.mocked(useBehandlingId).mockReturnValue(BEHANDLING_ID);
         vi.spyOn(ToastContext, 'useToastContext').mockReturnValue({
             settToast,
             settToasts: vi.fn(),
@@ -59,7 +58,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
         // Arrange
         const slettForespørsel = vi.fn();
 
-        queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
+        queryClient.setQueryData(queryKeys.historikkinnslag(BEHANDLING_ID), []);
 
         server.use(
             http.delete(SLETT_BREVMOTTAKER_URL, ({ params }) => {
@@ -77,15 +76,15 @@ describe('BrevmottakerDetaljerBehandling', () => {
 
         // Assert
         await waitFor(() => {
-            expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toEqual(oppdaterteBrevmottakere);
+            expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toEqual(oppdaterteBrevmottakere);
             expect(settToast).toHaveBeenCalledWith(ToastTyper.BREVMOTTAKER_FJERNET, {
                 alertType: AlertType.SUCCESS,
                 tekst: 'Brevmottaker fjernet',
             });
         });
-        expect(queryClient.getQueryState(queryKeys.historikkinnslag(behandlingId))?.isInvalidated).toBe(true);
+        expect(queryClient.getQueryState(queryKeys.historikkinnslag(BEHANDLING_ID))?.isInvalidated).toBe(true);
         expect(slettForespørsel).toHaveBeenCalledExactlyOnceWith({
-            behandlingId: '42',
+            behandlingId: String(BEHANDLING_ID),
             brevmottakerId: '7',
         });
     });
@@ -95,7 +94,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
         let fullførHenting: () => void = () => {};
 
         void queryClient.prefetchQuery({
-            queryKey: queryKeys.brevmottakere(behandlingId),
+            queryKey: queryKeys.brevmottakere(BEHANDLING_ID),
             queryFn: () =>
                 new Promise(resolve => {
                     fullførHenting = () => resolve([brevmottaker]);
@@ -120,7 +119,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
         await new Promise(resolve => setTimeout(resolve, 0));
 
         // Assert
-        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toEqual(oppdaterteBrevmottakere);
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toEqual(oppdaterteBrevmottakere);
     });
 
     test('skal deaktivere fjern-knappen mens brevmottakeren slettes', async () => {
@@ -148,14 +147,14 @@ describe('BrevmottakerDetaljerBehandling', () => {
         try {
             await user.click(fjernKnapp);
             await waitFor(() => expect(fjernKnapp).toBeDisabled());
-            expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toBeUndefined();
+            expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toBeUndefined();
             expect(settToast).not.toHaveBeenCalled();
         } finally {
             fullførForespørsel();
         }
 
         await waitFor(() => expect(fjernKnapp).toBeEnabled());
-        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toEqual(oppdaterteBrevmottakere);
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toEqual(oppdaterteBrevmottakere);
     });
 
     test('skal vise feil uten å oppdatere brevmottakerne eller vise en suksessmelding når sletting feiler', async () => {
@@ -180,7 +179,7 @@ describe('BrevmottakerDetaljerBehandling', () => {
         // Assert
         expect(await screen.findByText('Brevmottakeren kunne ikke fjernes.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Fjern fullmektig' })).toBeEnabled();
-        expect(queryClient.getQueryData(queryKeys.brevmottakere(behandlingId))).toBeUndefined();
+        expect(queryClient.getQueryData(queryKeys.brevmottakere(BEHANDLING_ID))).toBeUndefined();
         expect(settToast).not.toHaveBeenCalled();
     });
 });

@@ -1,14 +1,12 @@
 import { type OppdaterFeilutbetaltValutaPayload, oppdaterFeilutbetaltValuta } from '@api/oppdaterFeilutbetaltValuta';
 import { useOppdaterFeilutbetaltValuta } from '@hooks/useOppdaterFeilutbetaltValuta';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagFeilutbetaltValuta } from '@testutils/testdata/feilutbetaltValutaTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/oppdaterFeilutbetaltValuta');
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -22,7 +20,7 @@ const payload: OppdaterFeilutbetaltValutaPayload = {
     feilutbetaltBeløp: 1000,
 };
 
-const parameters = { behandlingId, feilutbetaltValutaId: 5, payload };
+const parameters = { behandlingId: BEHANDLING_ID, feilutbetaltValutaId: 5, payload };
 
 describe('useOppdaterFeilutbetaltValuta', () => {
     test('skal kalle oppdaterFeilutbetaltValuta med riktige parametere', async () => {
@@ -36,7 +34,7 @@ describe('useOppdaterFeilutbetaltValuta', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(oppdaterFeilutbetaltValuta).toHaveBeenCalledWith(behandlingId, 5, payload);
+        expect(oppdaterFeilutbetaltValuta).toHaveBeenCalledWith(BEHANDLING_ID, 5, payload);
         expect(result.current.data).toEqual(feilutbetaltValutaPerioder);
     });
 

@@ -4,12 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
 import { lagVedtaksperiodeMedBegrunnelser } from '@testutils/testdata/vedtaksperiodeTestdata';
-import { BehandlingId, Behandlingstype, BehandlingÅrsak } from '@typer/behandling';
+import { Behandlingstype, BehandlingÅrsak } from '@typer/behandling';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TilGodkjenning } from './TilGodkjenning';
-
-const behandlingId = BehandlingId.fra(2);
 
 const {
     useBehandlingMock,
@@ -246,6 +244,8 @@ describe('TilGodkjenning', () => {
 
     test('skal kalle onSuccess-callback som invaliderer query, setter behandling og åpner modal', async () => {
         // Arrange
+        const oppdatertBehandling = lagBehandling({ behandlingId: defaultBehandling.behandlingId });
+
         let onSuccessCallback: ((behandling: unknown) => Promise<void>) | undefined;
         useSendVedtakTilBeslutterMock.mockImplementation(({ onSuccess }) => {
             onSuccessCallback = onSuccess;
@@ -253,20 +253,26 @@ describe('TilGodkjenning', () => {
         });
 
         render(<TilGodkjenning settFeilmelding={settFeilmeldingMock} />);
-        const oppdatertBehandling = lagBehandling({ behandlingId });
 
         // Act
         await onSuccessCallback?.(oppdatertBehandling);
 
         // Assert
         expect(invalidateQueriesMock).toHaveBeenCalled();
-        expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: queryKeys.vedtak(behandlingId) });
-        expect(setQueryDataMock).toHaveBeenCalledWith(queryKeys.behandling(behandlingId), oppdatertBehandling);
+        expect(invalidateQueriesMock).toHaveBeenCalledWith({
+            queryKey: queryKeys.vedtak(oppdatertBehandling.behandlingId),
+        });
+        expect(setQueryDataMock).toHaveBeenCalledWith(
+            queryKeys.behandling(oppdatertBehandling.behandlingId),
+            oppdatertBehandling
+        );
         expect(åpneModalMock).toHaveBeenCalled();
     });
 
     test('skal invalidere totrinnskontrollen når vedtaket er sendt til beslutter', async () => {
         // Arrange
+        const oppdatertBehandling = lagBehandling({ behandlingId: defaultBehandling.behandlingId });
+
         let onSuccessCallback: ((behandling: unknown) => Promise<void>) | undefined;
         useSendVedtakTilBeslutterMock.mockImplementation(({ onSuccess }) => {
             onSuccessCallback = onSuccess;
@@ -276,10 +282,12 @@ describe('TilGodkjenning', () => {
         render(<TilGodkjenning settFeilmelding={settFeilmeldingMock} />);
 
         // Act
-        await onSuccessCallback?.(lagBehandling({ behandlingId }));
+        await onSuccessCallback?.(oppdatertBehandling);
 
         // Assert
-        expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: queryKeys.totrinnskontroll(behandlingId) });
+        expect(invalidateQueriesMock).toHaveBeenCalledWith({
+            queryKey: queryKeys.totrinnskontroll(oppdatertBehandling.behandlingId),
+        });
     });
 
     test('skal kalle settFeilmelding med feilmelding fra onError-callback', () => {

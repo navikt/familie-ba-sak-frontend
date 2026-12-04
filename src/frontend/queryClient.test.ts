@@ -1,17 +1,15 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
-import { BehandlingId } from '@typer/behandling';
-import { FagsakId } from '@typer/fagsak';
+import { ANNEN_BEHANDLING_ID, BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { ANNEN_FAGSAK_ID, FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { queryClient as appQueryClient, registrerQueryClientLyttere } from './queryClient';
 
-const behandlingId = BehandlingId.fra(1);
-const annenBehandlingId = BehandlingId.fra(2);
-const fagsakId = FagsakId.fra(10);
-const annenFagsakId = FagsakId.fra(20);
+const fagsak = lagFagsak({ id: FAGSAK_ID });
+const annenFagsak = lagFagsak({ id: ANNEN_FAGSAK_ID });
+const behandling = lagBehandling({ behandlingId: BEHANDLING_ID, fagsakId: fagsak.id });
+const annenBehandling = lagBehandling({ behandlingId: ANNEN_BEHANDLING_ID, fagsakId: annenFagsak.id });
 
 describe('queryClient', () => {
     describe('registrerQueryClientLyttere', () => {
@@ -23,78 +21,82 @@ describe('queryClient', () => {
 
         beforeEach(() => {
             queryClient = new QueryClient();
-            queryClient.setQueryData(queryKeys.fagsak(fagsakId), lagFagsak({ id: fagsakId }));
-            queryClient.setQueryData(queryKeys.fagsak(annenFagsakId), lagFagsak({ id: annenFagsakId }));
-            queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
-            queryClient.setQueryData(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId), []);
-            queryClient.setQueryData(queryKeys.historikkinnslag(annenBehandlingId), []);
+            queryClient.setQueryData(queryKeys.fagsak(fagsak.id), fagsak);
+            queryClient.setQueryData(queryKeys.fagsak(annenFagsak.id), annenFagsak);
+            queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
+            queryClient.setQueryData(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId), []);
+            queryClient.setQueryData(queryKeys.historikkinnslag(annenBehandling.behandlingId), []);
             registrerQueryClientLyttere(queryClient);
         });
 
         test('skal ikke invalidere noe ved første innlasting av behandlingen', async () => {
             await queryClient.query({
-                queryKey: queryKeys.behandling(behandlingId),
-                queryFn: () => Promise.resolve(lagBehandling({ behandlingId, fagsakId })),
+                queryKey: queryKeys.behandling(behandling.behandlingId),
+                queryFn: () => Promise.resolve(behandling),
             });
 
-            expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(false);
-            expect(erInvalidert(queryKeys.historikkinnslag(behandlingId))).toBe(false);
-            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(false);
+            expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(false);
+            expect(erInvalidert(queryKeys.historikkinnslag(behandling.behandlingId))).toBe(false);
+            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(
+                false
+            );
         });
 
         test('skal invalidere avhengige queries når behandlingen oppdateres med setQueryData', () => {
-            queryClient.setQueryData(queryKeys.behandling(behandlingId), lagBehandling({ behandlingId, fagsakId }));
-            queryClient.setQueryData(queryKeys.behandling(behandlingId), lagBehandling({ behandlingId, fagsakId }));
+            queryClient.setQueryData(queryKeys.behandling(behandling.behandlingId), behandling);
+            queryClient.setQueryData(queryKeys.behandling(behandling.behandlingId), behandling);
 
-            expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(true);
-            expect(erInvalidert(queryKeys.historikkinnslag(behandlingId))).toBe(true);
-            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(true);
-            expect(erInvalidert(queryKeys.behandling(behandlingId))).toBe(false);
+            expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(true);
+            expect(erInvalidert(queryKeys.historikkinnslag(behandling.behandlingId))).toBe(true);
+            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(true);
+            expect(erInvalidert(queryKeys.behandling(behandling.behandlingId))).toBe(false);
         });
 
         test('skal invalidere ved mutasjonssvar etter at behandlingen er fjernet fra cachen', async () => {
             await queryClient.query({
-                queryKey: queryKeys.behandling(behandlingId),
-                queryFn: () => Promise.resolve(lagBehandling({ behandlingId, fagsakId })),
+                queryKey: queryKeys.behandling(behandling.behandlingId),
+                queryFn: () => Promise.resolve(behandling),
             });
-            queryClient.removeQueries({ queryKey: queryKeys.behandling(behandlingId), exact: true });
+            queryClient.removeQueries({ queryKey: queryKeys.behandling(behandling.behandlingId), exact: true });
 
-            queryClient.setQueryData(queryKeys.behandling(behandlingId), lagBehandling({ behandlingId, fagsakId }));
+            queryClient.setQueryData(queryKeys.behandling(behandling.behandlingId), behandling);
 
-            expect(queryClient.getQueryState(queryKeys.behandling(behandlingId))?.dataUpdateCount).toBe(1);
-            expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(true);
-            expect(erInvalidert(queryKeys.historikkinnslag(behandlingId))).toBe(true);
-            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(true);
+            expect(queryClient.getQueryState(queryKeys.behandling(behandling.behandlingId))?.dataUpdateCount).toBe(1);
+            expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(true);
+            expect(erInvalidert(queryKeys.historikkinnslag(behandling.behandlingId))).toBe(true);
+            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(true);
         });
 
         test('skal invalidere avhengige queries når behandlingen hentes på nytt', async () => {
-            const queryFn = vi.fn().mockResolvedValue(lagBehandling({ behandlingId, fagsakId }));
-            await queryClient.query({ queryKey: queryKeys.behandling(behandlingId), queryFn });
-            expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(false);
+            const queryFn = vi.fn().mockResolvedValue(behandling);
+            await queryClient.query({ queryKey: queryKeys.behandling(behandling.behandlingId), queryFn });
+            expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(false);
 
-            await queryClient.query({ queryKey: queryKeys.behandling(behandlingId), queryFn, staleTime: 0 });
+            await queryClient.query({ queryKey: queryKeys.behandling(behandling.behandlingId), queryFn, staleTime: 0 });
 
             expect(queryFn).toHaveBeenCalledTimes(2);
-            expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(true);
-            expect(erInvalidert(queryKeys.historikkinnslag(behandlingId))).toBe(true);
-            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(true);
-            expect(erInvalidert(queryKeys.behandling(behandlingId))).toBe(false);
+            expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(true);
+            expect(erInvalidert(queryKeys.historikkinnslag(behandling.behandlingId))).toBe(true);
+            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(true);
+            expect(erInvalidert(queryKeys.behandling(behandling.behandlingId))).toBe(false);
         });
 
         test('skal ikke invalidere queries for andre fagsaker eller behandlinger', () => {
-            queryClient.setQueryData(queryKeys.behandling(behandlingId), lagBehandling({ behandlingId, fagsakId }));
-            queryClient.setQueryData(queryKeys.behandling(behandlingId), lagBehandling({ behandlingId, fagsakId }));
+            queryClient.setQueryData(queryKeys.behandling(behandling.behandlingId), behandling);
+            queryClient.setQueryData(queryKeys.behandling(behandling.behandlingId), behandling);
 
-            expect(erInvalidert(queryKeys.fagsak(annenFagsakId))).toBe(false);
-            expect(erInvalidert(queryKeys.historikkinnslag(annenBehandlingId))).toBe(false);
+            expect(erInvalidert(queryKeys.fagsak(annenFagsak.id))).toBe(false);
+            expect(erInvalidert(queryKeys.historikkinnslag(annenBehandling.behandlingId))).toBe(false);
         });
 
         test('skal ikke reagere på oppdateringer av underliggende behandlingsnøkler', () => {
-            queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
-            queryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
+            queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
+            queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
 
-            expect(erInvalidert(queryKeys.fagsak(fagsakId))).toBe(false);
-            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandlingId))).toBe(false);
+            expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(false);
+            expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(
+                false
+            );
         });
     });
 
@@ -104,11 +106,13 @@ describe('queryClient', () => {
         });
 
         test('skal ha registrert lytterne', () => {
-            appQueryClient.setQueryData(queryKeys.historikkinnslag(behandlingId), []);
-            appQueryClient.setQueryData(queryKeys.behandling(behandlingId), lagBehandling({ behandlingId, fagsakId }));
-            appQueryClient.setQueryData(queryKeys.behandling(behandlingId), lagBehandling({ behandlingId, fagsakId }));
+            appQueryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
+            appQueryClient.setQueryData(queryKeys.behandling(behandling.behandlingId), behandling);
+            appQueryClient.setQueryData(queryKeys.behandling(behandling.behandlingId), behandling);
 
-            expect(appQueryClient.getQueryState(queryKeys.historikkinnslag(behandlingId))?.isInvalidated).toBe(true);
+            expect(
+                appQueryClient.getQueryState(queryKeys.historikkinnslag(behandling.behandlingId))?.isInvalidated
+            ).toBe(true);
         });
     });
 });

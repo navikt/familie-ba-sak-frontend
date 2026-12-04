@@ -1,7 +1,8 @@
 import type { kjønnType } from '@navikt/familie-typer';
-
-import type { Målform } from './søknad';
-import type { Avvisningskode } from './tilgang';
+import type { Målform } from '@typer/søknad';
+import type { Avvisningskode } from '@typer/tilgang';
+import { isoStringTilDate } from '@utils/dato';
+import { compareDesc } from 'date-fns';
 
 export enum PersonType {
     SØKER = 'SØKER',
@@ -118,3 +119,10 @@ export const adressebeskyttelsestyper: Record<Adressebeskyttelsegradering, strin
     FORTROLIG: 'fortrolig',
     UGRADERT: 'ugradert',
 };
+
+export function sorterPersoner(personA: IGrunnlagPerson, personB: IGrunnlagPerson) {
+    const datoA = isoStringTilDate(personA.fødselsdato);
+    const datoB = isoStringTilDate(personB.fødselsdato);
+
+    return compareDesc(datoA, datoB) || personA.personIdent.localeCompare(personB.personIdent);
+}

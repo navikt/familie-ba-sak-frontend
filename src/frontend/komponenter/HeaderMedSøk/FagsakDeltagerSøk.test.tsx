@@ -3,13 +3,11 @@ import { ModalType } from '@context/ModalContext';
 import { useModal } from '@hooks/useModal';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { Adressebeskyttelsegradering } from '@navikt/familie-typer';
+import { lagFagsakDeltager } from '@testutils/testdata/fagsakDeltagerTestdata';
 import { render } from '@testutils/testrender';
 import generator from '@testutils/testverktøy/fnr/fnr-generator';
-import type { NoBrand } from '@typer/brand';
-import { FagsakId } from '@typer/fagsak';
-import { FagsakDeltagerRolle, type IFagsakDeltager } from '@typer/fagsakdeltager';
 import { Avvisningskode } from '@typer/tilgang';
-import { Route, Routes } from 'react-router';
+import { Route, Routes, useParams } from 'react-router';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { FagsakDeltagerSøk } from './FagsakDeltagerSøk';
@@ -23,22 +21,14 @@ afterEach(() => {
 
 const gyldigFnr = generator(new Date('2020-02-10')).next().value as string;
 
-function lagFagsakDeltager(fagsakDeltager: Partial<NoBrand<IFagsakDeltager>> = {}): IFagsakDeltager {
-    const { fagsakId = 'fagsakId' in fagsakDeltager ? undefined : 1, ...resten } = fagsakDeltager;
-    return {
-        navn: 'Søker Søkersen',
-        ident: gyldigFnr,
-        rolle: FagsakDeltagerRolle.Forelder,
-        harTilgang: true,
-        erEgenAnsatt: false,
-        ...resten,
-        fagsakId: fagsakId === undefined ? undefined : FagsakId.fra(fagsakId),
-    };
-}
-
 function OpprettFagsakModalStatus() {
     const { erModalÅpen, args } = useModal(ModalType.OPPRETT_FAGSAK);
     return erModalÅpen ? <p>Opprett fagsak for {args?.ident}</p> : null;
+}
+
+function Saksoversikt() {
+    const { fagsakId } = useParams();
+    return <p>Saksoversikt for fagsak {fagsakId}</p>;
 }
 
 function FagsakDeltagerSøkMedRuter() {
@@ -53,7 +43,7 @@ function FagsakDeltagerSøkMedRuter() {
                     </>
                 }
             />
-            <Route path={'/fagsak/:fagsakId/saksoversikt'} element={<p>Saksoversikt</p>} />
+            <Route path={'/fagsak/:fagsakId/saksoversikt'} element={<Saksoversikt />} />
         </Routes>
     );
 }
@@ -68,7 +58,7 @@ describe('FagsakDeltagerSøk', () => {
         await user.type(screen.getByRole('searchbox'), gyldigFnr);
 
         // Assert
-        expect(await screen.findByText(/Søker Søkersen/)).toBeInTheDocument();
+        expect(await screen.findByText(/Test Testersen/)).toBeInTheDocument();
         expect(søkFagsakDeltagere).toHaveBeenCalledTimes(1);
         expect(søkFagsakDeltagere).toHaveBeenCalledWith(gyldigFnr);
     });
@@ -130,32 +120,34 @@ describe('FagsakDeltagerSøk', () => {
 
         // Assert
         expect(await screen.findByText(/Forelder/)).toBeInTheDocument();
-        expect(screen.queryByText(/Søker Søkersen/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Test Testersen/)).not.toBeInTheDocument();
     });
 
     test('skal navigere til saksoversikten når et treff med fagsak velges', async () => {
         // Arrange
-        vi.mocked(søkFagsakDeltagere).mockResolvedValue([lagFagsakDeltager({ fagsakId: 42 })]);
+        const fagsakDeltager = lagFagsakDeltager();
+        vi.mocked(søkFagsakDeltagere).mockResolvedValue([fagsakDeltager]);
         const { screen, user } = render(<FagsakDeltagerSøkMedRuter />);
         await user.type(screen.getByRole('searchbox'), gyldigFnr);
 
         // Act
-        await user.click(await screen.findByText(/Søker Søkersen/));
+        await user.click(await screen.findByText(/Test Testersen/));
 
         // Assert
-        expect(await screen.findByText('Saksoversikt')).toBeInTheDocument();
+        expect(await screen.findByText(`Saksoversikt for fagsak ${fagsakDeltager.fagsakId}`)).toBeInTheDocument();
     });
 
     test('skal åpne opprett fagsak når et treff uten fagsak velges', async () => {
         // Arrange
-        vi.mocked(søkFagsakDeltagere).mockResolvedValue([lagFagsakDeltager({ fagsakId: undefined })]);
+        const fagsakDeltager = lagFagsakDeltager({ fagsakId: undefined });
+        vi.mocked(søkFagsakDeltagere).mockResolvedValue([fagsakDeltager]);
         const { screen, user } = render(<FagsakDeltagerSøkMedRuter />);
         await user.type(screen.getByRole('searchbox'), gyldigFnr);
 
         // Act
-        await user.click(await screen.findByText(/Søker Søkersen/));
+        await user.click(await screen.findByText(/Test Testersen/));
 
         // Assert
-        expect(await screen.findByText(`Opprett fagsak for ${gyldigFnr}`)).toBeInTheDocument();
+        expect(await screen.findByText(`Opprett fagsak for ${fagsakDeltager.ident}`)).toBeInTheDocument();
     });
 });
