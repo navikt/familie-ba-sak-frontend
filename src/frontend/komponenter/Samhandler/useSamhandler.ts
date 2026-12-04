@@ -3,6 +3,7 @@ import type { FamilieRequestConfig } from '@navikt/familie-http';
 import { useHttp } from '@navikt/familie-http';
 import type { Ressurs } from '@navikt/familie-typer';
 import { byggFeiletRessurs, byggHenterRessurs, byggTomRessurs } from '@navikt/familie-typer';
+import type { BehandlingId } from '@typer/behandling';
 import type { ISamhandlerInfo, ISamhandlerInfoRequest } from '@typer/samhandler';
 import { obfuskerSamhandler } from '@utils/obfuskerData';
 import type { AxiosError } from 'axios';
@@ -14,7 +15,7 @@ export const useSamhandlerRequest = (erIEnBehandling: boolean) => {
 
     const skalObfuskereData = useSkalObfuskereData();
 
-    const hentOgSettSamhandler = (behandlingIdEllerOrgnr: string | number) => {
+    const hentOgSettSamhandler = (behandlingIdEllerOrgnr: string | BehandlingId) => {
         settSamhandlerRessurs(byggHenterRessurs<ISamhandlerInfo>());
         hentSamhandler(String(behandlingIdEllerOrgnr)).then((ressurs: Ressurs<ISamhandlerInfo>) => {
             if (skalObfuskereData) {
