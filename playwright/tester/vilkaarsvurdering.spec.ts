@@ -14,14 +14,19 @@ import {
 import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
 
-const VILKÅRSVURDERING_STEG_URL = encodeURI('/familie-ba-sak/api/behandlinger/1/steg/vilkårsvurdering');
+function vilkårsvurderingStegUrl(behandlingId: number) {
+    return encodeURI(`/familie-ba-sak/api/behandlinger/${behandlingId}/steg/vilkårsvurdering`);
+}
 
 test.describe('Vilkårsvurdering', () => {
     test('skal vise vilkårene for søker og barn', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
 
         await expect(page.getByRole('heading', { name: 'Vilkårsvurdering', level: 1 })).toBeVisible();
         await expect(page.getByRole('heading', { name: new RegExp(`^${SØKER_NAVN}`) })).toBeVisible();
@@ -43,7 +48,10 @@ test.describe('Vilkårsvurdering', () => {
     });
 
     test('skal vise når saken ble migrert fra Infotrygd', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/migreringsdato', () =>
@@ -51,13 +59,16 @@ test.describe('Vilkårsvurdering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
 
         await expect(page.getByText('Saken ble migrert fra Infotrygd: 01.02.2020')).toBeVisible();
     });
 
     test('skal varsle når migreringsdatoen ikke kan hentes', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/migreringsdato', () =>
@@ -65,7 +76,7 @@ test.describe('Vilkårsvurdering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
 
         const varsel = page.getByRole('alert').filter({
             has: page.getByRole('heading', { name: 'Klarte ikke å sjekke om saken er migrert fra Infotrygd' }),
@@ -76,20 +87,26 @@ test.describe('Vilkårsvurdering', () => {
     });
 
     test('skal ikke gå videre før alle vilkår er vurdert', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(
-            lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
-                personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
-            })
-        );
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+            personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
+        });
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(...behandlingsmock.handlers);
+
         const stegkall: string[] = [];
+
         page.on('request', request => {
-            if (request.method() === 'POST' && request.url().endsWith(VILKÅRSVURDERING_STEG_URL)) {
+            if (
+                request.method() === 'POST' &&
+                request.url().endsWith(vilkårsvurderingStegUrl(behandling.behandlingId))
+            ) {
                 stegkall.push(request.url());
             }
         });
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
         await expect(page.getByRole('heading', { name: 'For å gå videre må du rette opp følgende:' })).toBeVisible();
@@ -101,15 +118,17 @@ test.describe('Vilkårsvurdering', () => {
     });
 
     test('skal lagre vurderingen av et vilkår og gå videre til behandlingsresultatet', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(
-            lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
-                personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
-            })
-        );
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+            personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
+        });
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(...behandlingsmock.handlers);
+
         const bosattIRiketId = vilkårResultatId(SØKER_IDENT, VilkårType.BOSATT_I_RIKET);
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
 
         const skjema = page.locator('form').filter({ has: page.getByRole('radiogroup', { name: /bosatt i riket/ }) });
         await skjema.getByRole('button', { name: 'Ferdig' }).click();
@@ -122,7 +141,9 @@ test.describe('Vilkårsvurdering', () => {
         const lagreRequest = page.waitForRequest(
             request =>
                 request.method() === 'PUT' &&
-                request.url().endsWith(`/familie-ba-sak/api/vilkaarsvurdering/1/${bosattIRiketId}`)
+                request
+                    .url()
+                    .endsWith(`/familie-ba-sak/api/vilkaarsvurdering/${behandling.behandlingId}/${bosattIRiketId}`)
         );
         await skjema.getByRole('button', { name: 'Ferdig' }).click();
 
@@ -143,12 +164,15 @@ test.describe('Vilkårsvurdering', () => {
         await expect(skjema).toBeHidden();
 
         const stegRequest = page.waitForRequest(
-            request => request.method() === 'POST' && request.url().endsWith(VILKÅRSVURDERING_STEG_URL)
+            request =>
+                request.method() === 'POST' && request.url().endsWith(vilkårsvurderingStegUrl(behandling.behandlingId))
         );
         await page.getByRole('button', { name: 'Neste steg' }).click();
         await stegRequest;
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/tilkjent-ytelse$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse$`)
+        );
         await expect(page.getByRole('heading', { name: 'Behandlingsresultat' })).toBeVisible();
     });
 });

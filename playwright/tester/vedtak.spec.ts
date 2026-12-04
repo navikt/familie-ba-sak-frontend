@@ -18,19 +18,23 @@ const TOM_FRITEKST_SAMMENSATT_KONTROLLSAK =
 
 test.describe('Vedtak', () => {
     test('skal kreve en begrunnelse før vedtaket kan sendes til godkjenning', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         const vedtaksperiodemock = lagVedtaksperiodemock();
 
         apiMock.use(...behandlingsmock.handlers, ...vedtaksperiodemock.handlers);
 
         const sendTilBeslutterKall: string[] = [];
+
         page.on('request', request => {
             if (request.url().includes('/steg/send-til-beslutter')) {
                 sendTilBeslutterKall.push(request.url());
             }
         });
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
         await expect(page.getByRole('heading', { name: 'Vedtak', level: 1 })).toBeVisible();
 
         await page.getByRole('button', { name: 'Til godkjenning' }).click();
@@ -42,12 +46,15 @@ test.describe('Vedtak', () => {
     });
 
     test('skal lagre valgt begrunnelse og sende vedtaket til godkjenning', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         const vedtaksperiodemock = lagVedtaksperiodemock();
 
         apiMock.use(...behandlingsmock.handlers, ...vedtaksperiodemock.handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
 
         const vedtaksperiode = page.getByRole('region', { name: VEDTAKSPERIODE });
 
@@ -67,7 +74,9 @@ test.describe('Vedtak', () => {
         await expect(vedtaksperiode.getByText(BEGRUNNELSE_BOSATT_I_RIKET.navn)).toBeVisible();
 
         const sendTilBeslutterRequest = page.waitForRequest(request =>
-            request.url().includes('/familie-ba-sak/api/behandlinger/1/steg/send-til-beslutter')
+            request
+                .url()
+                .includes(`/familie-ba-sak/api/behandlinger/${behandling.behandlingId}/steg/send-til-beslutter`)
         );
         await page.getByRole('button', { name: 'Til godkjenning' }).click();
 
@@ -77,14 +86,17 @@ test.describe('Vedtak', () => {
         expect(behandlingsmock.hent().status).toBe(BehandlingStatus.FATTER_VEDTAK);
 
         await kvittering.getByRole('button', { name: 'Gå til saksoversikten' }).click();
-        await expect(page).toHaveURL(/\/fagsak\/1\/saksoversikt$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${behandling.fagsakId}/saksoversikt$`));
     });
 
     test('skal vise feilmeldingen fra backend når vedtaket ikke kan sendes til godkjenning', async ({
         page,
         apiMock,
     }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         const vedtaksperiodemock = lagVedtaksperiodemock();
 
         apiMock.use(
@@ -95,7 +107,7 @@ test.describe('Vedtak', () => {
             ...vedtaksperiodemock.handlers
         );
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
 
         const vedtaksperiode = page.getByRole('region', { name: VEDTAKSPERIODE });
         await vedtaksperiode.getByRole('combobox').click();
@@ -109,11 +121,13 @@ test.describe('Vedtak', () => {
     });
 
     test('skal forhåndsvise vedtaksbrevet', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
 
         apiMock.use(...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.goto('/fagsak/1/1/vedtak');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`);
 
         const brevRequest = page.waitForRequest(request =>
             request.url().endsWith('/familie-ba-sak/api/dokument/vedtaksbrev/1')
