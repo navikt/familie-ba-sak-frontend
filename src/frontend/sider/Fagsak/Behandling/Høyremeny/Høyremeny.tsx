@@ -1,8 +1,8 @@
 import { useBehandling } from '@hooks/useBehandling';
 import { useHentHistorikkinnslag } from '@hooks/useHentHistorikkinnslag';
 import { Box, Button, Tabs, VStack } from '@navikt/ds-react';
-import { Activity } from 'react';
-
+import { Activity, addTransitionType, startTransition, ViewTransition } from 'react';
+import { HØYREMENY_KNAPP, HØYREMENY_KNAPP_TRANSITION, HØYREMENY_TOGGLE } from '../transitions';
 import { Behandlingskort } from './Behandlingskort/Behandlingskort';
 import { Brev } from './Brev/Brev';
 import { Historikk } from './Historikk/Historikk';
@@ -36,16 +36,23 @@ export function Høyremeny() {
         <>
             {erModalÅpen && <TotrinnskontrollModal />}
             <Box>
-                <Button
-                    title={erÅpen ? 'Skjul høyremeny' : 'Vis høyremeny'}
-                    aria-label={erÅpen ? 'Skjul høyremeny' : 'Vis høyremeny'}
-                    className={Styles.knapp}
-                    variant={'secondary'}
-                    size={'small'}
-                    icon={<HøyremenyKnappikon erHøyremenyÅpen={erÅpen} />}
-                    onMouseDown={e => e.preventDefault()}
-                    onClick={() => settErÅpen(prev => !prev)}
-                />
+                <ViewTransition name={HØYREMENY_KNAPP} default={HØYREMENY_KNAPP_TRANSITION}>
+                    <Button
+                        title={erÅpen ? 'Skjul høyremeny' : 'Vis høyremeny'}
+                        aria-label={erÅpen ? 'Skjul høyremeny' : 'Vis høyremeny'}
+                        className={Styles.knapp}
+                        variant={'secondary'}
+                        size={'small'}
+                        icon={<HøyremenyKnappikon erHøyremenyÅpen={erÅpen} />}
+                        onMouseDown={e => e.preventDefault()}
+                        onClick={() =>
+                            startTransition(() => {
+                                addTransitionType(HØYREMENY_TOGGLE);
+                                settErÅpen(prev => !prev);
+                            })
+                        }
+                    />
+                </ViewTransition>
                 <Activity mode={erÅpen ? 'visible' : 'hidden'}>
                     <VStack width={'clamp(20rem, 20vw, 25rem)'}>
                         <Behandlingskort />

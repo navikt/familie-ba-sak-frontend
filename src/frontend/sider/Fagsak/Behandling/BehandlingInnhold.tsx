@@ -9,6 +9,7 @@ import { HenleggBehandlingVeivalgModal } from '@komponenter/Saklinje/Meny/Henleg
 import { Box, GlobalAlert, HStack, Loader, VStack } from '@navikt/ds-react';
 import { KontrollsiderProvider } from '@sider/Fagsak/Behandling/KontrollsiderContext';
 import type { BehandlingId } from '@typer/behandling';
+import { ViewTransition } from 'react';
 import { Outlet } from 'react-router';
 
 import Styles from './Behandling.module.css';
@@ -18,6 +19,14 @@ import { Høyremeny } from './Høyremeny/Høyremeny';
 import { TabContextProvider } from './Høyremeny/TabContextProvider';
 import { TotrinnskontrollModalContextProvider } from './Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { TotrinnskontrollProvider } from './TotrinnskontrollContext';
+import {
+    HØYRE_KOLONNE,
+    HØYREMENY_TRANSITION,
+    MENY_TRANSITION,
+    MIDTRE_KOLONNE,
+    VENSTRE_KOLONNE,
+    VENSTREMENY_TRANSITION,
+} from './transitions';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
 import { VedtakProvider } from './VedtakContext';
 import { Venstremeny } from './Venstremeny/Venstremeny';
@@ -95,19 +104,25 @@ export function BehandlingInnhold({ behandlingId }: Props) {
                                 <Behandlingslinje />
                                 <UgyldigSideAdvarsel />
                                 <HStack className={Styles.skrollbarStack}>
-                                    <Box className={Styles.venstreKolonne}>
-                                        <Venstremeny />
-                                    </Box>
-                                    <Box className={Styles.midtreKolonne}>
-                                        <Outlet />
-                                    </Box>
-                                    <Box className={Styles.høyreKolonne}>
-                                        <TotrinnskontrollModalContextProvider>
-                                            <TabContextProvider>
-                                                <Høyremeny />
-                                            </TabContextProvider>
-                                        </TotrinnskontrollModalContextProvider>
-                                    </Box>
+                                    <ViewTransition name={VENSTRE_KOLONNE} default={VENSTREMENY_TRANSITION}>
+                                        <Box className={Styles.venstreKolonne}>
+                                            <Venstremeny />
+                                        </Box>
+                                    </ViewTransition>
+                                    <ViewTransition name={MIDTRE_KOLONNE} default={MENY_TRANSITION}>
+                                        <Box className={Styles.midtreKolonne}>
+                                            <Outlet />
+                                        </Box>
+                                    </ViewTransition>
+                                    <ViewTransition name={HØYRE_KOLONNE} default={HØYREMENY_TRANSITION}>
+                                        <Box className={Styles.høyreKolonne}>
+                                            <TotrinnskontrollModalContextProvider>
+                                                <TabContextProvider>
+                                                    <Høyremeny />
+                                                </TabContextProvider>
+                                            </TotrinnskontrollModalContextProvider>
+                                        </Box>
+                                    </ViewTransition>
                                 </HStack>
                             </VStack>
                         </KontrollsiderProvider>
