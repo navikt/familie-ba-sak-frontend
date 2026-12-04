@@ -144,6 +144,7 @@ describe('Utbetalingvelger', () => {
         const label = utbetalingTilLabel(Utbetaling.INGEN_UTBETALING);
         const [radioIFørsteSkjema, radioIAndreSkjema] = screen.getAllByRole('radio', { name: label });
 
+        // Klikker på teksten, ikke radioknappen: feilen var at teksten pekte til radioknappen i et annet skjema
         await user.click(screen.getAllByText(label)[1]);
 
         expect(radioIAndreSkjema).toBeChecked();
