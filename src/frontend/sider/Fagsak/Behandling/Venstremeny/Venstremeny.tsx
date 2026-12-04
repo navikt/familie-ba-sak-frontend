@@ -5,9 +5,10 @@ import { BodyShort, Box, Button, CopyButton, HStack, Stack, VStack } from '@navi
 import { formaterIdent } from '@utils/formatter';
 import classNames from 'classnames';
 import type { MouseEvent } from 'react';
-import { Activity } from 'react';
+import { Activity, addTransitionType, startTransition, ViewTransition } from 'react';
 import { NavLink } from 'react-router';
 import { erSidenAktiv, finnSiderForBehandling } from '../Sider/sider';
+import { VENSTREMENY_KNAPP, VENSTREMENY_KNAPP_TRANSITION, VENSTREMENY_TOGGLE } from '../transitions';
 import { useVenstremeny } from './useVenstremeny';
 import Styles from './Venstremeny.module.css';
 
@@ -33,16 +34,23 @@ export function Venstremeny() {
 
     return (
         <Stack direction={'row-reverse'}>
-            <Button
-                title={erÅpen ? 'Skjul venstremeny' : 'Vis venstremeny'}
-                aria-label={erÅpen ? 'Skjul venstremeny' : 'Vis venstremeny'}
-                className={Styles.knapp}
-                variant={'secondary'}
-                size={'small'}
-                icon={icon}
-                onMouseDown={e => e.preventDefault()}
-                onClick={() => settErÅpen(prev => !prev)}
-            />
+            <ViewTransition name={VENSTREMENY_KNAPP} default={VENSTREMENY_KNAPP_TRANSITION}>
+                <Button
+                    title={erÅpen ? 'Skjul venstremeny' : 'Vis venstremeny'}
+                    aria-label={erÅpen ? 'Skjul venstremeny' : 'Vis venstremeny'}
+                    className={Styles.knapp}
+                    variant={'secondary'}
+                    size={'small'}
+                    icon={icon}
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() =>
+                        startTransition(() => {
+                            addTransitionType(VENSTREMENY_TOGGLE);
+                            settErÅpen(prev => !prev);
+                        })
+                    }
+                />
+            </ViewTransition>
             <Activity mode={erÅpen ? 'visible' : 'hidden'}>
                 <Box as={'nav'} width={'clamp(14rem, 15vw, 25rem)'}>
                     {sider.map((side, index) => {
