@@ -12,7 +12,7 @@ import type { Saksbehandler } from '@typer/saksbehandler';
 import { Datoformat, dateTilFormatertString, erIsoStringGyldig } from '@utils/dato';
 import { isValid, isWithinInterval, parse, parseISO } from 'date-fns';
 
-import { OppgavefilterField } from './useOppgavefilterForm';
+import { Filter } from '../filter';
 
 const gyldigPeriode = { start: tidligsteRelevanteDato, end: senesteRelevanteDato };
 
@@ -66,14 +66,14 @@ export function erGyldigEnhet(verdi: string, saksbehandler: Saksbehandler): bool
     return erGyldigValg(verdi, enhetFilter) && harTilgangTilEnhet(verdi.replace('E', ''), saksbehandler.groups);
 }
 
-export function lagValideringer(saksbehandler: Saksbehandler): Record<OppgavefilterField, (verdi: string) => boolean> {
+export function lagValideringer(saksbehandler: Saksbehandler): Record<Filter, (verdi: string) => boolean> {
     return {
-        [OppgavefilterField.REGISTRERT_DATO]: verdi => erGyldigDato(verdi),
-        [OppgavefilterField.OPPGAVETYPE]: verdi => erGyldigValg(verdi, oppgaveTypeFilter),
-        [OppgavefilterField.BEHANDLINGSTEMA]: verdi => erGyldigValg(verdi, gjelderFilter),
-        [OppgavefilterField.BEHANDLINGSTYPE]: verdi => erGyldigValg(verdi, behandlingstypeFilter),
-        [OppgavefilterField.FRIST]: verdi => erGyldigDato(verdi),
-        [OppgavefilterField.ENHET]: verdi => erGyldigEnhet(verdi, saksbehandler),
-        [OppgavefilterField.SAKSBEHANDLER]: verdi => erGyldigValg(verdi, saksbehandlerFilter(saksbehandler)),
+        [Filter.REGISTRERT_DATO]: verdi => erGyldigDato(verdi),
+        [Filter.OPPGAVETYPE]: verdi => erGyldigValg(verdi, oppgaveTypeFilter),
+        [Filter.BEHANDLINGSTEMA]: verdi => erGyldigValg(verdi, gjelderFilter),
+        [Filter.BEHANDLINGSTYPE]: verdi => erGyldigValg(verdi, behandlingstypeFilter),
+        [Filter.FRIST]: verdi => erGyldigDato(verdi),
+        [Filter.ENHET]: verdi => erGyldigEnhet(verdi, saksbehandler),
+        [Filter.SAKSBEHANDLER]: verdi => erGyldigValg(verdi, saksbehandlerFilter(saksbehandler)),
     };
 }
