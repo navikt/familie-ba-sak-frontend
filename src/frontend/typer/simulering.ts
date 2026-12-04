@@ -1,3 +1,5 @@
+import type { FagsakId } from './fagsak';
+
 export interface ISimuleringDTO {
     perioder: ISimuleringPeriode[];
     fomDatoNestePeriode?: string;
@@ -33,7 +35,7 @@ export interface IAvregningsperiode {
 export interface IOverlappendePeriodeMedAndreFagsaker {
     fom: string;
     tom: string;
-    fagsaker: number[];
+    fagsaker: FagsakId[];
 }
 
 export enum Tilbakekrevingsvalg {
