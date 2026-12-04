@@ -8,6 +8,7 @@ import { HenleggBehandlingModal } from '@komponenter/Saklinje/Meny/HenleggBehand
 import { HenleggBehandlingVeivalgModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingVeivalgModal';
 import { Box, GlobalAlert, HStack, Loader, VStack } from '@navikt/ds-react';
 import { KontrollsiderProvider } from '@sider/Fagsak/Behandling/KontrollsiderContext';
+import type { BehandlingId } from '@typer/behandling';
 import { Outlet } from 'react-router';
 
 import Styles from './Behandling.module.css';
@@ -22,7 +23,7 @@ import { VedtakProvider } from './VedtakContext';
 import { Venstremeny } from './Venstremeny/Venstremeny';
 
 interface Props {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 export function BehandlingInnhold({ behandlingId }: Props) {

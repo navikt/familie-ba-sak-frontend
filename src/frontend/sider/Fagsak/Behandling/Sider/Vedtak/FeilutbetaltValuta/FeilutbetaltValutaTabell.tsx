@@ -3,6 +3,7 @@ import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsakId } from '@hooks/useFagsakId';
 import { PlusCircleIcon } from '@navikt/aksel-icons';
 import { Button, CopyButton, Heading, Stack, Table } from '@navikt/ds-react';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestFeilutbetaltValuta } from '@typer/eøs-feilutbetalt-valuta';
 import type { FagsakId } from '@typer/fagsak';
 import { isoDatoPeriodeTilFormatertString } from '@utils/dato';
@@ -15,7 +16,7 @@ import { SlettFeilutbetaltValutaError } from './SlettFeilutbetaltValutaError';
 
 function lagTekstTilNøs(
     fagsakId: FagsakId,
-    behandlingId: number,
+    behandlingId: BehandlingId,
     feilutbetaltValutaPerioder: IRestFeilutbetaltValuta[]
 ) {
     const url = `https://barnetrygd.intern.nav.no/fagsak/${fagsakId}/${behandlingId}/vedtak`;
