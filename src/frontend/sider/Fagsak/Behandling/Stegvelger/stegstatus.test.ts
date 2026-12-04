@@ -1,4 +1,7 @@
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { lagPersonResultat } from '@testutils/testdata/personResultatTestdata';
+import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
+import { lagVilkårResultat } from '@testutils/testdata/vilkårResultatTestdata';
 import {
     BehandlingResultat,
     BehandlingStatus,
@@ -6,6 +9,7 @@ import {
     BehandlingStegStatus,
     type IBehandling,
 } from '@typer/behandling';
+import { Resultat, VilkårType } from '@typer/vilkår';
 import { describe, expect, test } from 'vitest';
 
 import { finnSideForBehandlingssteg, sider } from '../Sider/sider';
@@ -21,6 +25,24 @@ function utledStatuser(behandling: IBehandling) {
     };
 }
 
+/** En behandling der søkeren har ett vilkår (bosatt i riket) med én periode per resultat. */
+function lagBehandlingMedVilkår(resultater: Resultat[], behandling: Partial<IBehandling> = {}) {
+    const søker = lagGrunnlagPerson();
+    return lagBehandling({
+        steg: BehandlingSteg.BEHANDLINGSRESULTAT,
+        personer: [søker],
+        personResultater: [
+            lagPersonResultat({
+                personIdent: søker.personIdent,
+                vilkårResultater: resultater.map((resultat, id) =>
+                    lagVilkårResultat({ id, resultat, vilkårType: VilkårType.BOSATT_I_RIKET })
+                ),
+            }),
+        ],
+        ...behandling,
+    });
+}
+
 describe('utledStegstatus', () => {
     test('skal vise steget behandlingen står på som aksjonspunkt, tidligere steg som utført og senere som ikke fullført', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.VILKÅRSVURDERING });
@@ -30,6 +52,36 @@ describe('utledStegstatus', () => {
         expect(statuser.registrerSøknad).toBe(Stegstatus.INNVILGET);
         expect(statuser.vilkårsvurdering).toBe(Stegstatus.AKSJONSPUNKT);
         expect(statuser.behandlingsresultat).toBe(Stegstatus.IKKE_FULLFØRT);
+    });
+
+    test('skal vise vilkårsvurderingen som aksjonspunkt til alle vilkår er vurdert, og deretter som utført', () => {
+        const ikkeFerdig = lagBehandlingMedVilkår([Resultat.OPPFYLT, Resultat.IKKE_VURDERT], {
+            steg: BehandlingSteg.VILKÅRSVURDERING,
+        });
+        const alleOppfylt = lagBehandlingMedVilkår([Resultat.OPPFYLT], { steg: BehandlingSteg.VILKÅRSVURDERING });
+
+        expect(utledStatuser(ikkeFerdig).vilkårsvurdering).toBe(Stegstatus.AKSJONSPUNKT);
+        expect(utledStatuser(alleOppfylt).vilkårsvurdering).toBe(Stegstatus.INNVILGET);
+    });
+
+    test('skal vise vilkårsvurderingen som delvis innvilget eller avslag etter vilkårene, også etter at behandlingen har gått videre', () => {
+        const delvisOppfylt = lagBehandlingMedVilkår([Resultat.OPPFYLT, Resultat.IKKE_OPPFYLT]);
+        const ikkeOppfylt = lagBehandlingMedVilkår([Resultat.IKKE_OPPFYLT]);
+
+        expect(utledStatuser(delvisOppfylt).vilkårsvurdering).toBe(Stegstatus.DELVIS_INNVILGET);
+        expect(utledStatuser(ikkeOppfylt).vilkårsvurdering).toBe(Stegstatus.AVSLAG);
+    });
+
+    test('skal vise vilkårsvurderingen som låst avslag når behandlingen er avsluttet med et vilkår som ikke er oppfylt', () => {
+        const behandling = lagBehandlingMedVilkår([Resultat.IKKE_OPPFYLT], {
+            steg: BehandlingSteg.BEHANDLING_AVSLUTTET,
+            status: BehandlingStatus.AVSLUTTET,
+            resultat: BehandlingResultat.AVSLÅTT,
+        });
+
+        const statuser = utledStatuser(behandling);
+
+        expect(statuser.vilkårsvurdering).toBe(Stegstatus.LÅST_AVSLAG);
     });
 
     test('skal vise vedtak som aksjonspunkt mens behandlingen ligger hos beslutter', () => {

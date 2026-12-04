@@ -9,6 +9,13 @@ import {
 } from '@typer/behandling';
 
 import { erSidenAktiv, type Side, SideId } from '../Sider/sider';
+import { mapFraRestPersonResultatTilPersonResultat } from '../Sider/Vilkårsvurdering/utils';
+import {
+    finnVilkårForPerson,
+    utledPersonstatus,
+    utledVilkårstatus,
+    Vilkårstatus,
+} from '../Sider/Vilkårsvurdering/vilkårstatus';
 
 /** Statusene i Figma-komponenten «XProsessteg». */
 export enum Stegstatus {
@@ -31,12 +38,28 @@ const delvisInnvilgetResultater = [
 /** Stegene som viser utfallet av behandlingen får farge etter behandlingsresultatet. */
 const stegMedUtfall = [SideId.BEHANDLINGRESULTAT, SideId.VEDTAK];
 
+/** Samlet status for alle vilkårene i behandlingen, etter samme regel som for en person i personmenyen. */
+function utledSamletVilkårstatus(behandling: IBehandling): Vilkårstatus | undefined {
+    const vilkårstatuser = mapFraRestPersonResultatTilPersonResultat(behandling.personResultater, behandling.personer)
+        .flatMap(finnVilkårForPerson)
+        .map(vilkår => utledVilkårstatus(vilkår.vilkårResultater));
+    return vilkårstatuser.length > 0 ? utledPersonstatus(vilkårstatuser) : undefined;
+}
+
 export function utledStegstatus(side: Side, behandling: IBehandling, gjeldendeSide: Side | undefined): Stegstatus {
     if (!erSidenAktiv(side, behandling)) {
         return Stegstatus.IKKE_FULLFØRT;
     }
     const erGjeldendeSide = side.id === gjeldendeSide?.id;
-    const erAvslag = stegMedUtfall.includes(side.id) && erBehandlingAvslått(behandling.resultat);
+    const visUtfallAvBehandlingen = stegMedUtfall.includes(side.id);
+    // Vilkårsvurderingen får farge etter vilkårene (Figma-arket «Stegindikator»), også mens behandlingen står på steget.
+    const vilkårstatus = side.id === SideId.VILKÅRSVURDERING ? utledSamletVilkårstatus(behandling) : undefined;
+    const erAvslag =
+        vilkårstatus === Vilkårstatus.IKKE_OPPFYLT ||
+        (visUtfallAvBehandlingen && erBehandlingAvslått(behandling.resultat));
+    const erDelvisInnvilget =
+        vilkårstatus === Vilkårstatus.DELVIS_OPPFYLT ||
+        (visUtfallAvBehandlingen && delvisInnvilgetResultater.includes(behandling.resultat));
 
     // Hengelås først når behandlingen er avsluttet. Underveis vises stegene som utført, også i lesevisning.
     if (behandling.status === BehandlingStatus.AVSLUTTET) {
@@ -54,13 +77,17 @@ export function utledStegstatus(side: Side, behandling: IBehandling, gjeldendeSi
     // Etter at beslutter har godkjent er det bare systemet som jobber (iverksetting, journalføring, distribusjon).
     const venterPåSaksbehandlerEllerBeslutter =
         hentStegnummer(behandling.steg) <= hentStegnummer(BehandlingSteg.BESLUTTE_VEDTAK);
-    if (harAksjonspunkter || (erGjeldendeSide && venterPåSaksbehandlerEllerBeslutter)) {
+    const kreverHandling =
+        vilkårstatus === undefined
+            ? harAksjonspunkter || (erGjeldendeSide && venterPåSaksbehandlerEllerBeslutter)
+            : vilkårstatus === Vilkårstatus.IKKE_VURDERT;
+    if (kreverHandling) {
         return Stegstatus.AKSJONSPUNKT;
     }
     if (erAvslag) {
         return Stegstatus.AVSLAG;
     }
-    if (stegMedUtfall.includes(side.id) && delvisInnvilgetResultater.includes(behandling.resultat)) {
+    if (erDelvisInnvilget) {
         return Stegstatus.DELVIS_INNVILGET;
     }
     return Stegstatus.INNVILGET;
