@@ -1,10 +1,9 @@
-import { differenceInMilliseconds, isBefore } from 'date-fns';
-import { YtelseType } from '../typer/beregning';
-import type { IGrunnlagPerson, IPersonInfo } from '../typer/person';
-import { PersonType } from '../typer/person';
-import type { IBarnMedOpplysninger } from '../typer/søknad';
-import type { IUtbetalingsperiodeDetalj } from '../typer/vedtaksperiode';
-import { dagensDato, isoStringTilDate } from './dato';
+import { YtelseType } from '@typer/beregning';
+import { type IGrunnlagPerson, type IPersonInfo, PersonType, sorterPersoner } from '@typer/person';
+import type { IBarnMedOpplysninger } from '@typer/søknad';
+import type { IUtbetalingsperiodeDetalj } from '@typer/vedtaksperiode';
+import { dagensDato, isoStringTilDate } from '@utils/dato';
+import { differenceInMilliseconds } from 'date-fns';
 
 export const millisekunderIEttÅr = 3.15576e10;
 
@@ -75,20 +74,6 @@ export const lagBrukerLabel = (bruker: IPersonInfo): string =>
 export const lagBarnLabel = (barn: IBarnMedOpplysninger): string =>
     `${barn.navn ?? 'Navn ukjent'} (${hentAlderSomString(barn.fødselsdato)}) | ${formaterIdent(barn.ident)}`;
 
-export const sorterPåDato = (personA: IGrunnlagPerson, personB: IGrunnlagPerson) => {
-    if (personA.fødselsdato === personB.fødselsdato) {
-        return sorterPåFødselsnummer(personA, personB);
-    }
-
-    const datoA = new Date(personA.fødselsdato);
-    const datoB = new Date(personB.fødselsdato);
-
-    return isBefore(datoA, datoB) ? 1 : -1;
-};
-
-export const sorterPåFødselsnummer = (personA: IGrunnlagPerson, personB: IGrunnlagPerson) =>
-    Number(personA.personIdent) - Number(personB.personIdent);
-
 const sorterSkjermetBarnSist = (
     a: { navn: string; skjermesForBruker?: boolean },
     b: { navn: string; skjermesForBruker?: boolean }
@@ -104,7 +89,7 @@ export const sorterPersonTypeOgFødselsdato = (personA: IGrunnlagPerson, personB
     if (sorterBarnSomSkalSkjermesAvBrukerSist !== null) return sorterBarnSomSkalSkjermesAvBrukerSist;
     if (personA.type === PersonType.SØKER) return -1;
     else if (personB.type === PersonType.SØKER) return 1;
-    else return sorterPåDato(personA, personB);
+    else return sorterPersoner(personA, personB);
 };
 
 export const sorterUtbetaling = (
@@ -120,7 +105,7 @@ export const sorterUtbetaling = (
     else if (utbetalingsperiodeDetaljB.ytelseType === YtelseType.UTVIDET_BARNETRYGD) return 1;
     else if (utbetalingsperiodeDetaljA.ytelseType === YtelseType.SMÅBARNSTILLEGG) return -1;
     else if (utbetalingsperiodeDetaljB.ytelseType === YtelseType.SMÅBARNSTILLEGG) return 1;
-    else return sorterPåDato(utbetalingsperiodeDetaljA.person, utbetalingsperiodeDetaljB.person);
+    else return sorterPersoner(utbetalingsperiodeDetaljA.person, utbetalingsperiodeDetaljB.person);
 };
 
 export const slåSammenListeTilStreng = (liste: string[]) => {
