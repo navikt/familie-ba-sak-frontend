@@ -1,14 +1,11 @@
 import { apiClient } from '@api/client/apiClient';
 import { oppdaterEndringstidspunkt } from '@api/oppdaterEndringstidspunkt';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
     apiClient: { put: vi.fn() },
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -17,7 +14,9 @@ afterEach(() => {
 describe('oppdaterEndringstidspunkt', () => {
     test('skal sende PUT med endringstidspunkt og behandlingId og returnere behandlingen', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const behandlingId = behandling.behandlingId;
+
         vi.mocked(apiClient.put).mockResolvedValue(behandling);
 
         // Act
@@ -39,6 +38,6 @@ describe('oppdaterEndringstidspunkt', () => {
         vi.mocked(apiClient.put).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(oppdaterEndringstidspunkt('2024-01-01', behandlingId)).rejects.toThrow('Noe gikk galt');
+        await expect(oppdaterEndringstidspunkt('2024-01-01', BEHANDLING_ID)).rejects.toThrow('Noe gikk galt');
     });
 });

@@ -1,13 +1,11 @@
 import { apiClient } from '@api/client/apiClient';
 import { opprettForhåndsvisbarTilbakekrevingVarselbrev } from '@api/opprettForhåndsvisbarTilbakekrevingVarselbrev';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
     apiClient: { post: vi.fn() },
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -20,11 +18,11 @@ describe('opprettForhåndsvisbarTilbakekrevingVarselbrev', () => {
         vi.mocked(apiClient.post).mockResolvedValue(bytes);
 
         // Act
-        const svar = await opprettForhåndsvisbarTilbakekrevingVarselbrev(behandlingId, { fritekst: 'Fritekst' });
+        const svar = await opprettForhåndsvisbarTilbakekrevingVarselbrev(BEHANDLING_ID, { fritekst: 'Fritekst' });
 
         // Assert
         expect(apiClient.post).toHaveBeenCalledWith({
-            url: `/familie-ba-sak/api/tilbakekreving/${behandlingId}/forhandsvis-varselbrev`,
+            url: `/familie-ba-sak/api/tilbakekreving/${BEHANDLING_ID}/forhandsvis-varselbrev`,
             data: { fritekst: 'Fritekst' },
         });
         expect(svar).toBe(bytes);
@@ -36,7 +34,7 @@ describe('opprettForhåndsvisbarTilbakekrevingVarselbrev', () => {
 
         // Act & assert
         await expect(
-            opprettForhåndsvisbarTilbakekrevingVarselbrev(behandlingId, { fritekst: 'Fritekst' })
+            opprettForhåndsvisbarTilbakekrevingVarselbrev(BEHANDLING_ID, { fritekst: 'Fritekst' })
         ).rejects.toThrow('Noe gikk galt');
     });
 });

@@ -1,6 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { sendVedtakTilBeslutter } from './sendVedtakTilBeslutter';
@@ -9,8 +8,6 @@ vi.mock('@api/client/apiClient', () => ({
     apiClient: { post: vi.fn() },
 }));
 
-const behandlingId = BehandlingId.fra(123);
-
 afterEach(() => {
     vi.clearAllMocks();
 });
@@ -18,12 +15,13 @@ afterEach(() => {
 describe('sendVedtakTilBeslutter', () => {
     test('kaller POST med riktig URL, og får forventet resultat', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const behandlingId = behandling.behandlingId;
 
         vi.mocked(apiClient.post).mockResolvedValue(behandling);
 
         const parameters = {
-            behandlingId: behandling.behandlingId,
+            behandlingId,
             behandlendeEnhet: '4820',
         };
 
@@ -42,7 +40,7 @@ describe('sendVedtakTilBeslutter', () => {
         vi.mocked(apiClient.post).mockRejectedValue(new Error('Noe gikk galt'));
 
         const parameters = {
-            behandlingId,
+            behandlingId: BEHANDLING_ID,
             behandlendeEnhet: '4820',
         };
 

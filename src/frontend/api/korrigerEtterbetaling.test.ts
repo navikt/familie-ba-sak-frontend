@@ -1,7 +1,7 @@
 import { apiClient } from '@api/client/apiClient';
 import { type KorrigerEtterbetalingPayload, korrigerEtterbetaling } from '@api/korrigerEtterbetaling';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagKorrigertEtterbetaling } from '@testutils/testdata/korrigertEtterbetalingTestdata';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -14,7 +14,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(1);
 const korrigertEtterbetaling = lagKorrigertEtterbetaling();
 
 const payload: KorrigerEtterbetalingPayload = {
@@ -27,12 +26,12 @@ describe('korrigerEtterbetaling', () => {
     test('skal sende forespørsel om å korrigere etterbetaling', async () => {
         vi.mocked(apiClient.post).mockResolvedValueOnce(korrigertEtterbetaling);
 
-        const svar = await korrigerEtterbetaling(payload, behandlingId);
+        const svar = await korrigerEtterbetaling(payload, BEHANDLING_ID);
 
         expect(apiClient.post).toHaveBeenCalledTimes(1);
         expect(apiClient.post).toHaveBeenCalledWith({
             data: payload,
-            url: `/familie-ba-sak/api/korrigertetterbetaling/behandling/${behandlingId}`,
+            url: `/familie-ba-sak/api/korrigertetterbetaling/behandling/${BEHANDLING_ID}`,
         });
         expect(svar).toEqual(korrigertEtterbetaling);
     });
@@ -40,6 +39,6 @@ describe('korrigerEtterbetaling', () => {
     test('skal håndtere feil', async () => {
         vi.mocked(apiClient.post).mockRejectedValue(new Error('Noe gikk galt'));
 
-        await expect(korrigerEtterbetaling(payload, behandlingId)).rejects.toThrow('Noe gikk galt');
+        await expect(korrigerEtterbetaling(payload, BEHANDLING_ID)).rejects.toThrow('Noe gikk galt');
     });
 });

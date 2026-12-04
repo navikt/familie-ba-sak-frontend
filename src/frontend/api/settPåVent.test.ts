@@ -1,14 +1,12 @@
 import { apiClient } from '@api/client/apiClient';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { BehandlingId, SettPåVentÅrsak } from '../typer/behandling';
+import { SettPåVentÅrsak } from '../typer/behandling';
 import { type SettPåVentPayload, settPåVent } from './settPåVent';
 
 vi.mock('@api/client/apiClient', () => ({
     apiClient: { request: vi.fn() },
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -22,7 +20,7 @@ describe('settPåVent', () => {
 
     test('kaller POST når behandlingen ikke allerede er på vent', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.request).mockResolvedValue(behandling);
 
         // Act
@@ -39,7 +37,7 @@ describe('settPåVent', () => {
 
     test('kaller PUT når behandlingen allerede er på vent', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.request).mockResolvedValue(behandling);
 
         // Act
@@ -59,6 +57,6 @@ describe('settPåVent', () => {
         vi.mocked(apiClient.request).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(settPåVent(payload, behandlingId, false)).rejects.toThrow();
+        await expect(settPåVent(payload, BEHANDLING_ID, false)).rejects.toThrow();
     });
 });

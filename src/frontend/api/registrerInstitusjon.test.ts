@@ -14,6 +14,7 @@ afterEach(() => {
 });
 
 const behandling = lagBehandling();
+const behandlingId = behandling.behandlingId;
 
 describe('registrerInstitusjon', () => {
     test('skal sende forespørsel uten body', async () => {
@@ -21,12 +22,12 @@ describe('registrerInstitusjon', () => {
         vi.mocked(apiClient.post).mockResolvedValueOnce(behandling);
 
         // Act
-        const svar = await registrerInstitusjon({ behandlingId: behandling.behandlingId });
+        const svar = await registrerInstitusjon({ behandlingId });
 
         // Assert
         expect(apiClient.post).toHaveBeenCalledTimes(1);
         expect(apiClient.post).toHaveBeenCalledWith({
-            url: `/familie-ba-sak/api/behandlinger/${behandling.behandlingId}/steg/registrer-institusjon`,
+            url: `/familie-ba-sak/api/behandlinger/${behandlingId}/steg/registrer-institusjon`,
         });
         expect(svar).toEqual(behandling);
     });
@@ -36,6 +37,6 @@ describe('registrerInstitusjon', () => {
         vi.mocked(apiClient.post).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & Assert
-        await expect(registrerInstitusjon({ behandlingId: behandling.behandlingId })).rejects.toThrow('Noe gikk galt');
+        await expect(registrerInstitusjon({ behandlingId })).rejects.toThrow('Noe gikk galt');
     });
 });
