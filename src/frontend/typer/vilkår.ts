@@ -1,6 +1,6 @@
 import type { IsoDatoString } from '@utils/dato';
 
-import type { BehandlingSteg, BehandlingStegStatus } from './behandling';
+import type { BehandlingId, BehandlingSteg, BehandlingStegStatus } from './behandling';
 import type { IGrunnlagPerson } from './person';
 import { PersonType } from './person';
 import type { IRestVedtakBegrunnelseTilknyttetVilkår, VedtakBegrunnelse, VedtakBegrunnelseType } from './vedtak';
@@ -64,7 +64,7 @@ export interface IRestNyttVilkår {
 
 export interface IRestVilkårResultat {
     begrunnelse: string;
-    behandlingId: number;
+    behandlingId: BehandlingId;
     endretAv: string;
     endretTidspunkt: string;
     erAutomatiskVurdert: boolean;
@@ -86,7 +86,7 @@ export interface IRestVilkårResultat {
 export interface IRestAnnenVurdering {
     id: number;
     begrunnelse: string;
-    behandlingId: number;
+    behandlingId: BehandlingId;
     endretAv: string;
     endretTidspunkt: string;
     erVurdert: boolean;
