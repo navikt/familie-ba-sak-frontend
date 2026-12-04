@@ -100,6 +100,48 @@ test.describe('Vilkårsvurdering', () => {
         expect(stegkall).toEqual([]);
     });
 
+    for (const viewport of [
+        { width: 1280, height: 720 },
+        { width: 700, height: 420 },
+    ]) {
+        test(`skal ikke skjule vilkåret bak personlinjen når man går til det fra feiloppsummeringen (${viewport.width}x${viewport.height})`, async ({
+            page,
+            apiMock,
+        }) => {
+            const behandlingsmock = lagBehandlingsmock(
+                lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+                    personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
+                })
+            );
+            apiMock.use(...behandlingsmock.handlers);
+            await page.setViewportSize(viewport);
+            const bosattIRiketId = vilkårResultatId(SØKER_IDENT, VilkårType.BOSATT_I_RIKET);
+            const rad = page.locator(`[id="vilkår_${VilkårType.BOSATT_I_RIKET}_${bosattIRiketId}"]`);
+
+            await page.goto('/fagsak/1/1/vilkaarsvurdering');
+            await page.getByRole('button', { name: 'Neste steg' }).click();
+            await page.getByRole('link', { name: "Et vilkår av typen 'Bosatt i riket' er ikke fullstendig" }).focus();
+            await page.keyboard.press('Enter');
+
+            // Både øverste kant og midten av raden må være synlige, ikke dekket av den sticky personlinjen
+            await expect
+                .poll(() =>
+                    rad.evaluate(element => {
+                        const { left, top, width, height } = element.getBoundingClientRect();
+                        const x = left + width / 2;
+                        return [top + 2, top + height / 2].every(y =>
+                            element.contains(document.elementFromPoint(x, y))
+                        );
+                    })
+                )
+                .toBe(true);
+
+            // Tastaturet skal fortsette fra raden, ikke fra feiloppsummeringen
+            await page.keyboard.press('Tab');
+            expect(await rad.evaluate(element => element.contains(document.activeElement))).toBe(true);
+        });
+    }
+
     test('skal lagre vurderingen av et vilkår og gå videre til behandlingsresultatet', async ({ page, apiMock }) => {
         const behandlingsmock = lagBehandlingsmock(
             lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {

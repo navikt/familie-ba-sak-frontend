@@ -32,11 +32,29 @@ import { annenVurderingFeilmeldingId } from './GeneriskAnnenVurdering/AnnenVurde
 import { vilkårFeilmeldingId } from './GeneriskVilkår/VilkårTabell';
 import { OppdaterRegisteropplysninger } from './OppdaterRegisteropplysninger';
 import { VilkårsvurderingSkjema } from './Skjema/VilkårsvurderingSkjema';
+import skjemaStyles from './Skjema/VilkårsvurderingSkjema.module.css';
 import { TømPersonopplysningerCacheITestmiljøKnapp } from './TømPersonopplysningerCacheITestmiljøKnapp';
 import { ManglendeFinnmarkmerkingVarsel } from './Varsel/ManglendeFinnmarkmerkingVarsel';
 import { ManglendeSvalbardmerkingVarsel } from './Varsel/ManglendeSvalbardmerkingVarsel';
 import styles from './Vilkårsvurdering.module.css';
 import { useVilkårsvurderingContext } from './VilkårsvurderingContext';
+
+// Personlinjen er sticky og dekker raden ankerhoppet skroller til. Plassen over raden må være minst like høy som
+// personlinjen, og den høyden varierer med skjermbredden.
+function settPlassOverVilkår(skjemaelementId: string) {
+    const element = document.getElementById(skjemaelementId);
+    if (!element) {
+        return;
+    }
+    const personlinjehøyde = Math.max(
+        0,
+        ...Array.from(
+            document.getElementsByClassName(skjemaStyles.personLinje),
+            personlinje => personlinje.clientHeight
+        )
+    );
+    element.style.scrollMarginTop = `${personlinjehøyde + 16}px`;
+}
 
 export function Vilkårsvurdering() {
     const queryClient = useQueryClient();
@@ -162,7 +180,11 @@ export function Vilkårsvurdering() {
                                 skjemaelementId: annenVurderingFeilmeldingId(annenVurdering),
                             })),
                         ].map(item => (
-                            <ErrorSummary.Item key={item.skjemaelementId} href={`#${item.skjemaelementId}`}>
+                            <ErrorSummary.Item
+                                key={item.skjemaelementId}
+                                href={`#${item.skjemaelementId}`}
+                                onClick={() => settPlassOverVilkår(item.skjemaelementId)}
+                            >
                                 {item.feilmelding}
                             </ErrorSummary.Item>
                         ))}
