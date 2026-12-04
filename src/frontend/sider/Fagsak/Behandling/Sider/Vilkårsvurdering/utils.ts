@@ -1,9 +1,7 @@
 import { BehandlingSteg, type IBehandling } from '@typer/behandling';
-import type { IGrunnlagPerson } from '@typer/person';
-import { PersonTypeVisningsRangering } from '@typer/person';
+import { type IGrunnlagPerson, PersonTypeVisningsRangering, sorterPersoner } from '@typer/person';
 import type { IPersonResultat, IRestPersonResultat, IRestVilkårResultat } from '@typer/vilkår';
-import type { IIsoDatoPeriode } from '@utils/dato';
-import { isoStringTilDate, isoStringTilDateMedFallback, nyIsoDatoPeriode, tidenesEnde } from '@utils/dato';
+import { type IIsoDatoPeriode, isoStringTilDateMedFallback, nyIsoDatoPeriode, tidenesEnde } from '@utils/dato';
 import { differenceInMilliseconds } from 'date-fns';
 
 const periodeDiff = (periodeA: IIsoDatoPeriode, periodeB: IIsoDatoPeriode) => {
@@ -70,10 +68,7 @@ export function mapFraRestPersonResultatTilPersonResultat(
                 return -1;
             }
 
-            return differenceInMilliseconds(
-                isoStringTilDate(b.person.fødselsdato),
-                isoStringTilDate(a.person.fødselsdato)
-            );
+            return sorterPersoner(a.person, b.person);
         })
         .concat(personerSomSkalSkjermesForBruker);
 }

@@ -1,8 +1,7 @@
+import { Status } from '@ikoner/StatusIkon';
+import type { EøsPeriodeStatus, IRestEøsPeriode } from '@typer/eøsPerioder';
+import { type IGrunnlagPerson, sorterPersoner } from '@typer/person';
 import { isBefore, isSameMonth } from 'date-fns';
-import { Status } from '../ikoner/StatusIkon';
-import type { EøsPeriodeStatus, IRestEøsPeriode } from '../typer/eøsPerioder';
-import type { IGrunnlagPerson } from '../typer/person';
-import { sorterPåDato } from './formatter';
 
 export const mapEøsPeriodeStatusTilStatus: Record<EøsPeriodeStatus, Status> = {
     IKKE_UTFYLT: Status.ADVARSEL,
@@ -26,10 +25,10 @@ const sorterPåBarnsFødselsdato = (
 ) => {
     const barnIPeriodeA: IGrunnlagPerson[] = mapBarnIdenterTilPerson(barnIdenterPeriodeA, personer);
     const barnIPeriodeB: IGrunnlagPerson[] = mapBarnIdenterTilPerson(barnIdenterPeriodeB, personer);
-    const yngsteBarnPeriodeA = barnIPeriodeA.sort((personA, personB) => sorterPåDato(personA, personB))[0];
-    const yngsteBarnPeriodeB = barnIPeriodeB.sort((personA, personB) => sorterPåDato(personA, personB))[0];
+    const yngsteBarnPeriodeA = barnIPeriodeA.sort(sorterPersoner)[0];
+    const yngsteBarnPeriodeB = barnIPeriodeB.sort(sorterPersoner)[0];
 
-    return sorterPåDato(yngsteBarnPeriodeA, yngsteBarnPeriodeB);
+    return sorterPersoner(yngsteBarnPeriodeA, yngsteBarnPeriodeB);
 };
 
 export const sorterEøsPerioder = (
