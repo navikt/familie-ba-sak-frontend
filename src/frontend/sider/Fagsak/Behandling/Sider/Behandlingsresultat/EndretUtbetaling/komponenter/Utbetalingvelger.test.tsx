@@ -129,6 +129,27 @@ describe('Utbetalingvelger', () => {
         expect(fullUtbetaling).not.toHaveFocus();
     });
 
+    test('skal velge utbetaling i riktig skjema når flere skjemaer er åpne samtidig', async () => {
+        const { screen, user } = render(
+            <>
+                <Wrapper>
+                    <Utbetalingvelger />
+                </Wrapper>
+                <Wrapper>
+                    <Utbetalingvelger />
+                </Wrapper>
+            </>
+        );
+
+        const label = utbetalingTilLabel(Utbetaling.INGEN_UTBETALING);
+        const [radioIFørsteSkjema, radioIAndreSkjema] = screen.getAllByRole('radio', { name: label });
+
+        await user.click(screen.getAllByText(label)[1]);
+
+        expect(radioIAndreSkjema).toBeChecked();
+        expect(radioIFørsteSkjema).not.toBeChecked();
+    });
+
     test('skal vise valideringsfeil når utbetaling mangler og skjemaet submittes', async () => {
         const { screen, user } = render(<Utbetalingvelger />, { wrapper: Wrapper });
 
