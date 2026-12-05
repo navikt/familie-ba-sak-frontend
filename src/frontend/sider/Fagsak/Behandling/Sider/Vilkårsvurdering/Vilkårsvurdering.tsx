@@ -27,34 +27,17 @@ import { erProd } from '@utils/miljø';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import Skjemasteg, { MAX_SKJEMASTEG_BREDDE } from '../Skjemasteg';
+import { useEkspanderbareVilkårsvurderingPaneler } from './EkspanderbareVilkårsvurderingPanelerContext';
 import { FyllUtVilkårsvurderingITestmiljøKnapp } from './FyllUtVilkårsvurderingITestmiljøKnapp';
 import { annenVurderingFeilmeldingId } from './GeneriskAnnenVurdering/AnnenVurderingTabell';
 import { vilkårFeilmeldingId } from './GeneriskVilkår/VilkårTabell';
 import { OppdaterRegisteropplysninger } from './OppdaterRegisteropplysninger';
 import { VilkårsvurderingSkjema } from './Skjema/VilkårsvurderingSkjema';
-import skjemaStyles from './Skjema/VilkårsvurderingSkjema.module.css';
 import { TømPersonopplysningerCacheITestmiljøKnapp } from './TømPersonopplysningerCacheITestmiljøKnapp';
 import { ManglendeFinnmarkmerkingVarsel } from './Varsel/ManglendeFinnmarkmerkingVarsel';
 import { ManglendeSvalbardmerkingVarsel } from './Varsel/ManglendeSvalbardmerkingVarsel';
 import styles from './Vilkårsvurdering.module.css';
 import { useVilkårsvurderingContext } from './VilkårsvurderingContext';
-
-// Personlinjen er sticky og dekker raden ankerhoppet skroller til. Plassen over raden må være minst like høy som
-// personlinjen, og den høyden varierer med skjermbredden.
-function settPlassOverVilkår(skjemaelementId: string) {
-    const element = document.getElementById(skjemaelementId);
-    if (!element) {
-        return;
-    }
-    const personlinjehøyde = Math.max(
-        0,
-        ...Array.from(
-            document.getElementsByClassName(skjemaStyles.personLinje),
-            personlinje => personlinje.clientHeight
-        )
-    );
-    element.style.scrollMarginTop = `${personlinjehøyde + 16}px`;
-}
 
 export function Vilkårsvurdering() {
     const queryClient = useQueryClient();
@@ -66,6 +49,7 @@ export function Vilkårsvurdering() {
 
     const { erVilkårsvurderingenGyldig, vilkårMedFeil, andreVurderingerMedFeil, vilkårsvurdering } =
         useVilkårsvurderingContext();
+    const { ekspanderPanel } = useEkspanderbareVilkårsvurderingPaneler();
 
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
@@ -84,6 +68,23 @@ export function Vilkårsvurdering() {
 
     const uregistrerteBarn =
         behandling.søknadsgrunnlag?.barnaMedOpplysninger.filter(barn => !barn.erFolkeregistrert) ?? [];
+
+    const feilIVilkårsvurdering = vilkårsvurdering.flatMap(({ personIdent, vilkårResultater, andreVurderinger }) => [
+        ...vilkårResultater
+            .filter(vilkårResultat => vilkårMedFeil.includes(vilkårResultat))
+            .map(vilkårResultat => ({
+                personIdent,
+                feilmelding: `Et vilkår av typen '${vilkårConfig[vilkårResultat.vilkårType].tittel}' er ikke fullstendig`,
+                skjemaelementId: vilkårFeilmeldingId(vilkårResultat),
+            })),
+        ...andreVurderinger
+            .filter(annenVurdering => andreVurderingerMedFeil.includes(annenVurdering))
+            .map(annenVurdering => ({
+                personIdent,
+                feilmelding: `Et vilkår av typen '${annenVurderingConfig[annenVurdering.type].tittel}' er ikke fullstendig`,
+                skjemaelementId: annenVurderingFeilmeldingId(annenVurdering),
+            })),
+    ]);
 
     if (vilkårsvurdering.length === 0) {
         return <div>Finner ingen vilkår på behandlingen.</div>;
@@ -166,24 +167,12 @@ export function Vilkårsvurdering() {
                 )}
                 {!erVilkårsvurderingenGyldig && visFeilmeldinger && (
                     <ErrorSummary heading={'For å gå videre må du rette opp følgende:'} size="small">
-                        {[
-                            ...vilkårMedFeil.map(vilkårResultat => ({
-                                feilmelding: `Et vilkår av typen '${
-                                    vilkårConfig[vilkårResultat.vilkårType].tittel
-                                }' er ikke fullstendig`,
-                                skjemaelementId: vilkårFeilmeldingId(vilkårResultat),
-                            })),
-                            ...andreVurderingerMedFeil.map(annenVurdering => ({
-                                feilmelding: `Et vilkår av typen '${
-                                    annenVurderingConfig[annenVurdering.type].tittel
-                                }' er ikke fullstendig`,
-                                skjemaelementId: annenVurderingFeilmeldingId(annenVurdering),
-                            })),
-                        ].map(item => (
+                        {feilIVilkårsvurdering.map(item => (
                             <ErrorSummary.Item
                                 key={item.skjemaelementId}
                                 href={`#${item.skjemaelementId}`}
-                                onClick={() => settPlassOverVilkår(item.skjemaelementId)}
+                                // Lenken kan bare hoppe til vilkår som vises, så personen åpnes først
+                                onClick={() => ekspanderPanel(item.personIdent)}
                             >
                                 {item.feilmelding}
                             </ErrorSummary.Item>

@@ -5,3 +5,10 @@
     background-color: white;
     padding-bottom: 1rem;
 }
+
+/* Personlinjen er sticky, så en rad man går til under den (f.eks. et vilkår fra feiloppsummeringen) må ikke havne
+   bak den. tr[id] og ikke :target, fordi useScrollTilAnker skroller før :target er satt. 18rem dekker personlinjen
+   ned til 1024px bredde, også institusjonslinjen med navn opptil ca. 100 tegn. */
+.personLinje ~ * tr[id] {
+    scroll-margin-top: 18rem;
+}

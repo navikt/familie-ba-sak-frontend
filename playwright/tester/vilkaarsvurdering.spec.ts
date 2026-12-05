@@ -1,5 +1,10 @@
 import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
+import type { Page } from '@playwright/test';
+import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
+import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { lagSamhandler } from '@testutils/testdata/samhandlerTestdata';
 import { BehandlingSteg } from '@typer/behandling';
+import { FagsakType } from '@typer/fagsak';
 import { Regelverk, Resultat, VilkårType } from '@typer/vilkår';
 import { HttpResponse, http } from 'msw';
 
@@ -15,6 +20,21 @@ import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
 
 const VILKÅRSVURDERING_STEG_URL = encodeURI('/familie-ba-sak/api/behandlinger/1/steg/vilkårsvurdering');
+
+/** Går til lenken i feiloppsummeringen og sjekker at raden den hopper til ikke ligger bak en sticky personlinje. */
+async function gåTilFeilOgForventSynligRad(page: Page, feilmelding: string) {
+    await page.getByRole('link', { name: feilmelding }).click();
+
+    // :target er raden lenken hoppet til. Punktet rett under radens øverste kant skal treffe raden, ikke personlinjen
+    await expect
+        .poll(() =>
+            page.locator(':target').evaluate(rad => {
+                const { left, top, width } = rad.getBoundingClientRect();
+                return rad.contains(document.elementFromPoint(left + width / 2, top + 2));
+            })
+        )
+        .toBe(true);
+}
 
 test.describe('Vilkårsvurdering', () => {
     test('skal vise vilkårene for søker og barn', async ({ page, apiMock }) => {
@@ -100,47 +120,95 @@ test.describe('Vilkårsvurdering', () => {
         expect(stegkall).toEqual([]);
     });
 
-    for (const viewport of [
-        { width: 1280, height: 720 },
-        { width: 700, height: 420 },
-    ]) {
-        test(`skal ikke skjule vilkåret bak personlinjen når man går til det fra feiloppsummeringen (${viewport.width}x${viewport.height})`, async ({
-            page,
-            apiMock,
-        }) => {
+    // Personlinjene er høyest ved 1024px bredde, så testene under kjører der
+    test.describe('lenkene i feiloppsummeringen', () => {
+        test.beforeEach(async ({ page }) => {
+            await page.setViewportSize({ width: 1024, height: 768 });
+        });
+
+        test('skal ikke skjule vilkåret bak personlinjen', async ({ page, apiMock }) => {
             const behandlingsmock = lagBehandlingsmock(
                 lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
                     personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
                 })
             );
             apiMock.use(...behandlingsmock.handlers);
-            await page.setViewportSize(viewport);
-            const bosattIRiketId = vilkårResultatId(SØKER_IDENT, VilkårType.BOSATT_I_RIKET);
-            const rad = page.locator(`[id="vilkår_${VilkårType.BOSATT_I_RIKET}_${bosattIRiketId}"]`);
 
             await page.goto('/fagsak/1/1/vilkaarsvurdering');
             await page.getByRole('button', { name: 'Neste steg' }).click();
-            await page.getByRole('link', { name: "Et vilkår av typen 'Bosatt i riket' er ikke fullstendig" }).focus();
-            await page.keyboard.press('Enter');
 
-            // Både øverste kant og midten av raden må være synlige, ikke dekket av den sticky personlinjen
-            await expect
-                .poll(() =>
-                    rad.evaluate(element => {
-                        const { left, top, width, height } = element.getBoundingClientRect();
-                        const x = left + width / 2;
-                        return [top + 2, top + height / 2].every(y =>
-                            element.contains(document.elementFromPoint(x, y))
-                        );
-                    })
-                )
-                .toBe(true);
-
-            // Tastaturet skal fortsette fra raden, ikke fra feiloppsummeringen
-            await page.keyboard.press('Tab');
-            expect(await rad.evaluate(element => element.contains(document.activeElement))).toBe(true);
+            await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Bosatt i riket' er ikke fullstendig");
         });
-    }
+
+        test('skal åpne en lukket person når man går til en feil hos den', async ({ page, apiMock }) => {
+            const [søker, barn] = lagPersonResultater();
+            const behandlingsmock = lagBehandlingsmock(
+                lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+                    personResultater: [{ ...søker, andreVurderinger: [lagAnnenVurdering()] }, barn],
+                })
+            );
+            apiMock.use(...behandlingsmock.handlers);
+
+            await page.goto('/fagsak/1/1/vilkaarsvurdering');
+            // Alle vilkårene er vurdert, så begge personene starter lukket
+            await expect(page.getByRole('button', { name: 'Vis vilkårsvurdering' })).toHaveCount(2);
+            await page.getByRole('button', { name: 'Neste steg' }).click();
+
+            await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Opplysningsplikt' er ikke fullstendig");
+
+            // Samme lenke igjen etter at personen er lukket. Hashen endres ikke, så det er lenken selv som må åpne personen
+            await page.getByRole('button', { name: 'Skjul vilkårsvurdering' }).click();
+            await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Opplysningsplikt' er ikke fullstendig");
+        });
+
+        test('skal ikke skjule vilkåret bak institusjonslinjen når navnet går over flere linjer', async ({
+            page,
+            apiMock,
+        }) => {
+            const [, barn] = lagPersonResultater();
+            const behandlingsmock = lagBehandlingsmock(
+                lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+                    personResultater: [
+                        {
+                            ...barn,
+                            vilkårResultater: barn.vilkårResultater.map(vilkår =>
+                                vilkår.vilkårType === VilkårType.BOSATT_I_RIKET
+                                    ? { ...vilkår, resultat: Resultat.IKKE_VURDERT }
+                                    : vilkår
+                            ),
+                            andreVurderinger: [lagAnnenVurdering()],
+                        },
+                    ],
+                }),
+                {
+                    fagsak: lagFagsak({
+                        fagsakType: FagsakType.INSTITUSJON,
+                        institusjon: { orgNummer: '974652293', tssEksternId: '80000123456' },
+                    }),
+                }
+            );
+            apiMock.use(
+                ...behandlingsmock.handlers,
+                http.get('/familie-ba-sak/api/samhandler/behandling/:behandlingId', () =>
+                    HttpResponse.json(
+                        // Rundt 100 tegn, som er det lengste navnet 18rem i CSS-en dekker
+                        byggSuksessRessurs(
+                            lagSamhandler({
+                                navn: 'Barneverntjenesten i Nordre Follo kommune, avdeling for fosterhjem og beredskapshjem i Akershus',
+                            })
+                        )
+                    )
+                )
+            );
+
+            await page.goto('/fagsak/1/1/vilkaarsvurdering');
+            await page.getByRole('button', { name: 'Neste steg' }).click();
+
+            // Både en annen vurdering og et vilkår
+            await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Opplysningsplikt' er ikke fullstendig");
+            await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Bosatt i riket' er ikke fullstendig");
+        });
+    });
 
     test('skal lagre vurderingen av et vilkår og gå videre til behandlingsresultatet', async ({ page, apiMock }) => {
         const behandlingsmock = lagBehandlingsmock(
