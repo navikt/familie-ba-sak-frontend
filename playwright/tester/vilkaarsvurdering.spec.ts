@@ -21,11 +21,10 @@ import { expect, test } from '../fixtures';
 
 const VILKÅRSVURDERING_STEG_URL = encodeURI('/familie-ba-sak/api/behandlinger/1/steg/vilkårsvurdering');
 
-/** Går til lenken i feiloppsummeringen og sjekker at raden den hopper til ikke ligger bak en sticky personlinje. */
 async function gåTilFeilOgForventSynligRad(page: Page, feilmelding: string) {
     await page.getByRole('link', { name: feilmelding }).click();
 
-    // :target er raden lenken hoppet til. Punktet rett under radens øverste kant skal treffe raden, ikke personlinjen
+    // Punktet rett under radens øverste kant skal treffe raden, ikke personlinjen
     await expect
         .poll(() =>
             page.locator(':target').evaluate(rad => {
@@ -120,7 +119,7 @@ test.describe('Vilkårsvurdering', () => {
         expect(stegkall).toEqual([]);
     });
 
-    // Personlinjene er høyest ved 1024px bredde, så testene under kjører der
+    // Personlinjene er høyest ved 1024px bredde
     test.describe('lenkene i feiloppsummeringen', () => {
         test.beforeEach(async ({ page }) => {
             await page.setViewportSize({ width: 1024, height: 768 });
@@ -150,13 +149,12 @@ test.describe('Vilkårsvurdering', () => {
             apiMock.use(...behandlingsmock.handlers);
 
             await page.goto('/fagsak/1/1/vilkaarsvurdering');
-            // Alle vilkårene er vurdert, så begge personene starter lukket
             await expect(page.getByRole('button', { name: 'Vis vilkårsvurdering' })).toHaveCount(2);
             await page.getByRole('button', { name: 'Neste steg' }).click();
 
             await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Opplysningsplikt' er ikke fullstendig");
 
-            // Samme lenke igjen etter at personen er lukket. Hashen endres ikke, så det er lenken selv som må åpne personen
+            // Hashen endres ikke nå, så lenken selv må åpne personen
             await page.getByRole('button', { name: 'Skjul vilkårsvurdering' }).click();
             await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Opplysningsplikt' er ikke fullstendig");
         });
@@ -204,7 +202,6 @@ test.describe('Vilkårsvurdering', () => {
             await page.goto('/fagsak/1/1/vilkaarsvurdering');
             await page.getByRole('button', { name: 'Neste steg' }).click();
 
-            // Både en annen vurdering og et vilkår
             await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Opplysningsplikt' er ikke fullstendig");
             await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Bosatt i riket' er ikke fullstendig");
         });

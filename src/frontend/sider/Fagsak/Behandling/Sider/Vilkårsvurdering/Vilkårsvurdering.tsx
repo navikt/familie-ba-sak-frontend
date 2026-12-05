@@ -171,7 +171,6 @@ export function Vilkårsvurdering() {
                             <ErrorSummary.Item
                                 key={item.skjemaelementId}
                                 href={`#${item.skjemaelementId}`}
-                                // Lenken kan bare hoppe til vilkår som vises, så personen åpnes først
                                 onClick={() => ekspanderPanel(item.personIdent)}
                             >
                                 {item.feilmelding}
