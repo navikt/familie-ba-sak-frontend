@@ -131,10 +131,12 @@ test.describe('Vedtak', () => {
 
         apiMock.use(...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
 
-        await page.setViewportSize({ width: 1280, height: 600 });
+        await page.setViewportSize({ width: 1280, height: 450 });
         await page.goto('/fagsak/1/1/vedtak');
 
-        await page.getByRole('region', { name: VEDTAKSPERIODE }).getByRole('combobox').click();
+        const begrunnelsesfelt = page.getByRole('region', { name: VEDTAKSPERIODE }).getByRole('combobox');
+        await begrunnelsesfelt.evaluate(felt => felt.scrollIntoView({ block: 'end' }));
+        await begrunnelsesfelt.click();
 
         await expect(page.getByRole('listbox')).toBeInViewport({ ratio: 1 });
     });
