@@ -1,4 +1,6 @@
 import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
+import type { Page } from '@playwright/test';
+import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
 import { BehandlingSteg } from '@typer/behandling';
 import { Regelverk, Resultat, VilkårType } from '@typer/vilkår';
 import { HttpResponse, http } from 'msw';
@@ -15,6 +17,19 @@ import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
 
 const VILKÅRSVURDERING_STEG_URL = encodeURI('/familie-ba-sak/api/behandlinger/1/steg/vilkårsvurdering');
+
+async function gåTilFeilOgForventSynligRad(page: Page, feilmelding: string) {
+    await page.getByRole('link', { name: feilmelding }).click();
+
+    await expect
+        .poll(() =>
+            page.locator(':target').evaluate(rad => {
+                const { left, top, width } = rad.getBoundingClientRect();
+                return rad.contains(document.elementFromPoint(left + width / 2, top + 2));
+            })
+        )
+        .toBe(true);
+}
 
 test.describe('Vilkårsvurdering', () => {
     test('skal vise vilkårene for søker og barn', async ({ page, apiMock }) => {
@@ -98,6 +113,42 @@ test.describe('Vilkårsvurdering', () => {
         ).toBeVisible();
         await expect(page).toHaveURL(/\/vilkaarsvurdering$/);
         expect(stegkall).toEqual([]);
+    });
+
+    test('skal ikke skjule vilkåret bak personlinjen når man går til det fra feiloppsummeringen', async ({
+        page,
+        apiMock,
+    }) => {
+        const behandlingsmock = lagBehandlingsmock(
+            lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+                personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
+            })
+        );
+        apiMock.use(...behandlingsmock.handlers);
+
+        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.getByRole('button', { name: 'Neste steg' }).click();
+
+        await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Bosatt i riket' er ikke fullstendig");
+    });
+
+    test('skal åpne en lukket person når man går til en feil hos den fra feiloppsummeringen', async ({
+        page,
+        apiMock,
+    }) => {
+        const [søker, barn] = lagPersonResultater();
+        const behandlingsmock = lagBehandlingsmock(
+            lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+                personResultater: [{ ...søker, andreVurderinger: [lagAnnenVurdering()] }, barn],
+            })
+        );
+        apiMock.use(...behandlingsmock.handlers);
+
+        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await expect(page.getByRole('button', { name: 'Vis vilkårsvurdering' })).toHaveCount(2);
+        await page.getByRole('button', { name: 'Neste steg' }).click();
+
+        await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Opplysningsplikt' er ikke fullstendig");
     });
 
     test('skal lagre vurderingen av et vilkår og gå videre til behandlingsresultatet', async ({ page, apiMock }) => {
