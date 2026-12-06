@@ -125,4 +125,17 @@ test.describe('Vedtak', () => {
         await expect(forhåndsvisning).toBeVisible();
         await expect(forhåndsvisning.locator('iframe[title="Vedtaksbrev"]')).toBeVisible();
     });
+
+    test('skal vise hele begrunnelsesmenyen når det ikke er plass til den under feltet', async ({ page, apiMock }) => {
+        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER));
+
+        apiMock.use(...behandlingsmock.handlers, ...lagVedtaksperiodemock().handlers);
+
+        await page.setViewportSize({ width: 1280, height: 600 });
+        await page.goto('/fagsak/1/1/vedtak');
+
+        await page.getByRole('region', { name: VEDTAKSPERIODE }).getByRole('combobox').click();
+
+        await expect(page.getByRole('listbox')).toBeInViewport({ ratio: 1 });
+    });
 });
