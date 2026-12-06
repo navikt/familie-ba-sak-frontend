@@ -23,6 +23,8 @@ import { expect, test } from '../fixtures';
 const BEHANDLINGSRESULTAT_STEG_URL = encodeURI(
     '/familie-ba-sak/api/behandlinger/:behandlingId/steg/behandlingsresultat'
 );
+const UTBETALINGSPERIODER_URL = '/familie-ba-sak/api/behandlinger/:behandlingId/utbetalingsperioder';
+const FANT_IKKE_BEHANDLINGEN = 'Fant ikke behandlingen.';
 const UFULLSTENDIG_ENDRET_UTBETALING =
     'Du har opprettet en eller flere endrede utbetalingsperioder som er ufullstendig utfylt. Disse må enten fylles ut eller slettes før du kan gå videre.';
 
@@ -82,6 +84,22 @@ test.describe('Behandlingsresultat', () => {
             new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering$`)
         );
         await expect(page.getByRole('heading', { name: 'Simulering', level: 1 })).toBeVisible();
+    });
+
+    test('skal vise feilmeldingen fra backend når utbetalingsperiodene ikke kan hentes', async ({ page, apiMock }) => {
+        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT));
+        apiMock.use(
+            http.get(UTBETALINGSPERIODER_URL, () =>
+                HttpResponse.json(byggFunksjonellFeilRessurs(FANT_IKKE_BEHANDLINGEN))
+            ),
+            ...behandlingsmock.handlers
+        );
+
+        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+
+        await expect(page.getByText('Klarte ikke å hente utbetalingsperiodene')).toBeVisible();
+        await expect(page.getByText(FANT_IKKE_BEHANDLINGEN)).toBeVisible();
+        await expect(page.getByText('Ingen utbetalinger')).toBeHidden();
     });
 
     test('skal vise feilmeldingen fra backend når behandlingsresultatet ikke kan beregnes', async ({

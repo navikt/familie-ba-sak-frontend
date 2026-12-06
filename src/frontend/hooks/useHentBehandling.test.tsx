@@ -8,7 +8,6 @@ import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
 import { lagRegisterhistorikk } from '@testutils/testdata/registerhistorikkTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
-import { lagUtbetalingsperiode, lagUtbetalingsperiodeDetalj } from '@testutils/testdata/vedtaksperiodeTestdata';
 import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
 import { type BehandlingId, BehandlingSteg, type IBehandling } from '@typer/behandling';
 import { BehandlingUnderkategori } from '@typer/behandlingstema';
@@ -106,15 +105,6 @@ function lagBehandlingMedPersondata(): IBehandling {
             ],
             endringAvOpplysningerBegrunnelse: '',
         },
-        utbetalingsperioder: [
-            lagUtbetalingsperiode({
-                utbetalingsperiodeDetaljer: [
-                    lagUtbetalingsperiodeDetalj({ person: søker }),
-                    lagUtbetalingsperiodeDetalj({ person: eldsteBarn }),
-                    lagUtbetalingsperiodeDetalj({ person: yngsteBarn }),
-                ],
-            }),
-        ],
     });
 }
 
@@ -212,11 +202,6 @@ describe('useHentBehandling', () => {
         expect(obfuskert?.søknadsgrunnlag?.barnaMedOpplysninger.map(barn => [barn.ident, barn.navn])).toEqual([
             ['2', '[1] Barn Barnesen'],
             ['1', '[2] Barn Barnesen'],
-        ]);
-        expect(obfuskert?.utbetalingsperioder[0].utbetalingsperiodeDetaljer.map(detalj => detalj.person.navn)).toEqual([
-            '[1] Barn Barnesen',
-            '[2] Barn Barnesen',
-            'Søker Søkersen',
         ]);
 
         expect(queryClient.getQueryData(queryKeys.behandling(behandling.behandlingId))).toEqual(behandling);
