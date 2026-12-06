@@ -31,7 +31,7 @@ export const Utbetalingvelger = ({ erLesevisning }: StandardFeltProps) => {
             {Object.values(Utbetaling)
                 .filter(utbetaling => erUtbetalingTillattForÅrsak(årsak, utbetaling))
                 .map(utbetaling => (
-                    <Radio name={'utbetaling'} value={utbetaling} id={utbetaling} key={utbetaling} ref={field.ref}>
+                    <Radio value={utbetaling} key={utbetaling} ref={field.ref}>
                         {utbetalingTilLabel(utbetaling)}
                     </Radio>
                 ))}
