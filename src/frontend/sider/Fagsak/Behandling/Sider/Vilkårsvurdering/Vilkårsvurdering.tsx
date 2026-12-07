@@ -27,6 +27,7 @@ import { erProd } from '@utils/miljø';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import Skjemasteg, { MAX_SKJEMASTEG_BREDDE } from '../Skjemasteg';
+import { useEkspanderbareVilkårsvurderingPaneler } from './EkspanderbareVilkårsvurderingPanelerContext';
 import { FyllUtVilkårsvurderingITestmiljøKnapp } from './FyllUtVilkårsvurderingITestmiljøKnapp';
 import { annenVurderingFeilmeldingId } from './GeneriskAnnenVurdering/AnnenVurderingTabell';
 import { vilkårFeilmeldingId } from './GeneriskVilkår/VilkårTabell';
@@ -48,6 +49,7 @@ export function Vilkårsvurdering() {
 
     const { erVilkårsvurderingenGyldig, vilkårMedFeil, andreVurderingerMedFeil, vilkårsvurdering } =
         useVilkårsvurderingContext();
+    const { ekspanderPanel } = useEkspanderbareVilkårsvurderingPaneler();
 
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
@@ -150,19 +152,25 @@ export function Vilkårsvurdering() {
                     <ErrorSummary heading={'For å gå videre må du rette opp følgende:'} size="small">
                         {[
                             ...vilkårMedFeil.map(vilkårResultat => ({
+                                personIdent: vilkårResultat.personIdent,
                                 feilmelding: `Et vilkår av typen '${
                                     vilkårConfig[vilkårResultat.vilkårType].tittel
                                 }' er ikke fullstendig`,
                                 skjemaelementId: vilkårFeilmeldingId(vilkårResultat),
                             })),
                             ...andreVurderingerMedFeil.map(annenVurdering => ({
+                                personIdent: annenVurdering.personIdent,
                                 feilmelding: `Et vilkår av typen '${
                                     annenVurderingConfig[annenVurdering.type].tittel
                                 }' er ikke fullstendig`,
                                 skjemaelementId: annenVurderingFeilmeldingId(annenVurdering),
                             })),
                         ].map(item => (
-                            <ErrorSummary.Item key={item.skjemaelementId} href={`#${item.skjemaelementId}`}>
+                            <ErrorSummary.Item
+                                key={item.skjemaelementId}
+                                href={`#${item.skjemaelementId}`}
+                                onClick={() => ekspanderPanel(item.personIdent)}
+                            >
                                 {item.feilmelding}
                             </ErrorSummary.Item>
                         ))}
