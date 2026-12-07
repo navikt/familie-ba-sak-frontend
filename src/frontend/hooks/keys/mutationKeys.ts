@@ -1,10 +1,11 @@
+import type { BehandlingId } from '@typer/behandling';
 import type { FagsakId } from '@typer/fagsak';
 
 function fagsakMutationKey(fagsakId: FagsakId) {
     return ['fagsak', fagsakId] as const;
 }
 
-function behandlingMutationKey(behandlingId: number) {
+function behandlingMutationKey(behandlingId: BehandlingId) {
     return ['behandling', behandlingId] as const;
 }
 
@@ -43,10 +44,10 @@ export const mutationKeys = {
     },
 
     // Behandling
-    opprettSammensattKontrollsak: (behandlingId: number) => {
+    opprettSammensattKontrollsak: (behandlingId: BehandlingId) => {
         return [...behandlingMutationKey(behandlingId), 'sammensatt-kontrollsak', 'opprett'] as const;
     },
-    slettSammensattKontrollsak: (behandlingId: number) => {
+    slettSammensattKontrollsak: (behandlingId: BehandlingId) => {
         return [...behandlingMutationKey(behandlingId), 'sammensatt-kontrollsak', 'slett'] as const;
     },
 

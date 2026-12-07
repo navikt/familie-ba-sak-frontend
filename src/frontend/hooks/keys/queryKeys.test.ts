@@ -79,35 +79,46 @@ describe('queryKeys', () => {
     });
 
     test.each(Object.entries(personnøkler))('skal invalidere %s når personen invalideres', async (_, nøkkel) => {
+        // Arrange
         leggTilQueries(queryKeys.person(ident), nøkkel);
 
+        // Act
         await queryClient.invalidateQueries({ queryKey: queryKeys.person(ident) });
 
+        // Assert
         expect(erInvalidert(nøkkel)).toBe(true);
     });
 
     test.each(Object.entries(fagsaknøkler))('skal invalidere %s når fagsaken invalideres', async (_, nøkkel) => {
+        // Arrange
         leggTilQueries(queryKeys.fagsak(FAGSAK_ID), nøkkel);
 
+        // Act
         await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(FAGSAK_ID) });
 
+        // Assert
         expect(erInvalidert(nøkkel)).toBe(true);
     });
 
     test.each(Object.entries(behandlingsnøkler))(
         'skal invalidere %s når behandlingen invalideres',
         async (_, nøkkel) => {
+            // Arrange
             leggTilQueries(queryKeys.behandling(BEHANDLING_ID), nøkkel);
 
+            // Act
             await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(BEHANDLING_ID) });
 
+            // Assert
             expect(erInvalidert(nøkkel)).toBe(true);
         }
     );
 
     test('skal invalidere genererte brevbegrunnelser for alle vedtaksperioder når vedtaksperiodene invalideres', async () => {
+        // Arrange
         const brevbegrunnelser = queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, vedtaksperiodeId);
         const andreBrevbegrunnelser = queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, annenVedtaksperiodeId);
+
         leggTilQueries(
             queryKeys.behandling(BEHANDLING_ID),
             queryKeys.vedtaksperioder(BEHANDLING_ID),
@@ -115,16 +126,20 @@ describe('queryKeys', () => {
             andreBrevbegrunnelser
         );
 
+        // Act
         await queryClient.invalidateQueries({ queryKey: queryKeys.vedtaksperioder(BEHANDLING_ID) });
 
+        // Assert
         expect(erInvalidert(brevbegrunnelser)).toBe(true);
         expect(erInvalidert(andreBrevbegrunnelser)).toBe(true);
         expect(erInvalidert(queryKeys.behandling(BEHANDLING_ID))).toBe(false);
     });
 
     test('skal kun invalidere genererte brevbegrunnelser for én vedtaksperiode', async () => {
+        // Arrange
         const brevbegrunnelser = queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, vedtaksperiodeId);
         const andreBrevbegrunnelser = queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, annenVedtaksperiodeId);
+
         leggTilQueries(
             queryKeys.behandling(BEHANDLING_ID),
             queryKeys.vedtaksperioder(BEHANDLING_ID),
@@ -132,8 +147,10 @@ describe('queryKeys', () => {
             andreBrevbegrunnelser
         );
 
+        // Act
         await queryClient.invalidateQueries({ queryKey: brevbegrunnelser });
 
+        // Assert
         expect(erInvalidert(brevbegrunnelser)).toBe(true);
         expect(erInvalidert(andreBrevbegrunnelser)).toBe(false);
         expect(erInvalidert(queryKeys.vedtaksperioder(BEHANDLING_ID))).toBe(false);
@@ -141,50 +158,68 @@ describe('queryKeys', () => {
     });
 
     test('skal ikke invalidere forelder når en underliggende nøkkel invalideres', async () => {
+        // Arrange
         leggTilQueries(queryKeys.person(ident), queryKeys.fagsak(FAGSAK_ID), queryKeys.behandling(BEHANDLING_ID));
 
+        // Act
         await queryClient.invalidateQueries({ queryKey: personnøkler.fagsaker });
         await queryClient.invalidateQueries({ queryKey: fagsaknøkler.klagebehandlinger });
         await queryClient.invalidateQueries({ queryKey: behandlingsnøkler.simulering });
 
+        // Assert
         expect(erInvalidert(queryKeys.person(ident))).toBe(false);
         expect(erInvalidert(queryKeys.fagsak(FAGSAK_ID))).toBe(false);
         expect(erInvalidert(queryKeys.behandling(BEHANDLING_ID))).toBe(false);
     });
 
     test('skal ikke invalidere nøkler for andre personer, fagsaker eller behandlinger', async () => {
+        // Arrange
         const annenPersonsFagsaker = queryKeys.fagsaker(annenIdent);
         const annenFagsaksKlagebehandlinger = queryKeys.klagebehandlinger(ANNEN_FAGSAK_ID);
         const annenBehandlingsSimulering = queryKeys.simulering(ANNEN_BEHANDLING_ID);
+
         leggTilQueries(annenPersonsFagsaker, annenFagsaksKlagebehandlinger, annenBehandlingsSimulering);
 
+        // Act
         await queryClient.invalidateQueries({ queryKey: queryKeys.person(ident) });
         await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(FAGSAK_ID) });
         await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(BEHANDLING_ID) });
 
+        // Assert
         expect(erInvalidert(annenPersonsFagsaker)).toBe(false);
         expect(erInvalidert(annenFagsaksKlagebehandlinger)).toBe(false);
         expect(erInvalidert(annenBehandlingsSimulering)).toBe(false);
     });
 
     test('skal ikke invalidere frittstående nøkler når person, fagsak eller behandling invalideres', async () => {
+        // Arrange
         leggTilQueries(...Object.values(frittståendeNøkler));
 
+        // Act
         await queryClient.invalidateQueries({ queryKey: queryKeys.person(ident) });
         await queryClient.invalidateQueries({ queryKey: queryKeys.fagsak(FAGSAK_ID) });
         await queryClient.invalidateQueries({ queryKey: queryKeys.behandling(BEHANDLING_ID) });
 
+        // Assert
         for (const nøkkel of Object.values(frittståendeNøkler)) {
             expect(erInvalidert(nøkkel)).toBe(false);
         }
     });
 
     test('skal gi samme behandlingsnøkkel for behandling som for behandlingId', () => {
+        // Arrange
         const behandling = lagBehandling();
-        expect(queryKeys.behandling(behandling)).toEqual(queryKeys.behandling(behandling.behandlingId));
+
+        // Act
+        const nøkkelFraBehandling = queryKeys.behandling(behandling);
+        const nøkkelFraBehandlingId = queryKeys.behandling(behandling.behandlingId);
+
+        // Assert
+        expect(nøkkelFraBehandling).toEqual(nøkkelFraBehandlingId);
     });
 
     test('skal ha unike nøkler', () => {
+        // Arrange
         const alleNøkler = [
             queryKeys.person(ident),
             queryKeys.fagsak(FAGSAK_ID),
@@ -193,12 +228,17 @@ describe('queryKeys', () => {
             ...Object.values(fagsaknøkler),
             ...Object.values(behandlingsnøkler),
             ...Object.values(frittståendeNøkler),
-        ].map(nøkkel => JSON.stringify(nøkkel));
+        ];
 
-        expect(new Set(alleNøkler).size).toBe(alleNøkler.length);
+        // Act
+        const unikeNøkler = new Set(alleNøkler.map(nøkkel => JSON.stringify(nøkkel)));
+
+        // Assert
+        expect(unikeNøkler.size).toBe(alleNøkler.length);
     });
 
     test('skal teste alle nøkler i queryKeys', () => {
+        // Arrange
         const testedeNøkler = [
             'person',
             'fagsak',
@@ -209,6 +249,10 @@ describe('queryKeys', () => {
             ...Object.keys(frittståendeNøkler),
         ];
 
-        expect(testedeNøkler.sort()).toEqual(Object.keys(queryKeys).sort());
+        // Act
+        const alleNøkler = Object.keys(queryKeys);
+
+        // Assert
+        expect(testedeNøkler.sort()).toEqual(alleNøkler.sort());
     });
 });
