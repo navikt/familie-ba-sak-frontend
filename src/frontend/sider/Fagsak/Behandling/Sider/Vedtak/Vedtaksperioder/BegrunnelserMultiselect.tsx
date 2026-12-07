@@ -206,6 +206,7 @@ export function BegrunnelserMultiselect({ imperativeRef, onSubmitSuccessful }: P
             creatable={false}
             erLesevisning={skalIkkeEditeres}
             isMulti={true}
+            menuPosition={'fixed'}
             onChange={(_, action: ActionMeta<OptionType>) => onChangeBegrunnelse(action)}
             formatOptionLabel={(option: OptionType, formatOptionLabelMeta: FormatOptionLabelMeta<OptionType>) => {
                 const vedtakBegrunnelseType = finnVedtakBegrunnelseType(
