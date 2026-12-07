@@ -1,9 +1,10 @@
 import { type OpprettFeilutbetaltValutaPayload, opprettFeilutbetaltValuta } from '@api/opprettFeilutbetaltValuta';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestFeilutbetaltValuta } from '@typer/eøs-feilutbetalt-valuta';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     payload: OpprettFeilutbetaltValutaPayload;
 }
 

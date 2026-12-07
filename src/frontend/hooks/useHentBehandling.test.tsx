@@ -10,7 +10,7 @@ import { lagRegisterhistorikk } from '@testutils/testdata/registerhistorikkTestd
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
 import { lagUtbetalingsperiode, lagUtbetalingsperiodeDetalj } from '@testutils/testdata/vedtaksperiodeTestdata';
 import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
-import { BehandlingSteg, type IBehandling } from '@typer/behandling';
+import { type BehandlingId, BehandlingSteg, type IBehandling } from '@typer/behandling';
 import { BehandlingUnderkategori } from '@typer/behandlingstema';
 import { FeatureToggle, type FeatureToggles } from '@typer/featureToggles';
 import { PersonType } from '@typer/person';
@@ -22,7 +22,7 @@ import { describe, expect, test } from 'vitest';
 import { useHentBehandling } from './useHentBehandling';
 
 interface RenderOptions {
-    behandlingId: number | undefined;
+    behandlingId: BehandlingId | undefined;
     queryClient?: QueryClient;
     saksbehandler?: Saksbehandler;
     featureToggles?: FeatureToggles;

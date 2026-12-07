@@ -2,13 +2,14 @@ import type { ApiFeil } from '@api/client/apiClient';
 import { oppdaterTilbakekrevingsvedtakMotregning } from '@api/oppdaterTilbakekrevingsvedtakMotregning';
 import { MetaKey } from '@hooks/meta/metaKey';
 import { type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type {
     OppdaterTilbakekrevingsvedtakMotregningDTO,
     TilbakekrevingsvedtakMotregningDTO,
 } from '@typer/tilbakekrevingsvedtakMotregning';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     tilbakekrevingsvedtakMotregning: OppdaterTilbakekrevingsvedtakMotregningDTO;
 }
 

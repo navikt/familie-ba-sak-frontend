@@ -2,12 +2,13 @@ import { hentSimulering } from '@api/hentSimulering';
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { MetaKey } from '@hooks/meta/metaKey';
 import { type DefaultError, type UseQueryOptions, useQuery } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { ISimuleringDTO } from '@typer/simulering';
 import { settPerioderTilIkkeUtbetaltOmForfallsdatoIkkePassert } from '@utils/simulering';
 
 type Options = Omit<UseQueryOptions<ISimuleringDTO, DefaultError, ISimuleringDTO>, 'queryKey' | 'queryFn' | 'select'>;
 
-export function useHentSimulering(behandlingId: number, options?: Options) {
+export function useHentSimulering(behandlingId: BehandlingId, options?: Options) {
     return useQuery({
         queryKey: queryKeys.simulering(behandlingId),
         queryFn: () => hentSimulering(behandlingId),

@@ -1,9 +1,10 @@
 import { type KorrigerVedtakPayload, korrigerVedtak } from '@api/korrigerVedtak';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestKorrigertVedtak } from '@typer/vedtak';
 
 interface KorrigerVedtakParameters extends KorrigerVedtakPayload {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 type Options = Omit<UseMutationOptions<IRestKorrigertVedtak, DefaultError, KorrigerVedtakParameters>, 'mutationFn'>;

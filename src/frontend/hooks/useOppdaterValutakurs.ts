@@ -1,9 +1,9 @@
 import { type OppdaterValutakursPayload, oppdaterValutakurs } from '@api/valutakurs';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface OppdaterValutakursParameters extends OppdaterValutakursPayload {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 type Options = Omit<UseMutationOptions<IBehandling, DefaultError, OppdaterValutakursParameters>, 'mutationFn'>;

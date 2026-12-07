@@ -1,10 +1,10 @@
 import { oppdaterAnnenVurdering } from '@api/oppdaterAnnenVurdering';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { IRestAnnenVurdering } from '@typer/vilkår';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     annenVurdering: IRestAnnenVurdering;
 }
 

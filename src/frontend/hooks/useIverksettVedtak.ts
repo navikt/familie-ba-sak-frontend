@@ -1,11 +1,11 @@
 import type { ApiFeil } from '@api/client/apiClient';
 import { iverksettVedtak } from '@api/iverksettVedtak';
 import { type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     beslutning: TotrinnskontrollBeslutning;
     begrunnelse: string;
     kontrollerteSider: string[];

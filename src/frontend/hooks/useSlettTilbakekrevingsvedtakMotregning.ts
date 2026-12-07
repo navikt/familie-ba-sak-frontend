@@ -2,9 +2,10 @@ import type { ApiFeil } from '@api/client/apiClient';
 import { slettTilbakekrevingsvedtakMotregning } from '@api/slettTilbakekrevingsvedtakMotregning';
 import { MetaKey } from '@hooks/meta/metaKey';
 import { type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 type Options = Omit<UseMutationOptions<null, ApiFeil, Parameters>, 'mutationFn'>;

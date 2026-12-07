@@ -1,9 +1,10 @@
 import { hentEllerOpprettTilbakekrevingsvedtaksbrev } from '@api/hentEllerOpprettTilbakekrevingsvedtaksbrev';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import { opprettPdfBlob } from '@utils/blob';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     httpMethod: 'GET' | 'POST';
 }
 

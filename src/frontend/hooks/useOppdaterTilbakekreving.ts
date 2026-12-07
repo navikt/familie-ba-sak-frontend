@@ -1,11 +1,11 @@
 import type { ApiFeil } from '@api/client/apiClient';
 import { oppdaterTilbakekreving } from '@api/oppdaterTilbakekreving';
 import { type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { ITilbakekreving } from '@typer/simulering';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     tilbakekreving: ITilbakekreving | undefined;
 }
 
