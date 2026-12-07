@@ -141,7 +141,7 @@ the "Legacy" column exists in older files and is being phased out — do not ext
   but are not the pattern to follow for new tests).
 - Render with the custom `render` from `@testutils/testrender` — wraps all context providers, a fresh
   `QueryClient`, and `MemoryRouter`; returns `{ user, screen, ...rtlRender }`.
-- API mocking uses **msw** with `onUnhandledRequest: 'error'` — any unmocked HTTP call fails the test.
+- API mocking uses **msw** with `onUnhandledFrame: 'error'` — any unmocked HTTP call fails the test.
   Add/override handlers in `testutils/mocks/handlers/`.
 - Test data comes from `lagX()` factory functions in `testutils/testdata/` (e.g. `lagBehandling({ ... })`).
 - Style: Norwegian `describe('<navn>')` / `test('skal ...')`, role-based queries
