@@ -1,86 +1,82 @@
 import { type MutationKey, QueryClient } from '@tanstack/react-query';
-import { BehandlingId } from '@typer/behandling';
-import { FagsakId } from '@typer/fagsak';
+import { ANNEN_BEHANDLING_ID, BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { ANNEN_FAGSAK_ID, FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { describe, expect, test } from 'vitest';
+
 import { mutationKeys } from './mutationKeys';
 
-function lagGruppe<Id>(navn: string, lagId: (id: number) => Id, operasjoner: ((id: Id) => MutationKey)[]) {
-    return {
-        navn,
-        operasjoner,
-        lagNøkler: (id: number) => operasjoner.map(operasjon => operasjon(lagId(id))),
-    };
-}
+const id = 1;
+const annenId = 2;
 
-const somTall = (id: number) => id;
+const nøkler: Record<keyof typeof mutationKeys, MutationKey[]> = {
+    // Frittstående
+    hentFagsakPåPerson: [mutationKeys.hentFagsakPåPerson()],
+    hentFagsakerPåPerson: [mutationKeys.hentFagsakerPåPerson()],
+    slettBrevmottaker: [mutationKeys.slettBrevmottaker()],
+    slettVilkårResultat: [mutationKeys.slettVilkårResultat()],
+    opprettForhåndsvisbarTilbakekrevingVarselbrevPdf: [mutationKeys.opprettForhåndsvisbarTilbakekrevingVarselbrevPdf()],
 
-const grupper = [
-    lagGruppe('fagsak', FagsakId.fra, [mutationKeys.forhåndsvisBrevPåFagsak, mutationKeys.sendInformasjonsbrev]),
-    lagGruppe('behandling', BehandlingId.fra, [
-        mutationKeys.opprettSammensattKontrollsak,
-        mutationKeys.slettSammensattKontrollsak,
-    ]),
-    lagGruppe('vedtaksperiode', somTall, [
-        mutationKeys.oppdaterVedtaksperiodeMedBegrunnelser,
-        mutationKeys.oppdaterVedtaksperiodeMedFritekster,
-    ]),
-    lagGruppe('endret utbetaling', somTall, [
-        mutationKeys.oppdaterEndretUtbetalingAndel,
-        mutationKeys.slettEndretUtbetalingAndel,
-    ]),
-    lagGruppe('refusjon EØS', somTall, [mutationKeys.slettRefusjonEøs]),
-    lagGruppe('feilutbetalt valuta', somTall, [mutationKeys.slettFeilutbetaltValuta]),
-];
+    // Fagsak
+    forhåndsvisBrevPåFagsak: [
+        mutationKeys.forhåndsvisBrevPåFagsak(FAGSAK_ID),
+        mutationKeys.forhåndsvisBrevPåFagsak(ANNEN_FAGSAK_ID),
+    ],
+    sendInformasjonsbrev: [
+        mutationKeys.sendInformasjonsbrev(FAGSAK_ID),
+        mutationKeys.sendInformasjonsbrev(ANNEN_FAGSAK_ID),
+    ],
 
-const frittståendeOperasjoner = [
-    mutationKeys.hentFagsakPåPerson,
-    mutationKeys.hentFagsakerPåPerson,
-    mutationKeys.slettBrevmottaker,
-    mutationKeys.slettVilkårResultat,
-    mutationKeys.opprettForhåndsvisbarTilbakekrevingVarselbrevPdf,
-];
+    // Behandling
+    opprettSammensattKontrollsak: [
+        mutationKeys.opprettSammensattKontrollsak(BEHANDLING_ID),
+        mutationKeys.opprettSammensattKontrollsak(ANNEN_BEHANDLING_ID),
+    ],
+    slettSammensattKontrollsak: [
+        mutationKeys.slettSammensattKontrollsak(BEHANDLING_ID),
+        mutationKeys.slettSammensattKontrollsak(ANNEN_BEHANDLING_ID),
+    ],
 
-const frittståendeNøkler = frittståendeOperasjoner.map(operasjon => operasjon());
+    // Vedtaksperiode
+    oppdaterVedtaksperiodeMedBegrunnelser: [
+        mutationKeys.oppdaterVedtaksperiodeMedBegrunnelser(id),
+        mutationKeys.oppdaterVedtaksperiodeMedBegrunnelser(annenId),
+    ],
+    oppdaterVedtaksperiodeMedFritekster: [
+        mutationKeys.oppdaterVedtaksperiodeMedFritekster(id),
+        mutationKeys.oppdaterVedtaksperiodeMedFritekster(annenId),
+    ],
 
-function leggTilMutasjoner(queryClient: QueryClient, nøkler: MutationKey[]) {
-    return nøkler.map(mutationKey => queryClient.getMutationCache().build(queryClient, { mutationKey }));
-}
+    // Endret utbetaling
+    oppdaterEndretUtbetalingAndel: [
+        mutationKeys.oppdaterEndretUtbetalingAndel(id),
+        mutationKeys.oppdaterEndretUtbetalingAndel(annenId),
+    ],
+    slettEndretUtbetalingAndel: [
+        mutationKeys.slettEndretUtbetalingAndel(id),
+        mutationKeys.slettEndretUtbetalingAndel(annenId),
+    ],
+
+    // Refusjon EØS
+    slettRefusjonEøs: [mutationKeys.slettRefusjonEøs(id), mutationKeys.slettRefusjonEøs(annenId)],
+
+    // Feilutbetalt valuta
+    slettFeilutbetaltValuta: [mutationKeys.slettFeilutbetaltValuta(id), mutationKeys.slettFeilutbetaltValuta(annenId)],
+};
 
 describe('mutationKeys', () => {
-    test.each(grupper)('skal skille mellom operasjoner og ressurser for $navn', gjeldendeGruppe => {
+    test.each(Object.entries(nøkler))('skal kun finne egne mutasjoner for %s', (_, nøklerForOperasjon) => {
+        // Arrange
         const queryClient = new QueryClient();
-        const nøkler = gjeldendeGruppe.lagNøkler(1);
-        const mutasjoner = leggTilMutasjoner(queryClient, nøkler);
-        leggTilMutasjoner(queryClient, [
-            ...grupper.flatMap(gruppe => gruppe.lagNøkler(2)),
-            ...grupper.filter(gruppe => gruppe !== gjeldendeGruppe).flatMap(gruppe => gruppe.lagNøkler(1)),
-            ...frittståendeNøkler,
-        ]);
 
-        for (const [indeks, mutationKey] of nøkler.entries()) {
-            expect(queryClient.getMutationCache().findAll({ mutationKey })).toEqual([mutasjoner[indeks]]);
+        const mutasjoner = new Map(
+            Object.values(nøkler)
+                .flat()
+                .map(mutationKey => [mutationKey, queryClient.getMutationCache().build(queryClient, { mutationKey })])
+        );
+
+        // Act & Assert
+        for (const mutationKey of nøklerForOperasjon) {
+            expect(queryClient.getMutationCache().findAll({ mutationKey })).toEqual([mutasjoner.get(mutationKey)]);
         }
-    });
-
-    test('skal skille mellom frittstående mutasjoner', () => {
-        const queryClient = new QueryClient();
-        const mutasjoner = leggTilMutasjoner(queryClient, frittståendeNøkler);
-
-        for (const [indeks, mutationKey] of frittståendeNøkler.entries()) {
-            expect(queryClient.getMutationCache().findAll({ mutationKey })).toEqual([mutasjoner[indeks]]);
-        }
-    });
-
-    test('skal teste alle nøkler i mutationKeys', () => {
-        const testedeOperasjoner = new Set<unknown>([
-            ...grupper.flatMap<unknown>(gruppe => gruppe.operasjoner),
-            ...frittståendeOperasjoner,
-        ]);
-
-        const utestedeNøkler = Object.entries(mutationKeys)
-            .filter(([, operasjon]) => !testedeOperasjoner.has(operasjon))
-            .map(([navn]) => navn);
-
-        expect(utestedeNøkler).toEqual([]);
     });
 });
