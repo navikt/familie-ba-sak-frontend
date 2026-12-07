@@ -1,20 +1,17 @@
 import { kjønnType } from '@navikt/familie-typer';
-import type { NoBrand } from '@typer/brand';
-import { FagsakId } from '@typer/fagsak';
-
 import { FagsakDeltagerRolle, type IFagsakDeltager } from '@typer/fagsakdeltager';
+import { FAGSAK_ID } from './fagsakTestdata';
 
-export function lagFagsakDeltager(fagsakDeltager: Partial<NoBrand<IFagsakDeltager>> = {}): IFagsakDeltager {
-    const { fagsakId = 'fagsakId' in fagsakDeltager ? undefined : 1, ...resten } = fagsakDeltager;
+export function lagFagsakDeltager(fagsakDeltager: Partial<IFagsakDeltager> = {}): IFagsakDeltager {
     return {
+        fagsakId: FAGSAK_ID,
         navn: 'Test Testersen',
         ident: '12345678910',
         rolle: FagsakDeltagerRolle.Forelder,
         kjønn: kjønnType.MANN,
         harTilgang: true,
         erEgenAnsatt: false,
-        ...resten,
-        fagsakId: fagsakId === undefined ? undefined : FagsakId.fra(fagsakId),
+        ...fagsakDeltager,
     };
 }
 
