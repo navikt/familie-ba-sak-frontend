@@ -2,10 +2,6 @@ declare const brand: unique symbol;
 
 export type Brand<T extends number | string, B extends string> = T & { readonly [brand]: B };
 
-type RemoveBrand<T> = T extends Brand<number, string> ? number : T extends Brand<string, string> ? string : T;
-
-export type NoBrand<T> = { [K in keyof T]: RemoveBrand<T[K]> };
-
 export interface BrandedIdFactory<B extends string> {
     erGyldig: (id: number) => id is Brand<number, B>;
     fra: (id: number) => Brand<number, B>;

@@ -1,5 +1,5 @@
-import { type Brand, lagBrandedIdFactory, type NoBrand } from '@typer/brand';
-import { describe, expect, expectTypeOf, test } from 'vitest';
+import { type Brand, lagBrandedIdFactory } from '@typer/brand';
+import { describe, expect, test } from 'vitest';
 
 const TestId = lagBrandedIdFactory('TestId');
 type TestId = Brand<number, 'TestId'>;
@@ -26,29 +26,6 @@ describe('Brand', () => {
             test.each(ugyldigeIder)('skal kaste feil med feltnavn i camelCase for %s', id => {
                 expect(() => TestId.fra(id)).toThrow(`Ugyldig testId: ${id}`);
             });
-        });
-    });
-
-    describe('NoBrand', () => {
-        test('skal erstatte branded felter med underliggende type og beholde andre felter', () => {
-            type TestTekst = Brand<string, 'TestTekst'>;
-            interface Eksempel {
-                id: TestId;
-                valgfriId?: TestId;
-                nullbarId: TestId | null;
-                tekst: TestTekst;
-                navn: string;
-                antall: number;
-            }
-
-            expectTypeOf<NoBrand<Eksempel>>().toEqualTypeOf<{
-                id: number;
-                valgfriId?: number;
-                nullbarId: number | null;
-                tekst: string;
-                navn: string;
-                antall: number;
-            }>();
         });
     });
 });
