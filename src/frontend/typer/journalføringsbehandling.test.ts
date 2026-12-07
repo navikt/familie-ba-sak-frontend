@@ -1,7 +1,6 @@
-import { lagVisningBehandling } from '../testutils/testdata/behandlingTestdata';
+import { lagVisningBehandling } from '@testutils/testdata/behandlingTestdata';
 import { KlageTestdata } from '../testutils/testdata/klageTestdata';
-import { BehandlingStatus, Behandlingstype, BehandlingÅrsak, behandlingÅrsak } from './behandling';
-import { BehandlingKategori, BehandlingUnderkategori } from './behandlingstema';
+import { Behandlingstype, BehandlingÅrsak, behandlingÅrsak } from './behandling';
 import {
     finnVisningstekstForJournalføringsbehandlingsårsak,
     opprettJournalføringsbehandlingFraBarnetrygdbehandling,
@@ -84,51 +83,18 @@ describe('Journalføringsbehandling', () => {
             expect(journalføringsbehandling.status).toBe(barnetrygdbehandling.status);
         });
 
-        test('skal opprette journalføringsbehandling fra barnetrygdbehandling hvor behandlingsiden er en string', () => {
-            // Arrange
-            const barnetrygdbehandling = {
-                aktiv: true,
-                behandlingId: '123',
-                opprettetTidspunkt: '2015-03-06',
-                aktivertTidspunkt: '2015-03-06',
-                status: BehandlingStatus.UTREDES,
-                type: Behandlingstype.FØRSTEGANGSBEHANDLING,
-                kategori: BehandlingKategori.NASJONAL,
-                underkategori: BehandlingUnderkategori.ORDINÆR,
-            };
-
-            // Act
-            const journalføringsbehandling =
-                opprettJournalføringsbehandlingFraBarnetrygdbehandling(barnetrygdbehandling);
-
-            // Expect
-            expect(journalføringsbehandling.id).toBe(barnetrygdbehandling.behandlingId);
-            expect(journalføringsbehandling.opprettetTidspunkt).toBe(barnetrygdbehandling.opprettetTidspunkt);
-            expect(journalføringsbehandling.type).toBe(barnetrygdbehandling.type);
-            expect(journalføringsbehandling.status).toBe(barnetrygdbehandling.status);
-        });
-
         test.each(behandlingstyper)(
             'skal opprette journalføringsbehandling fra barnetrygdbehandling for alle behandlingstyper',
             behandlingstype => {
                 // Arrange
-                const barnetrygdbehandling = {
-                    aktiv: true,
-                    behandlingId: '123',
-                    opprettetTidspunkt: '2015-03-06',
-                    aktivertTidspunkt: '2015-03-06',
-                    status: BehandlingStatus.UTREDES,
-                    type: behandlingstype,
-                    kategori: BehandlingKategori.NASJONAL,
-                    underkategori: BehandlingUnderkategori.ORDINÆR,
-                };
+                const barnetrygdbehandling = lagVisningBehandling({ type: behandlingstype });
 
                 // Act
                 const journalføringsbehandling =
                     opprettJournalføringsbehandlingFraBarnetrygdbehandling(barnetrygdbehandling);
 
                 // Expect
-                expect(journalføringsbehandling.id).toBe(barnetrygdbehandling.behandlingId);
+                expect(journalføringsbehandling.id).toBe(barnetrygdbehandling.behandlingId + '');
                 expect(journalføringsbehandling.opprettetTidspunkt).toBe(barnetrygdbehandling.opprettetTidspunkt);
                 expect(journalføringsbehandling.type).toBe(barnetrygdbehandling.type);
                 expect(journalføringsbehandling.status).toBe(barnetrygdbehandling.status);

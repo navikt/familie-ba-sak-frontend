@@ -4,7 +4,14 @@ import { ANNEN_BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { SimuleringTestdata } from '@testutils/testdata/simuleringTestdata';
 import { TilbakekrevingsvedtakMotregningTestdata } from '@testutils/testdata/tilbakekrevingsvedtakMotregningTestdata';
 import { TilbakekrevingTestdata } from '@testutils/testdata/tilbakekrevingTestdata';
-import { BehandlingStatus, BehandlingSteg, Behandlingstype, BehandlingÅrsak, SettPåVentÅrsak } from '@typer/behandling';
+import {
+    type BehandlingId,
+    BehandlingStatus,
+    BehandlingSteg,
+    Behandlingstype,
+    BehandlingÅrsak,
+    SettPåVentÅrsak,
+} from '@typer/behandling';
 import { Tilbakekrevingsvalg } from '@typer/simulering';
 import type { TilbakekrevingsvedtakMotregningDTO } from '@typer/tilbakekrevingsvedtakMotregning';
 import { HttpResponse, http } from 'msw';
@@ -17,7 +24,7 @@ const TILBAKEKREVINGSVEDTAK_MOTREGNING_URL =
     '/familie-ba-sak/api/behandling/:behandlingId/tilbakekrevingsvedtak-motregning';
 
 /** URL-en appen sender `POST` til for å lagre tilbakekrevingsvalget og gå videre til vedtaket. */
-function tilbakekrevingStegUrl(behandlingId: number) {
+function tilbakekrevingStegUrl(behandlingId: BehandlingId) {
     return `/familie-ba-sak/api/behandlinger/${behandlingId}/steg/tilbakekreving`;
 }
 
@@ -63,13 +70,13 @@ function mockTilbakekrevingsvedtakMotregning(
     );
 }
 
-function erTilbakekrevingsvedtakMotregningKall(metode: string, behandlingId: number) {
+function erTilbakekrevingsvedtakMotregningKall(metode: string, behandlingId: BehandlingId) {
     return (request: PlaywrightRequest) =>
         request.method() === metode &&
         request.url().endsWith(`/familie-ba-sak/api/behandling/${behandlingId}/tilbakekrevingsvedtak-motregning`);
 }
 
-function erHistorikkall(behandlingId: number) {
+function erHistorikkall(behandlingId: BehandlingId) {
     return (request: PlaywrightRequest) =>
         request.method() === 'GET' && request.url().endsWith(`/familie-ba-sak/api/logg/${behandlingId}`);
 }
