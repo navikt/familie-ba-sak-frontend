@@ -1,6 +1,7 @@
 import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { Page } from '@playwright/test';
 import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
+import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { BehandlingSteg } from '@typer/behandling';
 import { Regelverk, Resultat, VilkårType } from '@typer/vilkår';
 import { HttpResponse, http } from 'msw';
@@ -119,14 +120,14 @@ test.describe('Vilkårsvurdering', () => {
         page,
         apiMock,
     }) => {
-        const behandlingsmock = lagBehandlingsmock(
-            lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
-                personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
-            })
-        );
+        const fagsak = lagFagsak();
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+            personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
+        });
+        const behandlingsmock = lagBehandlingsmock(behandling, { fagsak });
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${fagsak.id}/${behandling.behandlingId}/vilkaarsvurdering`);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
         await gåTilFeilOgForventSynligRad(page, "Et vilkår av typen 'Bosatt i riket' er ikke fullstendig");
@@ -137,14 +138,14 @@ test.describe('Vilkårsvurdering', () => {
         apiMock,
     }) => {
         const [søker, barn] = lagPersonResultater();
-        const behandlingsmock = lagBehandlingsmock(
-            lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
-                personResultater: [{ ...søker, andreVurderinger: [lagAnnenVurdering()] }, barn],
-            })
-        );
+        const fagsak = lagFagsak();
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+            personResultater: [{ ...søker, andreVurderinger: [lagAnnenVurdering()] }, barn],
+        });
+        const behandlingsmock = lagBehandlingsmock(behandling, { fagsak });
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/vilkaarsvurdering');
+        await page.goto(`/fagsak/${fagsak.id}/${behandling.behandlingId}/vilkaarsvurdering`);
         await expect(page.getByRole('button', { name: 'Vis vilkårsvurdering' })).toHaveCount(2);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
