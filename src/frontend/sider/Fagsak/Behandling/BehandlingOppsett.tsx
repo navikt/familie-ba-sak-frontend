@@ -8,6 +8,7 @@ import { Behandlingshandlinger } from '@komponenter/Saklinje/Behandlingshandling
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { Box, HStack, VStack } from '@navikt/ds-react';
 import classNames from 'classnames';
+import { ViewTransition } from 'react';
 import { Outlet, useLocation } from 'react-router';
 
 import Styles from './Behandling.module.css';
@@ -18,18 +19,28 @@ import { Oppgavemeny } from './Oppgavemeny/Oppgavemeny';
 import { Personmeny } from './Personmeny/Personmeny';
 import { sider } from './Sider/sider';
 import { Stegvelger } from './Stegvelger/Stegvelger';
+import {
+    HØYRE_KOLONNE,
+    HØYREMENY_TRANSITION,
+    MENY_TRANSITION,
+    MIDTRE_KOLONNE,
+    VENSTRE_KOLONNE,
+    VENSTREMENY_TRANSITION,
+} from './transitions';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
 import { Venstremeny } from './Venstremeny/Venstremeny';
 
 function Høyrekolonne() {
     return (
-        <Box className={Styles.høyreKolonne}>
-            <TotrinnskontrollModalContextProvider>
-                <TabContextProvider>
-                    <Høyremeny />
-                </TabContextProvider>
-            </TotrinnskontrollModalContextProvider>
-        </Box>
+        <ViewTransition name={HØYRE_KOLONNE} default={HØYREMENY_TRANSITION}>
+            <Box className={Styles.høyreKolonne}>
+                <TotrinnskontrollModalContextProvider>
+                    <TabContextProvider>
+                        <Høyremeny />
+                    </TabContextProvider>
+                </TotrinnskontrollModalContextProvider>
+            </Box>
+        </ViewTransition>
     );
 }
 
@@ -40,12 +51,16 @@ function DagensOppsett() {
             <Behandlingslinje />
             <UgyldigSideAdvarsel />
             <HStack className={Styles.skrollbarStack}>
-                <Box className={Styles.venstreKolonne}>
-                    <Venstremeny />
-                </Box>
-                <Box className={Styles.midtreKolonne}>
-                    <Outlet />
-                </Box>
+                <ViewTransition name={VENSTRE_KOLONNE} default={VENSTREMENY_TRANSITION}>
+                    <Box className={Styles.venstreKolonne}>
+                        <Venstremeny />
+                    </Box>
+                </ViewTransition>
+                <ViewTransition name={MIDTRE_KOLONNE} default={MENY_TRANSITION}>
+                    <Box className={Styles.midtreKolonne}>
+                        <Outlet />
+                    </Box>
+                </ViewTransition>
                 <Høyrekolonne />
             </HStack>
         </VStack>
@@ -66,26 +81,28 @@ function NyttOppsett({ konsept }: { konsept: Konsept }) {
 
     return (
         <HStack className={Styles.skrollbarStack} wrap={false}>
-            <VStack className={classNames(Styles.skrollbarStack, Styles.hovedområde)}>
-                <Personlinje bruker={bruker} fagsak={fagsak} handlinger={<Behandlingshandlinger />} />
-                <Stegvelger />
-                <UgyldigSideAdvarsel />
-                {konsept === Konsept.KONSEPT_3 && behandling.aktivSettPåVent && (
-                    <Box padding="space-16" borderWidth="0 0 1 0" borderColor="neutral-subtle">
-                        <BehandlingPåVentAlert plassering="topp" />
-                    </Box>
-                )}
-                <HStack className={Styles.skrollbarStack} wrap={false}>
-                    {erPåVilkårsvurdering && behandling.personResultater.length > 0 && (
-                        <Box className={Styles.venstreKolonne}>
-                            {konsept === Konsept.KONSEPT_3 ? <Oppgavemeny /> : <Personmeny />}
+            <ViewTransition name={MIDTRE_KOLONNE} default={HØYREMENY_TRANSITION}>
+                <VStack className={classNames(Styles.skrollbarStack, Styles.hovedområde)}>
+                    <Personlinje bruker={bruker} fagsak={fagsak} handlinger={<Behandlingshandlinger />} />
+                    <Stegvelger />
+                    <UgyldigSideAdvarsel />
+                    {konsept === Konsept.KONSEPT_3 && behandling.aktivSettPåVent && (
+                        <Box padding="space-16" borderWidth="0 0 1 0" borderColor="neutral-subtle">
+                            <BehandlingPåVentAlert plassering="topp" />
                         </Box>
                     )}
-                    <Box className={Styles.midtreKolonne}>
-                        <Outlet />
-                    </Box>
-                </HStack>
-            </VStack>
+                    <HStack className={Styles.skrollbarStack} wrap={false}>
+                        {erPåVilkårsvurdering && behandling.personResultater.length > 0 && (
+                            <Box className={Styles.venstreKolonne}>
+                                {konsept === Konsept.KONSEPT_3 ? <Oppgavemeny /> : <Personmeny />}
+                            </Box>
+                        )}
+                        <Box className={Styles.midtreKolonne}>
+                            <Outlet />
+                        </Box>
+                    </HStack>
+                </VStack>
+            </ViewTransition>
             <Høyrekolonne />
         </HStack>
     );

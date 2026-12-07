@@ -3,8 +3,8 @@ import { useHentHistorikkinnslag } from '@hooks/useHentHistorikkinnslag';
 import { Konsept, useErNyttOppsett, useKonsept } from '@hooks/useKonsept';
 import { Skjermstørrelse, useSkjermstørrelse } from '@hooks/useSkjermstørrelse';
 import { Box, Button, Tabs, VStack } from '@navikt/ds-react';
-import { Activity } from 'react';
-
+import { Activity, addTransitionType, startTransition, ViewTransition } from 'react';
+import { HØYREMENY_KNAPP, HØYREMENY_KNAPP_TRANSITION, HØYREMENY_TOGGLE } from '../transitions';
 import { Behandlingskort } from './Behandlingskort/Behandlingskort';
 import { Brev } from './Brev/Brev';
 import { Dokumenter } from './Dokumenter/Dokumenter';
@@ -47,16 +47,23 @@ export function Høyremeny() {
             {erModalÅpen && <TotrinnskontrollModal />}
             <Box>
                 {kanSkjules && (
-                    <Button
-                        title={erÅpen ? 'Skjul høyremeny' : 'Vis høyremeny'}
-                        aria-label={erÅpen ? 'Skjul høyremeny' : 'Vis høyremeny'}
-                        className={Styles.knapp}
-                        variant={'secondary'}
-                        size={'small'}
-                        icon={<HøyremenyKnappikon erHøyremenyÅpen={erÅpen} />}
-                        onMouseDown={e => e.preventDefault()}
-                        onClick={() => settErÅpen(prev => !prev)}
-                    />
+                    <ViewTransition name={HØYREMENY_KNAPP} default={HØYREMENY_KNAPP_TRANSITION}>
+                        <Button
+                            title={erÅpen ? 'Skjul høyremeny' : 'Vis høyremeny'}
+                            aria-label={erÅpen ? 'Skjul høyremeny' : 'Vis høyremeny'}
+                            className={Styles.knapp}
+                            variant={'secondary'}
+                            size={'small'}
+                            icon={<HøyremenyKnappikon erHøyremenyÅpen={erÅpen} />}
+                            onMouseDown={e => e.preventDefault()}
+                            onClick={() =>
+                                startTransition(() => {
+                                    addTransitionType(HØYREMENY_TOGGLE);
+                                    settErÅpen(prev => !prev);
+                                })
+                            }
+                        />
+                    </ViewTransition>
                 )}
                 <Activity mode={!kanSkjules || erÅpen ? 'visible' : 'hidden'}>
                     <VStack

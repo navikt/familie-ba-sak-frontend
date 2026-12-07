@@ -1,10 +1,12 @@
+import type { BehandlingId } from './behandling';
+
 export interface IRestSammensattKontrollsak {
     id: number;
-    behandlingId: number;
+    behandlingId: BehandlingId;
     fritekst: string;
 }
 
 export interface IRestOpprettSammensattKontrollsak {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     fritekst: string;
 }

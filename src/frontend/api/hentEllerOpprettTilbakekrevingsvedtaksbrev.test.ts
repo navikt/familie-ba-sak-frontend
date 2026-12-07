@@ -1,5 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { hentEllerOpprettTilbakekrevingsvedtaksbrev } from './hentEllerOpprettTilbakekrevingsvedtaksbrev';
@@ -9,8 +9,6 @@ vi.mock('@api/client/apiClient', () => ({
         request: vi.fn(),
     },
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -22,11 +20,13 @@ describe('hentEllerOpprettTilbakekrevingsvedtaksbrev', () => {
         async httpMethod => {
             vi.mocked(apiClient.request).mockResolvedValue('JVBERi0xLjQK');
 
-            const result = await hentEllerOpprettTilbakekrevingsvedtaksbrev(httpMethod, { behandlingId });
+            const result = await hentEllerOpprettTilbakekrevingsvedtaksbrev(httpMethod, {
+                behandlingId: BEHANDLING_ID,
+            });
 
             expect(apiClient.request).toHaveBeenCalledWith({
                 method: httpMethod,
-                url: `/familie-ba-sak/api/behandling/${behandlingId}/tilbakekrevingsvedtak-motregning/pdf`,
+                url: `/familie-ba-sak/api/behandling/${BEHANDLING_ID}/tilbakekrevingsvedtak-motregning/pdf`,
             });
             expect(result).toBe('JVBERi0xLjQK');
         }
@@ -35,8 +35,8 @@ describe('hentEllerOpprettTilbakekrevingsvedtaksbrev', () => {
     test('kaster feil ved avvist promise', async () => {
         vi.mocked(apiClient.request).mockRejectedValue(new Error('Noe gikk galt'));
 
-        await expect(hentEllerOpprettTilbakekrevingsvedtaksbrev('GET', { behandlingId })).rejects.toThrow(
-            'Noe gikk galt'
-        );
+        await expect(
+            hentEllerOpprettTilbakekrevingsvedtaksbrev('GET', { behandlingId: BEHANDLING_ID })
+        ).rejects.toThrow('Noe gikk galt');
     });
 });

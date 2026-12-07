@@ -1,6 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import type { HistorikkinnslagDto } from '@api/hentHistorikkinnslag';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { hentHistorikkinnslag } from './hentHistorikkinnslag';
@@ -8,8 +8,6 @@ import { hentHistorikkinnslag } from './hentHistorikkinnslag';
 vi.mock('@api/client/apiClient', () => ({
     apiClient: { get: vi.fn() },
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -20,10 +18,10 @@ describe('hentHistorikkinnslag', () => {
         const historikkinnslag: HistorikkinnslagDto[] = [];
         vi.mocked(apiClient.get).mockResolvedValue(historikkinnslag);
 
-        const result = await hentHistorikkinnslag(behandlingId);
+        const result = await hentHistorikkinnslag(BEHANDLING_ID);
 
         expect(apiClient.get).toHaveBeenCalledWith({
-            url: `/familie-ba-sak/api/logg/${behandlingId}`,
+            url: `/familie-ba-sak/api/logg/${BEHANDLING_ID}`,
         });
         expect(result).toEqual(historikkinnslag);
     });
@@ -31,6 +29,6 @@ describe('hentHistorikkinnslag', () => {
     test('skal håndtere feil', async () => {
         vi.mocked(apiClient.get).mockRejectedValue(new Error('Noe gikk galt'));
 
-        await expect(hentHistorikkinnslag(behandlingId)).rejects.toThrow('Noe gikk galt');
+        await expect(hentHistorikkinnslag(BEHANDLING_ID)).rejects.toThrow('Noe gikk galt');
     });
 });

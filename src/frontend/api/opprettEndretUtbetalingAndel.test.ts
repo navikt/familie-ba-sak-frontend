@@ -11,7 +11,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandling = lagBehandling({ behandlingId: 123 });
+const behandling = lagBehandling();
 
 describe('opprettEndretUtbetalingAndel', () => {
     test('skal sende POST til riktig URL og returnere behandlingen', async () => {

@@ -1,7 +1,7 @@
 import { apiClient } from '@api/client/apiClient';
 import { type OpprettFeilutbetaltValutaPayload, opprettFeilutbetaltValuta } from '@api/opprettFeilutbetaltValuta';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagFeilutbetaltValuta } from '@testutils/testdata/feilutbetaltValutaTestdata';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -9,8 +9,6 @@ vi.mock('@api/client/apiClient', () => ({
         post: vi.fn(),
     },
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 afterEach(() => {
     vi.clearAllMocks();
@@ -28,12 +26,12 @@ describe('opprettFeilutbetaltValuta', () => {
     test('skal sende forespørsel om å opprette feilutbetalt valuta', async () => {
         vi.mocked(apiClient.post).mockResolvedValueOnce(feilutbetaltValutaPerioder);
 
-        const svar = await opprettFeilutbetaltValuta(behandlingId, payload);
+        const svar = await opprettFeilutbetaltValuta(BEHANDLING_ID, payload);
 
         expect(apiClient.post).toHaveBeenCalledTimes(1);
         expect(apiClient.post).toHaveBeenCalledWith({
             data: payload,
-            url: `/familie-ba-sak/api/feilutbetalt-valuta/behandling/${behandlingId}`,
+            url: `/familie-ba-sak/api/feilutbetalt-valuta/behandling/${BEHANDLING_ID}`,
         });
         expect(svar).toEqual(feilutbetaltValutaPerioder);
     });
@@ -41,6 +39,6 @@ describe('opprettFeilutbetaltValuta', () => {
     test('skal håndtere feil', async () => {
         vi.mocked(apiClient.post).mockRejectedValue(new Error('Noe gikk galt'));
 
-        await expect(opprettFeilutbetaltValuta(behandlingId, payload)).rejects.toThrow('Noe gikk galt');
+        await expect(opprettFeilutbetaltValuta(BEHANDLING_ID, payload)).rejects.toThrow('Noe gikk galt');
     });
 });

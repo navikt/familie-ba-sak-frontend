@@ -7,8 +7,8 @@ import { erAnnenVurderingGyldig, erVilkårResultatGyldig } from './validering';
 
 interface VilkårsvurderingContextValue {
     vilkårsvurdering: IPersonResultat[];
-    vilkårMedFeil: IRestVilkårResultat[];
-    andreVurderingerMedFeil: IRestAnnenVurdering[];
+    vilkårMedFeil: (IRestVilkårResultat & { personIdent: string })[];
+    andreVurderingerMedFeil: (IRestAnnenVurdering & { personIdent: string })[];
     erVilkårsvurderingenGyldig: boolean;
 }
 
@@ -24,13 +24,15 @@ export function VilkårsvurderingProvider({ children }: PropsWithChildren) {
         );
 
         const vilkårMedFeil = vilkårsvurdering.flatMap(personResultat =>
-            personResultat.vilkårResultater.filter(
-                vilkårResultat => !erVilkårResultatGyldig(vilkårResultat, personResultat.person)
-            )
+            personResultat.vilkårResultater
+                .filter(vilkårResultat => !erVilkårResultatGyldig(vilkårResultat, personResultat.person))
+                .map(vilkårResultat => ({ ...vilkårResultat, personIdent: personResultat.personIdent }))
         );
 
         const andreVurderingerMedFeil = vilkårsvurdering.flatMap(personResultat =>
-            personResultat.andreVurderinger.filter(annenVurdering => !erAnnenVurderingGyldig(annenVurdering))
+            personResultat.andreVurderinger
+                .filter(annenVurdering => !erAnnenVurderingGyldig(annenVurdering))
+                .map(annenVurdering => ({ ...annenVurdering, personIdent: personResultat.personIdent }))
         );
 
         return {
