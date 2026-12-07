@@ -1,7 +1,7 @@
 import { byggSuksessRessurs } from '@navikt/familie-typer';
 import type { Request as PlaywrightRequest } from '@playwright/test';
 import { VedtakTestdata } from '@testutils/testdata/vedtakTestdata';
-import { BehandlingStatus, BehandlingSteg } from '@typer/behandling';
+import { type BehandlingId, BehandlingStatus, BehandlingSteg } from '@typer/behandling';
 import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 import { HttpResponse, http } from 'msw';
 
@@ -18,7 +18,7 @@ const TOTRINNSKONTROLL = {
     opprettetTidspunkt: '2026-10-01T10:00:00.000',
 };
 
-function erIverksettVedtakKall(behandlingId: number) {
+function erIverksettVedtakKall(behandlingId: BehandlingId) {
     return (request: PlaywrightRequest) =>
         request.url().endsWith(`/familie-ba-sak/api/behandlinger/${behandlingId}/steg/iverksett-vedtak`);
 }

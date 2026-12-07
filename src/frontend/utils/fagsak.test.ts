@@ -1,7 +1,7 @@
 import { kjønnType } from '@navikt/familie-typer';
 import { lagVisningBehandling } from '@testutils/testdata/behandlingTestdata';
-import { FagsakTestdata } from '@testutils/testdata/fagsakTestdata';
-import { BehandlingResultat } from '@typer/behandling';
+import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { BehandlingId, BehandlingResultat } from '@typer/behandling';
 import { YtelseType } from '@typer/beregning';
 import { PersonType } from '@typer/person';
 import { Målform } from '@typer/søknad';
@@ -10,26 +10,30 @@ import { addYears } from 'date-fns';
 import { dagensDato, dateTilIsoDatoString } from './dato';
 import { hentBarnMedLøpendeUtbetaling, hentSisteIkkeHenlagteBehandling } from './fagsak';
 
+const behandlingId1 = BehandlingId.fra(1);
+const behandlingId2 = BehandlingId.fra(2);
+const behandlingId3 = BehandlingId.fra(3);
+
 describe('hentSisteIkkeHenlagteBehandling', () => {
     test('hent siste ikke-henlagte behandling', () => {
-        const fagsak = FagsakTestdata.lagFagsak({
+        const fagsak = lagFagsak({
             behandlinger: [
                 lagVisningBehandling({
-                    behandlingId: 1,
+                    behandlingId: behandlingId1,
                     opprettetTidspunkt: '2023-01-06T16:11:59.065',
                 }),
                 lagVisningBehandling({
-                    behandlingId: 2,
+                    behandlingId: behandlingId2,
                     opprettetTidspunkt: '2023-01-06T16:21:59.065',
                 }),
                 lagVisningBehandling({
-                    behandlingId: 3,
+                    behandlingId: behandlingId3,
                     resultat: BehandlingResultat.HENLAGT_FEILAKTIG_OPPRETTET,
                     opprettetTidspunkt: '2023-01-06T16:31:59.065',
                 }),
             ],
         });
-        expect(hentSisteIkkeHenlagteBehandling(fagsak)?.behandlingId).toBe(2);
+        expect(hentSisteIkkeHenlagteBehandling(fagsak)?.behandlingId).toBe(behandlingId2);
     });
 });
 

@@ -2,7 +2,7 @@ import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { Page } from '@playwright/test';
 import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
-import { BehandlingSteg } from '@typer/behandling';
+import { type BehandlingId, BehandlingSteg } from '@typer/behandling';
 import { Regelverk, Resultat, VilkårType } from '@typer/vilkår';
 import { HttpResponse, http } from 'msw';
 
@@ -17,7 +17,7 @@ import {
 import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
 
-function vilkårsvurderingStegUrl(behandlingId: number) {
+function vilkårsvurderingStegUrl(behandlingId: BehandlingId) {
     return encodeURI(`/familie-ba-sak/api/behandlinger/${behandlingId}/steg/vilkårsvurdering`);
 }
 

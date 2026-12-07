@@ -1,9 +1,15 @@
-import type { BehandlingResultat, BehandlingStatus, Behandlingstype, BehandlingÅrsak } from '../../../typer/behandling';
-import type { BehandlingKategori, BehandlingUnderkategori } from '../../../typer/behandlingstema';
+import type {
+    BehandlingId,
+    BehandlingResultat,
+    BehandlingStatus,
+    Behandlingstype,
+    BehandlingÅrsak,
+} from '@typer/behandling';
+import type { BehandlingKategori, BehandlingUnderkategori } from '@typer/behandlingstema';
 
 export interface VisningBehandling {
     aktiv: boolean;
-    behandlingId: number | string;
+    behandlingId: BehandlingId;
     opprettetTidspunkt: string;
     aktivertTidspunkt: string;
     resultat?: BehandlingResultat;
