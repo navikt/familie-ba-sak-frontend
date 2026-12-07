@@ -1,7 +1,7 @@
 import { useErViPåUgyldigSideForBehandling } from '@hooks/useErViPåUgyldigSideForBehandling';
 import { useFagsak } from '@hooks/useFagsak';
 import { finnSideForBehandlingssteg } from '@sider/Fagsak/Behandling/Sider/sider';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import { useEffect, useEffectEvent } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -16,7 +16,7 @@ export function useNavigerAutomatiskTilSideForBehandlingssteg({ behandling }: Pr
 
     const side = finnSideForBehandlingssteg(behandling);
 
-    const navigerTilSideForBehandlingssteg = useEffectEvent((behandlingId: number) => {
+    const navigerTilSideForBehandlingssteg = useEffectEvent((behandlingId: BehandlingId) => {
         if (side && erViPåUgyldigSideForBehandling) {
             navigate(`/fagsak/${fagsak.id}/${behandlingId}/${side.href}`, { replace: true });
         }

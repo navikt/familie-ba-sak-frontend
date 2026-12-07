@@ -1,9 +1,10 @@
 import { type OpprettRefusjonEøsPayload, opprettRefusjonEøs } from '@api/opprettRefusjonEøs';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestRefusjonEøs } from '@typer/refusjon-eøs';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     payload: OpprettRefusjonEøsPayload;
 }
 

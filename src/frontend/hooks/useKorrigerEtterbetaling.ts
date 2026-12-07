@@ -1,9 +1,10 @@
 import { type KorrigerEtterbetalingPayload, korrigerEtterbetaling } from '@api/korrigerEtterbetaling';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestKorrigertEtterbetaling } from '@typer/vedtak';
 
 interface KorrigerEtterbetalingParameters extends KorrigerEtterbetalingPayload {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 type Options = Omit<

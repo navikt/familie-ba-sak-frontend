@@ -1,10 +1,11 @@
 import { slettBrevmottaker } from '@api/slettBrevmottaker';
 import { mutationKeys } from '@hooks/keys/mutationKeys';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { BrevmottakerBehandling } from '@typer/brevmottaker';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     brevmottakerId: number;
 }
 

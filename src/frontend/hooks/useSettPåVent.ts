@@ -1,9 +1,9 @@
 import { type SettPåVentPayload, settPåVent } from '@api/settPåVent';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface SettPåVentParameters extends SettPåVentPayload {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     erBehandlingAlleredePåVent: boolean;
 }
 

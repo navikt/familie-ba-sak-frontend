@@ -1,10 +1,10 @@
 import type { ApiFeil } from '@api/client/apiClient';
 import { registrerInstitusjon } from '@api/registrerInstitusjon';
 import { type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 type Options = Omit<UseMutationOptions<IBehandling, ApiFeil, Parameters>, 'mutationFn'>;

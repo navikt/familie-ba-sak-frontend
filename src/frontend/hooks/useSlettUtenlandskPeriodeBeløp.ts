@@ -1,9 +1,9 @@
 import { slettUtenlandskPeriodeBeløp } from '@api/utenlandskPeriodeBeløp';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface SlettUtenlandskPeriodeBeløpParameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     utenlandskPeriodeBeløpId: number;
 }
 

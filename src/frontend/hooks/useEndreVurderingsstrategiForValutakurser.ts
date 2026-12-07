@@ -1,9 +1,9 @@
 import { endreVurderingsstrategiForValutakurser } from '@api/valutakurs';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling, VurderingsstrategiForValutakurser } from '@typer/behandling';
+import type { BehandlingId, IBehandling, VurderingsstrategiForValutakurser } from '@typer/behandling';
 
 interface EndreVurderingsstrategiParameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     vurderingsstrategi: VurderingsstrategiForValutakurser;
 }
 

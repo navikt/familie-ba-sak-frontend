@@ -1,10 +1,10 @@
 import { fjernSmåbarnstillegg } from '@api/fjernSmåbarnstillegg';
 import type { Småbarnstilleggkorrigering } from '@api/leggTilSmåbarnstillegg';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface Parameters extends Småbarnstilleggkorrigering {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 type Options = Omit<UseMutationOptions<IBehandling, DefaultError, Parameters>, 'mutationFn'>;

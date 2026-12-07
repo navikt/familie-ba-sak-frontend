@@ -1,9 +1,9 @@
 import { type LeggTilBarnPåBehandlingPayload, leggTilBarnPåBehandling } from '@api/leggTilBarnPåBehandling';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface LeggTilBarnPåBehandlingParameters extends LeggTilBarnPåBehandlingPayload {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 type Options = Omit<UseMutationOptions<IBehandling, DefaultError, LeggTilBarnPåBehandlingParameters>, 'mutationFn'>;

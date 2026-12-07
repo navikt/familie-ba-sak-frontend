@@ -1,9 +1,9 @@
 import { type OppdaterBehandlingstemaPayload, oppdaterBehandlingstema } from '@api/oppdaterBehandlingstema';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface OppdaterBehandlingstemaParameters extends OppdaterBehandlingstemaPayload {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 type Options = Omit<UseMutationOptions<IBehandling, DefaultError, OppdaterBehandlingstemaParameters>, 'mutationFn'>;

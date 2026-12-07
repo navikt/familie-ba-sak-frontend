@@ -1,9 +1,9 @@
 import { slettValutakurs } from '@api/valutakurs';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface SlettValutakursParameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     valutakursId: number;
 }
 

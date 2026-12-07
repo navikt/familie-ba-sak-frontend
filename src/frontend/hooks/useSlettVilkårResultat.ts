@@ -1,10 +1,10 @@
 import { slettVilkårResultat } from '@api/slettVilkårResultat';
 import { mutationKeys } from '@hooks/keys/mutationKeys';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 export interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     vilkårResultatId: number;
     personIdent: string;
 }

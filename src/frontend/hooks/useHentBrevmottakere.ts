@@ -3,6 +3,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { MetaKey } from '@hooks/meta/metaKey';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { useQuery } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import { type BrevmottakerBehandling, brevmottakertypeVisningsnavn } from '@typer/brevmottaker';
 
 function obfuskerBrevmottakere(brevmottakere: BrevmottakerBehandling[]): BrevmottakerBehandling[] {
@@ -14,7 +15,7 @@ function obfuskerBrevmottakere(brevmottakere: BrevmottakerBehandling[]): Brevmot
     }));
 }
 
-export function useHentBrevmottakere(behandlingId: number) {
+export function useHentBrevmottakere(behandlingId: BehandlingId) {
     const skalObfuskereData = useSkalObfuskereData();
     return useQuery({
         queryKey: queryKeys.brevmottakere(behandlingId),

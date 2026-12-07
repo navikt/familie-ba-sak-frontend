@@ -1,7 +1,8 @@
 import { mutationKeys } from '@hooks/keys/mutationKeys';
 import { useMutationState } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 
-export function useOpprettSammensattKontrollsakError(behandlingId: number) {
+export function useOpprettSammensattKontrollsakError(behandlingId: BehandlingId) {
     const states = useMutationState({
         filters: {
             mutationKey: mutationKeys.opprettSammensattKontrollsak(behandlingId),
