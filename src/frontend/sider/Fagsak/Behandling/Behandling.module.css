@@ -24,3 +24,36 @@
     overflow-y: auto;
     border-left: 1px solid var(--ax-border-neutral);
 }
+
+::view-transition-group(*.menyToggle) {
+    animation-duration: 200ms;
+    animation-timing-function: ease-in-out;
+    overflow: clip;
+}
+
+::view-transition-old(*.menyToggle),
+::view-transition-new(*.menyToggle) {
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+    animation-duration: 200ms;
+}
+
+::view-transition-old(venstre-kolonne),
+::view-transition-new(venstre-kolonne) {
+    object-position: right top;
+}
+
+::view-transition-group(*.menyknappToggle) {
+    animation-duration: 200ms;
+    animation-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*.menyToggle),
+    ::view-transition-old(*.menyToggle),
+    ::view-transition-new(*.menyToggle),
+    ::view-transition-group(*.menyknappToggle) {
+        animation: none;
+    }
+}
