@@ -59,10 +59,13 @@ async function vertikaltAvvik(fødselsnummer: Locator, tidslinjerad: Locator): P
 
 test.describe('Behandlingsresultat', () => {
     test('skal vise utbetalingen for inneværende måned og gå videre til simuleringen', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse`);
 
         await expect(page.getByRole('heading', { name: 'Behandlingsresultat', level: 1 })).toBeVisible();
         await expect(
@@ -75,7 +78,9 @@ test.describe('Behandlingsresultat', () => {
 
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/simulering$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering$`)
+        );
         await expect(page.getByRole('heading', { name: 'Simulering', level: 1 })).toBeVisible();
     });
 
@@ -83,7 +88,10 @@ test.describe('Behandlingsresultat', () => {
         page,
         apiMock,
     }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             http.post(BEHANDLINGSRESULTAT_STEG_URL, () =>
                 HttpResponse.json(byggFunksjonellFeilRessurs(UFULLSTENDIG_ENDRET_UTBETALING))
@@ -91,7 +99,7 @@ test.describe('Behandlingsresultat', () => {
             ...behandlingsmock.handlers
         );
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse`);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
         await expect(page.getByText(UFULLSTENDIG_ENDRET_UTBETALING)).toBeVisible();
@@ -99,7 +107,10 @@ test.describe('Behandlingsresultat', () => {
     });
 
     test('skal opprette og fylle ut en endret utbetalingsperiode', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.post('/familie-ba-sak/api/endretutbetalingandel/:behandlingId', () =>
@@ -126,7 +137,7 @@ test.describe('Behandlingsresultat', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse`);
         await page.getByRole('button', { name: 'Endre utbetalingsperiode' }).click();
 
         const skjema = page.locator('form').filter({ has: page.getByLabel('Velg hvem det gjelder') });
@@ -147,7 +158,8 @@ test.describe('Behandlingsresultat', () => {
 
         const lagreRequest = page.waitForRequest(
             request =>
-                request.method() === 'PUT' && request.url().endsWith('/familie-ba-sak/api/endretutbetalingandel/1/1')
+                request.method() === 'PUT' &&
+                request.url().endsWith(`/familie-ba-sak/api/endretutbetalingandel/${behandling.behandlingId}/1`)
         );
         await skjema.getByRole('button', { name: 'Bekreft' }).click();
 
@@ -166,17 +178,18 @@ test.describe('Behandlingsresultat', () => {
     });
 
     test('skal vise fødselsnummeret på høyde med tidslinjeraden til personen', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(
-            lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT, {
-                personerMedAndelerTilkjentYtelse: [
-                    lagUtvidetBarnetrygdForSøker(),
-                    ...lagTilkjentYtelse().personerMedAndelerTilkjentYtelse,
-                ],
-            })
-        );
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT, {
+            personerMedAndelerTilkjentYtelse: [
+                lagUtvidetBarnetrygdForSøker(),
+                ...lagTilkjentYtelse().personerMedAndelerTilkjentYtelse,
+            ],
+        });
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse`);
 
         const tidslinjerader = page.locator('.tidslinjerad');
         await expect(tidslinjerader).toHaveCount(2);

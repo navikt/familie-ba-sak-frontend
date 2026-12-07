@@ -1,4 +1,6 @@
 import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { PersonTestdata } from '@testutils/testdata/personTestdata';
 import { VedtaksperiodeTestdata } from '@testutils/testdata/vedtaksperiodeTestdata';
 import { PersonType } from '@typer/person';
@@ -32,7 +34,7 @@ test.describe('Saksoversikt', () => {
             )
         );
 
-        await page.goto('/fagsak/1/saksoversikt');
+        await page.goto(`/fagsak/${FAGSAK_ID}/saksoversikt`);
 
         await expect(page.getByRole('heading', { name: 'Saksoversikt' })).toBeVisible();
 
@@ -47,25 +49,27 @@ test.describe('Saksoversikt', () => {
     });
 
     test('skal navigere til behandlingen ved klikk på resultatet i behandlingstabellen', async ({ page }) => {
-        await page.goto('/fagsak/1/saksoversikt');
+        await page.goto(`/fagsak/${FAGSAK_ID}/saksoversikt`);
 
         await page
             .getByRole('row', { name: /Førstegangsbehandling/ })
             .getByRole('link', { name: 'Innvilget' })
             .click();
 
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/registrer-soknad$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/${BEHANDLING_ID}/registrer-soknad$`));
         await expect(page.getByRole('heading', { name: 'Førstegangsbehandling (1/1)' })).toBeVisible();
     });
 
     test('skal vise feilmelding når fagsaken ikke kan hentes', async ({ page, apiMock }) => {
-        apiMock.use(http.get(FAGSAK_URL, () => HttpResponse.json(byggFeiletRessurs('Fant ikke fagsak med id 1.'))));
+        apiMock.use(
+            http.get(FAGSAK_URL, () => HttpResponse.json(byggFeiletRessurs(`Fant ikke fagsak med id ${FAGSAK_ID}.`)))
+        );
 
-        await page.goto('/fagsak/1/saksoversikt');
+        await page.goto(`/fagsak/${FAGSAK_ID}/saksoversikt`);
 
         const feilmelding = page.getByRole('alert');
         await expect(feilmelding.getByRole('heading', { name: /Feil oppstod ved innlasting av fagsak/ })).toBeVisible();
-        await expect(feilmelding).toContainText('Fant ikke fagsak med id 1.');
+        await expect(feilmelding).toContainText(`Fant ikke fagsak med id ${FAGSAK_ID}.`);
     });
 
     test('skal vise feilmelding når utbetalingene ikke kan hentes', async ({ page, apiMock }) => {
@@ -75,7 +79,7 @@ test.describe('Saksoversikt', () => {
             )
         );
 
-        await page.goto('/fagsak/1/saksoversikt');
+        await page.goto(`/fagsak/${FAGSAK_ID}/saksoversikt`);
 
         const feilmelding = page.getByRole('alert');
         await expect(feilmelding.getByRole('heading', { name: 'Kunne ikke hente utbetalinger' })).toBeVisible();

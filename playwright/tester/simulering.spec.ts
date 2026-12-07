@@ -1,5 +1,6 @@
 import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { Request as PlaywrightRequest } from '@playwright/test';
+import { ANNEN_BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { SimuleringTestdata } from '@testutils/testdata/simuleringTestdata';
 import { TilbakekrevingsvedtakMotregningTestdata } from '@testutils/testdata/tilbakekrevingsvedtakMotregningTestdata';
 import { TilbakekrevingTestdata } from '@testutils/testdata/tilbakekrevingTestdata';
@@ -62,14 +63,15 @@ function mockTilbakekrevingsvedtakMotregning(
     );
 }
 
-function erTilbakekrevingsvedtakMotregningKall(metode: string) {
+function erTilbakekrevingsvedtakMotregningKall(metode: string, behandlingId: number) {
     return (request: PlaywrightRequest) =>
         request.method() === metode &&
-        request.url().endsWith('/familie-ba-sak/api/behandling/1/tilbakekrevingsvedtak-motregning');
+        request.url().endsWith(`/familie-ba-sak/api/behandling/${behandlingId}/tilbakekrevingsvedtak-motregning`);
 }
 
-function erHistorikkall(request: PlaywrightRequest) {
-    return request.method() === 'GET' && request.url().endsWith('/familie-ba-sak/api/logg/1');
+function erHistorikkall(behandlingId: number) {
+    return (request: PlaywrightRequest) =>
+        request.method() === 'GET' && request.url().endsWith(`/familie-ba-sak/api/logg/${behandlingId}`);
 }
 
 test.describe('Simulering', () => {
@@ -77,22 +79,26 @@ test.describe('Simulering', () => {
         page,
         apiMock,
     }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(...behandlingsmock.handlers);
 
-        await page.goto('/fagsak/1/1/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
 
         await expect(page.getByRole('heading', { name: 'Simulering', level: 1 })).toBeVisible();
         await expect(page.getByText('Det er ingen etterbetaling, feilutbetaling eller neste utbetaling')).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Tilbakekreving' })).toBeHidden();
 
         const stegRequest = page.waitForRequest(
-            request => request.method() === 'POST' && request.url().endsWith(tilbakekrevingStegUrl(1))
+            request =>
+                request.method() === 'POST' && request.url().endsWith(tilbakekrevingStegUrl(behandling.behandlingId))
         );
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
         expect((await stegRequest).postData()).toBeFalsy();
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vedtak$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak$`));
         await expect(page.getByRole('heading', { name: 'Vedtak', level: 1 })).toBeVisible();
     });
 
@@ -100,13 +106,15 @@ test.describe('Simulering', () => {
         page,
         apiMock,
     }) => {
-        const behandlingsmock = lagBehandlingsmock(
-            lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING, {
-                type: Behandlingstype.REVURDERING,
-                årsak: BehandlingÅrsak.NYE_OPPLYSNINGER,
-            })
-        );
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING, {
+            type: Behandlingstype.REVURDERING,
+            årsak: BehandlingÅrsak.NYE_OPPLYSNINGER,
+        });
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         let harHentetTilbakekreving = false;
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/tilbakekreving/behandling/:behandlingId', () => {
@@ -123,30 +131,32 @@ test.describe('Simulering', () => {
             })
         );
 
-        await page.goto('/fagsak/1/1/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
 
         await expect(page.getByRole('heading', { name: 'Simulering', level: 1 })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Tilbakekreving' })).toBeHidden();
 
         const stegRequest = page.waitForRequest(
-            request => request.method() === 'POST' && request.url().endsWith(tilbakekrevingStegUrl(1))
+            request =>
+                request.method() === 'POST' && request.url().endsWith(tilbakekrevingStegUrl(behandling.behandlingId))
         );
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
         expect((await stegRequest).postData()).toBeFalsy();
-        await expect(page).toHaveURL(/\/fagsak\/1\/1\/vedtak$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak$`));
         expect(harHentetTilbakekreving).toBe(false);
     });
 
     test('skal kreve valg om tilbakekreving når simuleringen gir feilutbetaling', async ({ page, apiMock }) => {
         // Feilutbetaling oppstår når en revurdering endrer en utbetaling som allerede er gjort.
-        const behandlingsmock = lagBehandlingsmock(
-            lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING, {
-                behandlingId: 2,
-                type: Behandlingstype.REVURDERING,
-                årsak: BehandlingÅrsak.NYE_OPPLYSNINGER,
-            })
-        );
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING, {
+            behandlingId: ANNEN_BEHANDLING_ID,
+            type: Behandlingstype.REVURDERING,
+            årsak: BehandlingÅrsak.NYE_OPPLYSNINGER,
+        });
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -154,7 +164,7 @@ test.describe('Simulering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/2/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
 
         const oversikt = page.getByLabel('Simuleringsoversikt');
         await expect(oversikt.getByText('Feilutbetaling')).toBeVisible();
@@ -186,7 +196,8 @@ test.describe('Simulering', () => {
             .fill('Usikkert om januar blir feilutbetalt.');
 
         const stegRequest = page.waitForRequest(
-            request => request.method() === 'POST' && request.url().endsWith(tilbakekrevingStegUrl(2))
+            request =>
+                request.method() === 'POST' && request.url().endsWith(tilbakekrevingStegUrl(behandling.behandlingId))
         );
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
@@ -195,17 +206,18 @@ test.describe('Simulering', () => {
             valg: Tilbakekrevingsvalg.OPPRETT_TILBAKEKREVING_UTEN_VARSEL,
             begrunnelse: 'Usikkert om januar blir feilutbetalt.',
         });
-        await expect(page).toHaveURL(/\/fagsak\/1\/2\/vedtak$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak$`));
     });
 
     test('skal vise lagret tilbakekrevingsvalg fra endepunktet', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(
-            lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING, {
-                behandlingId: 2,
-                type: Behandlingstype.REVURDERING,
-                årsak: BehandlingÅrsak.NYE_OPPLYSNINGER,
-            })
-        );
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING, {
+            behandlingId: ANNEN_BEHANDLING_ID,
+            type: Behandlingstype.REVURDERING,
+            årsak: BehandlingÅrsak.NYE_OPPLYSNINGER,
+        });
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -223,7 +235,7 @@ test.describe('Simulering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/2/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
 
         const valg = page.getByRole('radiogroup', { name: /Fastsett videre behandling/ });
         await expect(valg.getByRole('radio', { name: 'Opprett tilbakekreving, ikke send varsel' })).toBeChecked();
@@ -233,7 +245,10 @@ test.describe('Simulering', () => {
     });
 
     test('skal vise feilmelding når tilbakekrevingen ikke kan hentes', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -244,14 +259,17 @@ test.describe('Simulering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
 
         await expect(page.getByText('Klarte ikke å hente tilbakekreving')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Neste steg' })).toBeHidden();
     });
 
     test('skal vise motregningen fra svaret når bruker har samtykket', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -271,11 +289,13 @@ test.describe('Simulering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
         await expect(page.getByText(/^Bruker har samtykket til at vi venter med etterbetalingen/)).toBeVisible();
 
-        const patchRequest = page.waitForRequest(erTilbakekrevingsvedtakMotregningKall('PATCH'));
-        const historikkRequest = page.waitForRequest(erHistorikkall);
+        const patchRequest = page.waitForRequest(
+            erTilbakekrevingsvedtakMotregningKall('PATCH', behandling.behandlingId)
+        );
+        const historikkRequest = page.waitForRequest(erHistorikkall(behandling.behandlingId));
         await page.getByRole('button', { name: 'Ja' }).click();
 
         expect((await patchRequest).postDataJSON()).toEqual({ samtykke: true });
@@ -285,7 +305,10 @@ test.describe('Simulering', () => {
     });
 
     test('skal vise varselet om avregning igjen når bruker ikke har samtykket', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -297,8 +320,10 @@ test.describe('Simulering', () => {
             http.delete(TILBAKEKREVINGSVEDTAK_MOTREGNING_URL, () => HttpResponse.json(byggSuksessRessurs(null)))
         );
 
-        await page.goto('/fagsak/1/1/simulering');
-        const slettRequest = page.waitForRequest(erTilbakekrevingsvedtakMotregningKall('DELETE'));
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
+        const slettRequest = page.waitForRequest(
+            erTilbakekrevingsvedtakMotregningKall('DELETE', behandling.behandlingId)
+        );
         await page.getByRole('button', { name: 'Nei' }).click();
 
         await slettRequest;
@@ -314,7 +339,10 @@ test.describe('Simulering', () => {
     }) => {
         // Saksbehandler har gått tilbake fra vedtaket. Backend setter behandlingen tilbake til simulering når
         // valget endres.
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.SEND_TIL_BESLUTTER);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -336,7 +364,7 @@ test.describe('Simulering', () => {
             })
         );
 
-        await page.goto('/fagsak/1/1/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
         const nesteKnapp = page.getByRole('button', { name: 'Neste steg' });
         await expect(nesteKnapp).toBeEnabled();
         // Prosessmenyen slår av lenker til steg behandlingen ikke har kommet til.
@@ -345,7 +373,9 @@ test.describe('Simulering', () => {
             .getByRole('link', { name: /Vedtak$/ });
         await expect(vedtakslenke).toHaveAttribute('aria-disabled', 'false');
 
-        const patchRequest = page.waitForRequest(erTilbakekrevingsvedtakMotregningKall('PATCH'));
+        const patchRequest = page.waitForRequest(
+            erTilbakekrevingsvedtakMotregningKall('PATCH', behandling.behandlingId)
+        );
         const heleBeløpet = page.getByRole('checkbox', { name: 'Hele beløpet skal kreves tilbake' });
         await heleBeløpet.click();
 
@@ -356,7 +386,10 @@ test.describe('Simulering', () => {
     });
 
     test('skal vise varselet om avregning igjen når bruk av motregning angres', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -368,11 +401,13 @@ test.describe('Simulering', () => {
             http.delete(TILBAKEKREVINGSVEDTAK_MOTREGNING_URL, () => HttpResponse.json(byggSuksessRessurs(null)))
         );
 
-        await page.goto('/fagsak/1/1/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
         await expect(page.getByRole('heading', { name: 'Tilbakekreving - ulovfestet motregning' })).toBeVisible();
 
-        const slettRequest = page.waitForRequest(erTilbakekrevingsvedtakMotregningKall('DELETE'));
-        const historikkRequest = page.waitForRequest(erHistorikkall);
+        const slettRequest = page.waitForRequest(
+            erTilbakekrevingsvedtakMotregningKall('DELETE', behandling.behandlingId)
+        );
+        const historikkRequest = page.waitForRequest(erHistorikkall(behandling.behandlingId));
         await page.getByRole('button', { name: 'Angre bruk av ulovfestet motregning' }).click();
 
         await slettRequest;
@@ -387,9 +422,13 @@ test.describe('Simulering', () => {
         page,
         apiMock,
     }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         // Backend oppretter motregningen når behandlingen settes på vent med denne årsaken.
         let motregning: TilbakekrevingsvedtakMotregningDTO | null = null;
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -411,10 +450,11 @@ test.describe('Simulering', () => {
                 );
             })
         );
+
         // Knappen åpner også Modia i en ny fane.
         await page.context().route(/modiapersonoversikt/, route => route.abort());
 
-        await page.goto('/fagsak/1/1/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
         await page.getByRole('button', { name: 'Be om samtykke fra bruker' }).click();
         await page.getByRole('dialog').getByRole('button', { name: 'Bekreft' }).click();
 
@@ -424,7 +464,10 @@ test.describe('Simulering', () => {
     });
 
     test('skal vise feilmelding når motregningen ikke kan hentes', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VURDER_TILBAKEKREVING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             ...behandlingsmock.handlers,
             http.get('/familie-ba-sak/api/behandlinger/:behandlingId/simulering', () =>
@@ -435,7 +478,7 @@ test.describe('Simulering', () => {
             )
         );
 
-        await page.goto('/fagsak/1/1/simulering');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
 
         await expect(page.getByText('Klarte ikke å hente motregningen')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Neste steg' })).toBeHidden();

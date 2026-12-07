@@ -1,4 +1,5 @@
 import { byggSuksessRessurs } from '@navikt/familie-typer';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { HttpResponse, http } from 'msw';
 
 import { expect, test } from '../fixtures';
@@ -7,7 +8,7 @@ const SEND_BREV_URL = '/familie-ba-sak/api/dokument/fagsak/:fagsakId/send-brev';
 
 test.describe('Dokumentutsending', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/fagsak/1/dokumentutsending');
+        await page.goto(`/fagsak/${FAGSAK_ID}/dokumentutsending`);
         await expect(page.getByRole('heading', { name: 'Send informasjonsbrev' })).toBeVisible();
     });
 
@@ -29,7 +30,7 @@ test.describe('Dokumentutsending', () => {
         await page.getByRole('option').filter({ hasText: 'Adopsjon - barna' }).click();
         await page.keyboard.press('Escape');
 
-        const sendBrevRequest = page.waitForRequest('**/familie-ba-sak/api/dokument/fagsak/1/send-brev');
+        const sendBrevRequest = page.waitForRequest(`**/familie-ba-sak/api/dokument/fagsak/${FAGSAK_ID}/send-brev`);
         await page.getByRole('button', { name: 'Send brev' }).click();
 
         expect((await sendBrevRequest).postDataJSON()).toMatchObject({
@@ -42,6 +43,6 @@ test.describe('Dokumentutsending', () => {
         await expect(dialog).toBeVisible();
 
         await dialog.getByRole('button', { name: 'Se saksoversikt' }).click();
-        await expect(page).toHaveURL(/\/fagsak\/1\/saksoversikt$/);
+        await expect(page).toHaveURL(new RegExp(`/fagsak/${FAGSAK_ID}/saksoversikt$`));
     });
 });
