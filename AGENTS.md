@@ -92,6 +92,19 @@ Path aliases (use these in new code): `@api/*`, `@context/*`, `@hooks/*`, `@ikon
 - **Dependencies**: `save-exact=true` in `.npmrc` — pin exact versions, no `^` ranges.
 - **Minimal diffs**: change only what the task requires. Do not reformat or refactor unrelated code.
 
+## Branded IDs
+
+- Use `BehandlingId` from `@typer/behandling` and `FagsakId` from `@typer/fagsak`, not plain `number`,
+  wherever those IDs are represented (including API functions, hooks, props, and tests).
+- Create IDs from numbers with `BehandlingId.fra(...)` / `FagsakId.fra(...)` rather than type assertions.
+  These factories validate that the value is a positive safe integer.
+- Prefer `useBehandlingId` / `useFagsakId` inside their respective contexts. Otherwise, use
+  `useBehandlingIdParam` / `useFagsakIdParam` rather than parsing route parameters manually.
+- Branding provides compile-time protection, not runtime validation of API responses. Type annotations
+  and generic API return types do not validate incoming IDs.
+- Consider the same branding for other domain IDs to prevent mixing unrelated IDs. Reuse `Brand` and
+  `lagBrandedIdFactory` from `@typer/brand` for positive numeric IDs.
+
 ## Preferred vs Legacy
 
 This codebase is mid-migration away from several older patterns. Use the "Preferred" column for new code;
@@ -103,6 +116,7 @@ the "Legacy" column exists in older files and is being phased out — do not ext
 | Forms          | `react-hook-form`                             | `@navikt/familie-skjema`, `@navikt/familie-form-elements` |
 | Server state   | `@tanstack/react-query`                       | `@navikt/familie-http` (`useHttp`), `Ressurs` from `@navikt/familie-typer` |
 | API errors     | `apiClient` (`@api/client/apiClient`), throws `ApiFeil` | `api/error/apiError.ts`                       |
+| Test mocking   | msw handlers (`testutils/mocks/handlers/`)    | `vi.mock` of `@api/*` (incl. `apiClient`) or data hooks (`@hooks/useBehandling`, ...) |
 
 ## Patterns
 
@@ -140,19 +154,87 @@ the "Legacy" column exists in older files and is being phased out — do not ext
 
 ## Testing
 
-- Files: `*.test.ts` / `*.test.tsx`, co-located next to the source file (a few older `test/` subfolders exist
-  but are not the pattern to follow for new tests).
-- Render with the custom `render` from `@testutils/testrender` — wraps all context providers, a fresh
-  `QueryClient`, and `MemoryRouter`; returns `{ user, screen, ...rtlRender }`.
-- API mocking uses **msw** with `onUnhandledFrame: 'error'` — any unmocked HTTP call fails the test.
-  Add/override handlers in `testutils/mocks/handlers/`.
-- Test data comes from `lagX()` factory functions in `testutils/testdata/` (e.g. `lagBehandling({ ... })`).
-  Default IDs are exported as `FAGSAK_ID` / `BEHANDLING_ID` — use them instead of hardcoding IDs.
-- `@testutils` may only be imported from `*.test.ts(x)`, `src/frontend/testutils/` and `playwright/` —
-  enforced by Biome's `noRestrictedImports` (override in `biome.jsonc`). Shared test helpers (e.g. `renderX`
-  wrappers) therefore belong in `src/frontend/testutils/`, not in local folders next to the feature.
-- Style: Norwegian `describe('<navn>')` / `test('skal ...')`, role-based queries
-  (`getByRole('button', { name: '...' })`), interactions via `await user.click(...)`.
+### Structure
+
+- Name test files `*.test.ts` / `*.test.tsx` and co-locate them with the source file. Do not add new `test/` subfolders.
+- `@testutils` may only be imported from `*.test.ts(x)`, `src/frontend/testutils/`, `src/frontend/vitest.setup.ts`
+  and `playwright/` (Biome `noRestrictedImports`, see `biome.jsonc`). Shared test helpers, variables and render
+  wrappers (e.g. `renderX.tsx`) therefore belong in `src/frontend/testutils/`, not next to the feature.
+
+### Rendering
+
+- Use `render` from `@testutils/testrender`. It wraps the UI in `TestProviders` (app context providers, a fresh
+  `QueryClient` with `retry: 0`, `MemoryRouter`, all feature toggles on) and returns `{ user, screen, ...rtlRender }`.
+- For hooks, use `renderHook(..., { wrapper: TestProviders })`.
+- When a test needs extra providers or props, define a plain `Wrapper` component and pass it as `{ wrapper: Wrapper }`.
+  Do not nest providers inline in each test or write factory functions that build components.
+- Routes and feature toggles are set through `TestProviders` props, so render it inside the `Wrapper`
+  (see `komponenter/Saklinje/Meny/Fagsakmeny.test.tsx`):
+  - ``initialEntries={[{ pathname: `/fagsak/${fagsak.id}/...` }]}`` sets the start URL. Add `<Routes>`/`<Route path=...>`
+    when the component reads route params (`useParams`, `useFagsakIdParam`, ...).
+  - `featureToggles` defaults to `skruPåAlleToggles()` (all on). To test the off path, pass
+    `{ ...skruPåAlleToggles(), [FeatureToggle.X]: false }`.
+  - For components, use `TestProviders` instead of a bare `MemoryRouter`, so the other app providers are included.
+    A bare `MemoryRouter` is fine for hooks that only read the route (e.g. `useFagsakIdParam.test.tsx`).
+
+### API mocking (msw)
+
+- Unhandled requests fail the test (`server.listen({ onUnhandledFrame: 'error' })` in `src/frontend/vitest.setup.ts`).
+  Handlers are reset after each test.
+- Default handlers live in `testutils/mocks/handlers/`, one file per concept (e.g. `behandlingHandlers.ts`).
+  Register new files in `handlers.ts`.
+- Override per test with `server.use(...)` (`server` from `@testutils/mocks/node`).
+- Mock HTTP with msw, not with `vi.mock`. Do not mock `@api/client/apiClient`, `@api/*` functions or react-query
+  hooks (`@hooks/useBehandling`, `@hooks/useHentX`, ...). The real API layer, hooks and cache then run in the test.
+  Many older tests still do this; don't copy that pattern. Migrate them to msw when you touch them.
+- `vi.mock` is fine for code that is not HTTP and is hard to run in jsdom, such as `@utils/blob` (file download).
+
+### React Query cache
+
+- By default, let components fetch their data through msw. Don't pre-fill the cache to avoid writing a handler.
+- Create your own client with `lagTestQueryClient()` and pass it as `<TestProviders queryClient={queryClient}>` when the
+  test needs to:
+  - seed data the component expects to be loaded already, without a request (e.g.
+    `queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), [])`).
+  - check cache side effects after a mutation, e.g. `queryClient.getQueryData(queryKeys.behandling(...))` or
+    `queryClient.getQueryState(queryKeys.historikkinnslag(...))?.isInvalidated`.
+- Use `lagTestQueryClient()`, not `new QueryClient()`. It registers `registrerQueryClientLyttere`, so invalidation
+  of queries that depend on the behandling runs just as in the app.
+- Always build keys with `queryKeys`, never as hand-written arrays.
+
+### Test data
+
+- Build data with the `lagX()` factories in `testutils/testdata/` (e.g. `lagBehandling({ ... })`).
+- Read IDs from the created objects (`behandling.behandlingId`, `behandling.fagsakId`, `fagsak.id`). Use `FAGSAK_ID` /
+  `BEHANDLING_ID` only when the test does not create the corresponding data with factories.
+- Tests that depend on today's date (deadlines, ages, "this month" etc.) must fix the date, otherwise they break over
+  time. Use `vi.setSystemTime(new Date('2025-01-15'))` in `beforeEach` and `vi.useRealTimers()` in `afterEach`.
+  Without `vi.useFakeTimers()` this mocks only `Date`, so `user-event` and msw are unaffected.
+- Use fixed dates in test data (`'2025-01-15'`), not dates computed from `new Date()`.
+
+### Style
+
+- Norwegian names: `describe('<navn>')` / `test('skal ...')`.
+- Arrange-act-assert, with the three blocks separated by blank lines. Keep Act small and focused on one behavior.
+- Query by role or accessible name (`getByRole('button', { name: '...' })`). Do not use `data-testid` / `getByTestId`.
+- Interact via `await user.click(...)` / `await user.type(...)`, not `fireEvent`.
+
+### Async
+
+- Data from react-query and msw arrives asynchronously. Wait for it with `await screen.findBy*(...)` before asserting.
+  Use `getBy*` only for content that is already rendered, and `queryBy*` only to assert that something is absent.
+- Use `await waitFor(() => expect(...))` for things that are not visible in the DOM, such as a hook's
+  `result.current.isSuccess`. Keep one assertion in the callback, and no side effects.
+- Do not wrap `render` or `user.*` calls in `act`. They already handle it. Use `act` only when calling state updaters
+  directly on `renderHook` results (e.g. `act(() => result.current.setPage(3))`).
+
+### Running tests
+
+- While working, run only the files you touch:
+  `pnpm exec vitest --config src/frontend/vitest.config.ts --run path/to/file.test.tsx` (more than one path is fine).
+- Before finishing frontend code changes, run `pnpm test:frontend` and `pnpm validate`. Changes to shared code
+  (`testutils/`, `hooks/`, `api/`, `queryClient.ts`, context) can break tests elsewhere.
+- A failing test must be fixed or explained. Never delete it, skip it (`test.skip`) or weaken it to get a green run.
 
 ### Playwright (UI tests)
 
