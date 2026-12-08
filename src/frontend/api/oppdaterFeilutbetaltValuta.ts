@@ -1,4 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestFeilutbetaltValuta } from '@typer/eøs-feilutbetalt-valuta';
 
 export interface OppdaterFeilutbetaltValutaPayload {
@@ -8,7 +9,7 @@ export interface OppdaterFeilutbetaltValutaPayload {
 }
 
 export async function oppdaterFeilutbetaltValuta(
-    behandlingId: number,
+    behandlingId: BehandlingId,
     feilutbetaltValutaId: number,
     payload: OppdaterFeilutbetaltValutaPayload
 ) {

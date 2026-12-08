@@ -1,9 +1,9 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
 
 export async function oppdaterEndretUtbetalingAndel(
-    behandlingId: number,
+    behandlingId: BehandlingId,
     endretUtbetalingAndel: IRestEndretUtbetalingAndel
 ) {
     return apiClient.put<IRestEndretUtbetalingAndel, IBehandling>({

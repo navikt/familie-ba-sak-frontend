@@ -1,8 +1,9 @@
 import { apiClient } from '@api/client/apiClient';
+import type { BehandlingId } from '@typer/behandling';
 import type { BrevmottakerBehandling } from '@typer/brevmottaker';
 
 interface PathParams {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     brevmottakerId: number;
 }
 

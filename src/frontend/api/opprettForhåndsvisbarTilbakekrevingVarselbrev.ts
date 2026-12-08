@@ -1,11 +1,12 @@
 import { apiClient } from '@api/client/apiClient';
+import type { BehandlingId } from '@typer/behandling';
 
 export interface OpprettForhåndsvisTilbakekrevingVarselbrevRequest {
     fritekst: string;
 }
 
 export async function opprettForhåndsvisbarTilbakekrevingVarselbrev(
-    behandlingId: number,
+    behandlingId: BehandlingId,
     payload: OpprettForhåndsvisTilbakekrevingVarselbrevRequest
 ): Promise<string> {
     return apiClient.post<OpprettForhåndsvisTilbakekrevingVarselbrevRequest, string>({
