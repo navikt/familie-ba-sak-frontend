@@ -87,7 +87,10 @@ test.describe('Behandlingsresultat', () => {
     });
 
     test('skal vise feilmeldingen fra backend når utbetalingsperiodene ikke kan hentes', async ({ page, apiMock }) => {
-        const behandlingsmock = lagBehandlingsmock(lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT));
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
         apiMock.use(
             http.get(UTBETALINGSPERIODER_URL, () =>
                 HttpResponse.json(byggFunksjonellFeilRessurs(FANT_IKKE_BEHANDLINGEN))
@@ -95,7 +98,7 @@ test.describe('Behandlingsresultat', () => {
             ...behandlingsmock.handlers
         );
 
-        await page.goto('/fagsak/1/1/tilkjent-ytelse');
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse`);
 
         await expect(page.getByText('Klarte ikke å hente utbetalingsperiodene')).toBeVisible();
         await expect(page.getByText(FANT_IKKE_BEHANDLINGEN)).toBeVisible();
