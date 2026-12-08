@@ -3,7 +3,7 @@ import { kjønnType } from '@navikt/familie-typer';
 import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 import { type DefaultValues, FormProvider, useForm } from 'react-hook-form';
-import { afterEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { lagBehandling } from '../../../../../../../testutils/testdata/behandlingTestdata';
 import { render } from '../../../../../../../testutils/testrender';
 import type { IBehandling } from '../../../../../../../typer/behandling';
@@ -66,7 +66,7 @@ vi.mock('@hooks/useBehandling', () => ({
     useBehandling: () => useContext(TestBehandlingContext),
 }));
 
-afterEach(() => {
+beforeEach(() => {
     vi.resetAllMocks();
 });
 

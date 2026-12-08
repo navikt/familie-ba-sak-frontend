@@ -9,7 +9,7 @@ import { erRiktigBehandlingForKopieringAvVilkårFraSøkerTilBarna } from '@typer
 import { FeatureToggle, type FeatureToggles } from '@typer/featureToggles';
 import { Resultat, UtdypendeVilkårsvurderingEøsBarnBorMedSøker, VilkårType } from '@typer/vilkår';
 import type { PropsWithChildren } from 'react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, type MockInstance, test, vi } from 'vitest';
 
 import {
     EkspanderbareVilkårResultatRaderProvider,
@@ -39,10 +39,11 @@ function renderMedProvider<T>(hook: () => T) {
     });
 }
 
-const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+let alertSpy: MockInstance<typeof window.alert>;
 
 beforeEach(() => {
     vi.clearAllMocks();
+    alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
     vi.mocked(useErLesevisning).mockReturnValue(false);
     vi.mocked(useFeatureToggles).mockReturnValue(lagFeatureToggles(false));
     vi.mocked(erRiktigBehandlingForKopieringAvVilkårFraSøkerTilBarna).mockReturnValue(false);

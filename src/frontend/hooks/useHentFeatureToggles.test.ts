@@ -6,16 +6,11 @@ import { FeatureToggle, type FeatureToggles } from '@typer/featureToggles';
 import { logger } from '@utils/logger';
 import type { PropsWithChildren } from 'react';
 import { createElement } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { useHentFeatureToggles } from './useHentFeatureToggles';
 
 vi.mock('@api/hentFeatureToggles');
-
-afterEach(() => {
-    vi.clearAllMocks();
-    vi.restoreAllMocks();
-});
 
 describe('useHentFeatureToggles', () => {
     test('henter feature toggles', async () => {

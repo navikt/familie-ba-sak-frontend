@@ -1,0 +1,54 @@
+language js
+
+// Gjelder egenskaper på globaler (window.X = ...). Tilordning til et globalt navn alene (fetch = ...) fanges av
+// Biomes innebygde regel noGlobalAssign, som er med i recommended.
+// Globalene gjenkjennes på navn, siden GritQL ikke vet hva et navn peker på. En lokal variabel som heter
+// f.eks. history eller location blir derfor også avvist. Gi den et annet navn.
+// Av samme grunn fanges ikke globaler via alias (const w = window; w.x = 1) eller globaler som ikke står i
+// listen (f.eks. crypto, performance). Utvid listen ved behov.
+pattern globalt_objekt() {
+    r"^(?:window|globalThis|global|self|document|navigator|location|history|console|localStorage|sessionStorage|URL|Date|Math|Intl|process)(?:\s*(?:\.|\[)|$)|^.+\.prototype(?:\s*(?:\.|\[)|$)"
+}
+
+pattern global_egenskap() {
+    or {
+        JsStaticMemberAssignment(object = globalt_objekt()),
+        JsComputedMemberAssignment(object = globalt_objekt()),
+        JsStaticMemberExpression(object = globalt_objekt()),
+        JsComputedMemberExpression(object = globalt_objekt())
+    }
+}
+
+or {
+    JsAssignmentExpression(left = $target) where {
+        $target <: global_egenskap(),
+        register_diagnostic(
+            span = $target,
+            message = "Ikke tilordne globaler direkte i tester: testfilene deler jsdom (isolate: false). Bruk vi.stubGlobal, vi.stubEnv eller vi.spyOn, som tilbakestilles automatisk.",
+            severity = "error"
+        )
+    },
+    `delete $target` where {
+        $target <: global_egenskap(),
+        register_diagnostic(
+            span = $target,
+            message = "Ikke slett globaler i tester: testfilene deler jsdom (isolate: false). Bruk vi.stubGlobal eller vi.stubEnv, som tilbakestilles automatisk.",
+            severity = "error"
+        )
+    },
+    or {
+        `Object.defineProperty($target, $_, $_)`,
+        `Object.defineProperties($target, $_)`,
+        `Object.assign($target, $...)`,
+        `Reflect.set($target, $...)`,
+        `Reflect.defineProperty($target, $...)`,
+        `Reflect.deleteProperty($target, $...)`
+    } where {
+        $target <: globalt_objekt(),
+        register_diagnostic(
+            span = $target,
+            message = "Ikke endre globaler med Object- eller Reflect-metoder i tester: testfilene deler jsdom (isolate: false). Bruk vi.stubGlobal, vi.stubEnv eller vi.spyOn(obj, 'prop', 'get').",
+            severity = "error"
+        )
+    }
+}
