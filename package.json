@@ -64,7 +64,7 @@
         "@navikt/pino-logger": "5.0.2",
         "@tanstack/react-query": "5.108.4",
         "@tanstack/react-query-devtools": "5.108.4",
-        "@tanstack/react-virtual": "3.14.30",
+        "@tanstack/react-virtual": "3.14.31",
         "axios": "1.21.1",
         "classnames": "2.5.1",
         "date-fns": "4.4.0",
