@@ -1,5 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling, VurderingsstrategiForValutakurser } from '@typer/behandling';
+import type { BehandlingId, IBehandling, VurderingsstrategiForValutakurser } from '@typer/behandling';
 
 export interface OppdaterValutakursPayload {
     id: number;
@@ -11,21 +11,21 @@ export interface OppdaterValutakursPayload {
     kurs?: string;
 }
 
-export async function oppdaterValutakurs(payload: OppdaterValutakursPayload, behandlingId: number) {
+export async function oppdaterValutakurs(payload: OppdaterValutakursPayload, behandlingId: BehandlingId) {
     return apiClient.put<OppdaterValutakursPayload, IBehandling>({
         data: payload,
         url: `/familie-ba-sak/api/differanseberegning/valutakurs/${behandlingId}`,
     });
 }
 
-export async function slettValutakurs(behandlingId: number, valutakursId: number) {
+export async function slettValutakurs(behandlingId: BehandlingId, valutakursId: number) {
     return apiClient.delete<void, IBehandling>({
         url: `/familie-ba-sak/api/differanseberegning/valutakurs/${behandlingId}/${valutakursId}`,
     });
 }
 
 export async function endreVurderingsstrategiForValutakurser(
-    behandlingId: number,
+    behandlingId: BehandlingId,
     vurderingsstrategi: VurderingsstrategiForValutakurser
 ) {
     return apiClient.put<undefined, IBehandling>({

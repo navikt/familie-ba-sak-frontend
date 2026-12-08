@@ -1,11 +1,12 @@
 import { apiClient } from '@api/client/apiClient';
+import type { BehandlingId } from '@typer/behandling';
 import type {
     OppdaterTilbakekrevingsvedtakMotregningDTO,
     TilbakekrevingsvedtakMotregningDTO,
 } from '@typer/tilbakekrevingsvedtakMotregning';
 
 interface PathParams {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 export function oppdaterTilbakekrevingsvedtakMotregning(

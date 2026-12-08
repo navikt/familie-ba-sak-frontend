@@ -1,4 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestRefusjonEøs } from '@typer/refusjon-eøs';
 
 export interface OppdaterRefusjonEøsPayload {
@@ -10,7 +11,7 @@ export interface OppdaterRefusjonEøsPayload {
 }
 
 export async function oppdaterRefusjonEøs(
-    behandlingId: number,
+    behandlingId: BehandlingId,
     refusjonEøsId: number,
     payload: OppdaterRefusjonEøsPayload
 ) {

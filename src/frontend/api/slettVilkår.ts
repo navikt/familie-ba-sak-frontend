@@ -1,5 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { VilkårType } from '@typer/vilkår';
 
 export interface SlettVilkårPayload {
@@ -7,7 +7,7 @@ export interface SlettVilkårPayload {
     vilkårType: VilkårType;
 }
 
-export async function slettVilkår(behandlingId: number, payload: SlettVilkårPayload) {
+export async function slettVilkår(behandlingId: BehandlingId, payload: SlettVilkårPayload) {
     return apiClient.delete<SlettVilkårPayload, IBehandling>({
         url: `/familie-ba-sak/api/vilkaarsvurdering/${behandlingId}/vilkaar`,
         data: payload,

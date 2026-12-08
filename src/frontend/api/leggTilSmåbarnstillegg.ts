@@ -1,5 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 export interface Småbarnstilleggkorrigering {
     årMåned: string;
@@ -7,7 +7,7 @@ export interface Småbarnstilleggkorrigering {
 
 export async function leggTilSmåbarnstillegg(
     payload: Småbarnstilleggkorrigering,
-    behandlingId: number
+    behandlingId: BehandlingId
 ): Promise<IBehandling> {
     return apiClient.post<Småbarnstilleggkorrigering, IBehandling>({
         data: payload,

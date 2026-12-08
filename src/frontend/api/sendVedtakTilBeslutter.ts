@@ -1,8 +1,8 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     behandlendeEnhet: string;
 }
 

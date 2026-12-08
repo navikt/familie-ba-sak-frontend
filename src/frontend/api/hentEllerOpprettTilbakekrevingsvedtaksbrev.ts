@@ -1,7 +1,8 @@
 import { apiClient } from '@api/client/apiClient';
+import type { BehandlingId } from '@typer/behandling';
 
 interface PathParams {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 export async function hentEllerOpprettTilbakekrevingsvedtaksbrev(httpMethod: 'GET' | 'POST', pathParams: PathParams) {

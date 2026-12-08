@@ -1,9 +1,9 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { IRestAnnenVurdering } from '@typer/vilkår';
 
 interface PathParams {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     annenVurderingId: number;
 }
 

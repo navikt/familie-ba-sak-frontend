@@ -1,11 +1,11 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 import type { Småbarnstilleggkorrigering } from './leggTilSmåbarnstillegg';
 
 export async function fjernSmåbarnstillegg(
     payload: Småbarnstilleggkorrigering,
-    behandlingId: number
+    behandlingId: BehandlingId
 ): Promise<IBehandling> {
     return apiClient.delete<Småbarnstilleggkorrigering, IBehandling>({
         data: payload,

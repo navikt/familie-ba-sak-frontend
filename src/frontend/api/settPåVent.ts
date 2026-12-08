@@ -1,5 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling, SettPåVentÅrsak } from '@typer/behandling';
+import type { BehandlingId, IBehandling, SettPåVentÅrsak } from '@typer/behandling';
 import type { IsoDatoString } from '@utils/dato';
 
 export interface SettPåVentPayload {
@@ -9,7 +9,7 @@ export interface SettPåVentPayload {
 
 export async function settPåVent(
     payload: SettPåVentPayload,
-    behandlingId: number,
+    behandlingId: BehandlingId,
     erBehandlingAlleredePåVent: boolean
 ): Promise<IBehandling> {
     return apiClient.request<SettPåVentPayload, IBehandling>({

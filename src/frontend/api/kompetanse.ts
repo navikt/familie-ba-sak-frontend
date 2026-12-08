@@ -1,5 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { KompetanseAktivitet, KompetanseResultat } from '@typer/eøsPerioder';
 
 export interface OppdaterKompetansePayload {
@@ -16,14 +16,14 @@ export interface OppdaterKompetansePayload {
     erAnnenForelderOmfattetAvNorskLovgivning?: boolean;
 }
 
-export async function oppdaterKompetanse(payload: OppdaterKompetansePayload, behandlingId: number) {
+export async function oppdaterKompetanse(payload: OppdaterKompetansePayload, behandlingId: BehandlingId) {
     return apiClient.put<OppdaterKompetansePayload, IBehandling>({
         data: payload,
         url: `/familie-ba-sak/api/kompetanse/${behandlingId}`,
     });
 }
 
-export async function slettKompetanse(behandlingId: number, kompetanseId: number) {
+export async function slettKompetanse(behandlingId: BehandlingId, kompetanseId: number) {
     return apiClient.delete<void, IBehandling>({
         url: `/familie-ba-sak/api/kompetanse/${behandlingId}/${kompetanseId}`,
     });

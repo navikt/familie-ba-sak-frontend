@@ -1,8 +1,9 @@
 import { apiClient } from '@api/client/apiClient';
+import type { BehandlingId } from '@typer/behandling';
 import type { IManueltBrevRequestPåBehandling } from '@typer/dokument';
 
 interface PathParams {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 export async function opprettManueltBrevPdf({ behandlingId }: PathParams, payload: IManueltBrevRequestPåBehandling) {

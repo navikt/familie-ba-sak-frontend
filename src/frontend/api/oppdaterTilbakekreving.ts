@@ -1,9 +1,9 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { ITilbakekreving } from '@typer/simulering';
 
 interface PathParams {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 export function oppdaterTilbakekreving(pathParams: PathParams, payload: ITilbakekreving | undefined) {

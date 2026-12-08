@@ -1,12 +1,15 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 export interface OppdaterEndringstidspunktPayload {
     overstyrtEndringstidspunkt: string;
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
-export async function oppdaterEndringstidspunkt(endringstidspunkt: string, behandlingId: number): Promise<IBehandling> {
+export async function oppdaterEndringstidspunkt(
+    endringstidspunkt: string,
+    behandlingId: BehandlingId
+): Promise<IBehandling> {
     return apiClient.put<OppdaterEndringstidspunktPayload, IBehandling>({
         url: `/familie-ba-sak/api/vedtaksperioder/endringstidspunkt`,
         data: {
