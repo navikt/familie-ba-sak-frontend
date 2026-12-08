@@ -116,7 +116,6 @@ the "Legacy" column exists in older files and is being phased out — do not ext
 | Forms          | `react-hook-form`                             | `@navikt/familie-skjema`, `@navikt/familie-form-elements` |
 | Server state   | `@tanstack/react-query`                       | `@navikt/familie-http` (`useHttp`), `Ressurs` from `@navikt/familie-typer` |
 | API errors     | `apiClient` (`@api/client/apiClient`), throws `ApiFeil` | `api/error/apiError.ts`                       |
-| Test mocking   | msw handlers (`testutils/mocks/handlers/`)    | `vi.mock` of `@api/*` (incl. `apiClient`) or data hooks (`@hooks/useBehandling`, ...) |
 
 ## Patterns
 
@@ -177,21 +176,33 @@ the "Legacy" column exists in older files and is being phased out — do not ext
   - For components, use `TestProviders` instead of a bare `MemoryRouter`, so the other app providers are included.
     A bare `MemoryRouter` is fine for hooks that only read the route (e.g. `useFagsakIdParam.test.tsx`).
 
-### API mocking (msw)
+### Choosing mocks
+
+- Choose the smallest test setup that verifies the behavior. Both `vi.mock` and msw are supported;
+  neither is a legacy pattern.
+- Mock a hook or function for focused tests of rendering or local logic when fetching and cache behavior
+  are outside the test's scope. Mocking `@hooks/useHentX`, `@api/*` or `apiClient` is appropriate when that
+  dependency is not what the test verifies.
+- Use msw when verifying HTTP integration, such as request payloads, response/error handling, fetching
+  transitions, or mutation-driven cache updates. Keep the relevant API functions, hooks and cache real.
+- Do not mock the layer whose behavior the test is meant to verify. For example, mocking a hook's loading
+  state can test a spinner's rendering, but does not test the actual fetching lifecycle.
+- Keep working tests as they are unless changing the mocking approach solves a concrete problem.
+  Touching a test does not require migrating it to msw.
+- `vi.mock` is also useful for code that is hard to run in jsdom, such as `@utils/blob` (file download).
+
+### HTTP mocking with msw
 
 - Unhandled requests fail the test (`server.listen({ onUnhandledFrame: 'error' })` in `src/frontend/vitest.setup.ts`).
   Handlers are reset after each test.
 - Default handlers live in `testutils/mocks/handlers/`, one file per concept (e.g. `behandlingHandlers.ts`).
   Register new files in `handlers.ts`.
 - Override per test with `server.use(...)` (`server` from `@testutils/mocks/node`).
-- Mock HTTP with msw, not with `vi.mock`. Do not mock `@api/client/apiClient`, `@api/*` functions or react-query
-  hooks (`@hooks/useBehandling`, `@hooks/useHentX`, ...). The real API layer, hooks and cache then run in the test.
-  Many older tests still do this; don't copy that pattern. Migrate them to msw when you touch them.
-- `vi.mock` is fine for code that is not HTTP and is hard to run in jsdom, such as `@utils/blob` (file download).
 
 ### React Query cache
 
-- By default, let components fetch their data through msw. Don't pre-fill the cache to avoid writing a handler.
+- When testing fetching or mutation-driven cache updates, let the real hooks make requests intercepted by msw.
+  For tests that only need already-loaded data, seeding the cache is fine.
 - Create your own client with `lagTestQueryClient()` and pass it as `<TestProviders queryClient={queryClient}>` when the
   test needs to:
   - seed data the component expects to be loaded already, without a request (e.g.
@@ -227,14 +238,6 @@ the "Legacy" column exists in older files and is being phased out — do not ext
   `result.current.isSuccess`. Keep one assertion in the callback, and no side effects.
 - Do not wrap `render` or `user.*` calls in `act`. They already handle it. Use `act` only when calling state updaters
   directly on `renderHook` results (e.g. `act(() => result.current.setPage(3))`).
-
-### Running tests
-
-- While working, run only the files you touch:
-  `pnpm exec vitest --config src/frontend/vitest.config.ts --run path/to/file.test.tsx` (more than one path is fine).
-- Before finishing frontend code changes, run `pnpm test:frontend` and `pnpm validate`. Changes to shared code
-  (`testutils/`, `hooks/`, `api/`, `queryClient.ts`, context) can break tests elsewhere.
-- A failing test must be fixed or explained. Never delete it, skip it (`test.skip`) or weaken it to get a green run.
 
 ### Playwright (UI tests)
 
