@@ -1,0 +1,62 @@
+/* Rammen er i Kortramme.module.css; her er fargene for hver status */
+.kort {
+    --kantfarge: var(--ax-border-neutral-subtleA);
+    --hodefarge: var(--ax-bg-neutral-moderateA);
+    --hodefarge-hover: var(--ax-bg-neutral-moderate-hoverA);
+
+    /* 33px mellom kortene, som mellom overskriften «Vilkår» og første kort */
+    margin-top: 2.0625rem;
+    scroll-margin-top: var(--ax-space-16);
+}
+
+/* Avstanden til overskriften over kortene settes av skjemaet */
+.kort:first-child {
+    margin-top: 0;
+}
+
+.kort:last-child {
+    margin-bottom: var(--ax-space-20);
+}
+
+.hode {
+    font: inherit;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ax-space-12);
+    color: var(--ax-text-neutral);
+    text-align: left;
+    cursor: pointer;
+}
+
+.hode:hover {
+    background-color: var(--hodefarge-hover);
+}
+
+.hode:focus-visible {
+    outline: 3px solid var(--ax-border-focus);
+    outline-offset: -3px;
+}
+
+.innhold {
+    padding-bottom: 0.4375rem;
+}
+
+.oppfylt {
+    --kantfarge: var(--ax-border-success-subtleA);
+    --hodefarge: var(--ax-bg-success-moderateA);
+    --hodefarge-hover: var(--ax-bg-success-moderate-hoverA);
+}
+
+.delvisOppfylt {
+    --kantfarge: var(--ax-border-warning-subtleA);
+    --hodefarge: var(--ax-bg-warning-moderateA);
+    --hodefarge-hover: var(--ax-bg-warning-moderate-hoverA);
+}
+
+.ikkeOppfylt {
+    --kantfarge: var(--ax-border-danger-subtleA);
+    --hodefarge: var(--ax-bg-danger-moderateA);
+    --hodefarge-hover: var(--ax-bg-danger-moderate-hoverA);
+}

@@ -13,6 +13,7 @@ const annenVedtaksperiodeId = 200;
 const personnøkler = {
     distribusjonskanal: queryKeys.distribusjonskanal(ident),
     fagsaker: queryKeys.fagsaker(ident),
+    journalposter: queryKeys.journalposter(ident),
 };
 
 const fagsaknøkler = {

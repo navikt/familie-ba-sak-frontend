@@ -1,5 +1,5 @@
 import { useErLesevisning } from '@hooks/useErLesevisning';
-import { useErNyttOppsett } from '@hooks/useKonsept';
+import { useOppsett } from '@hooks/useOppsett';
 import { type DateValidationT, Fieldset, HelpText, HStack, Label } from '@navikt/ds-react';
 import type { IGrunnlagPerson } from '@typer/person';
 import { VilkårType } from '@typer/vilkår';
@@ -23,7 +23,7 @@ interface Props {
 
 export function PeriodeFelt({ person, vilkårType, lagretPeriode }: Props) {
     const erLesevisning = useErLesevisning();
-    const erNyttOppsett = useErNyttOppsett();
+    const { erNyttOppsett } = useOppsett();
 
     const { control } = useFormContext<VilkårResultatFormValues>();
 

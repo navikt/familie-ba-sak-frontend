@@ -12,16 +12,15 @@ import {
 import { Resultat, VilkårType } from '@typer/vilkår';
 import { describe, expect, test } from 'vitest';
 
-import { finnSideForBehandlingssteg, sider } from '../Sider/sider';
+import { sider } from '../Sider/sider';
 import { Stegstatus, utledStegstatus } from './stegstatus';
 
 function utledStatuser(behandling: IBehandling) {
-    const gjeldendeSide = finnSideForBehandlingssteg(behandling);
     return {
-        registrerSøknad: utledStegstatus(sider.REGISTRERE_SØKNAD, behandling, gjeldendeSide),
-        vilkårsvurdering: utledStegstatus(sider.VILKÅRSVURDERING, behandling, gjeldendeSide),
-        behandlingsresultat: utledStegstatus(sider.BEHANDLINGRESULTAT, behandling, gjeldendeSide),
-        vedtak: utledStegstatus(sider.VEDTAK, behandling, gjeldendeSide),
+        registrerSøknad: utledStegstatus(sider.REGISTRERE_SØKNAD, behandling),
+        vilkårsvurdering: utledStegstatus(sider.VILKÅRSVURDERING, behandling),
+        behandlingsresultat: utledStegstatus(sider.BEHANDLINGRESULTAT, behandling),
+        vedtak: utledStegstatus(sider.VEDTAK, behandling),
     };
 }
 

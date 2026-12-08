@@ -1,10 +1,11 @@
-import { useErNyttOppsett } from '@hooks/useKonsept';
+import { useOppsett } from '@hooks/useOppsett';
 import { Box, Table } from '@navikt/ds-react';
 import type { IGrunnlagPerson } from '@typer/person';
 import type { IRestVilkårResultat, IVilkårConfig } from '@typer/vilkår';
 import classNames from 'classnames';
 
 import Styles from './VilkårTabell.module.css';
+import NyttOppsettStyles from './VilkårTabellNyttOppsett.module.css';
 import { VilkårTabellRad } from './VilkårTabellRad';
 
 export const vilkårFeilmeldingId = (vilkårResultat: IRestVilkårResultat) =>
@@ -18,11 +19,11 @@ interface Props {
 }
 
 export function VilkårTabell({ person, vilkårFraConfig, vilkårResultater, settFokusPåKnapp }: Props) {
-    const erNyttOppsett = useErNyttOppsett();
+    const { erNyttOppsett } = useOppsett();
 
     return (
         <Box className={Styles.wrapper}>
-            <Table className={classNames(Styles.table, { [Styles.likeKolonner]: erNyttOppsett })}>
+            <Table className={classNames(Styles.table, { [NyttOppsettStyles.likeKolonner]: erNyttOppsett })}>
                 <Table.Header>
                     <Table.Row>
                         <Table.HeaderCell className={Styles.col1} scope={'col'}>

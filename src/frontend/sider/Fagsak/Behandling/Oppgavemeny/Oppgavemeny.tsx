@@ -1,138 +1,36 @@
 import { useBehandling } from '@hooks/useBehandling';
-import { useFagsakId } from '@hooks/useFagsakId';
-import { dekodAnker } from '@hooks/useScrollTilAnker';
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, Button, Detail, Heading, HStack, Stack, ToggleGroup, VStack } from '@navikt/ds-react';
-import { BehandlingSteg, type IBehandling } from '@typer/behandling';
-import { PersonType, personTypeMap } from '@typer/person';
-import { type IPersonResultat, Resultat } from '@typer/vilkår';
-import { hentAlder } from '@utils/formatter';
+import { Resultat } from '@typer/vilkår';
+import { ankerFraHash } from '@utils/anker';
 import classNames from 'classnames';
 import { Activity, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router';
-import { erSidenAktiv, sider } from '../Sider/sider';
-import { mapFraRestPersonResultatTilPersonResultat } from '../Sider/Vilkårsvurdering/utils';
-import {
-    finnVilkårForPerson,
-    lagPersonHash,
-    lagVilkårHash,
-    utledVilkårstatus,
-    Vilkårstatus,
-    vilkårstatusVisningsnavn,
-} from '../Sider/Vilkårsvurdering/vilkårstatus';
+import { useLocation } from 'react-router';
 import { useVenstremeny } from '../Venstremeny/useVenstremeny';
+import VenstremenyStyles from '../Venstremeny/Venstremeny.module.css';
+import { Vilkårsankerlenke } from '../Venstremeny/Vilkårsankerlenke';
 import Styles from './Oppgavemeny.module.css';
+import { lagOppgavegrupper, type Menypunkt } from './oppgavegrupper';
 
 enum Visning {
     ALLE_VILKÅR = 'ALLE_VILKÅR',
     OPPGAVER = 'OPPGAVER',
 }
 
-interface Element {
-    nøkkel: string;
-    tittel: string;
-    undertittel: string;
-    anker: string;
-    erOppgave: boolean;
-}
-
-interface Gruppe {
-    nøkkel: string;
-    etikett: string;
-    elementer: Element[];
-}
-
-function lagGruppe(
-    personResultat: IPersonResultat,
-    index: number,
-    barnenummer: number,
-    behandling: IBehandling
-): Gruppe {
-    const { person } = personResultat;
-    const personHash = lagPersonHash(index, personResultat);
-    const erSøker = person.type === PersonType.SØKER;
-    const etikett = erSøker ? personTypeMap[person.type] : `${personTypeMap[person.type]} ${barnenummer}`;
-    const personbeskrivelse = `${personTypeMap[person.type]} (${hentAlder(person.fødselsdato)} år)`;
-    const erPåVilkårsvurdering = behandling.steg === BehandlingSteg.VILKÅRSVURDERING;
-
-    if (person.skjermesForBruker) {
-        return { nøkkel: personHash, etikett, elementer: [] };
-    }
-
-    const elementer: Element[] = [];
-
-    if (erPåVilkårsvurdering && behandling.søknadsgrunnlag?.erAutomatiskRegistrert && person.erManueltLagtTilISøknad) {
-        elementer.push({
-            nøkkel: `${personHash}_relasjon`,
-            tittel: 'Har ikke relasjon til søker i PDL',
-            undertittel: personbeskrivelse,
-            anker: personHash,
-            erOppgave: true,
-        });
-    }
-
-    finnVilkårForPerson(personResultat).forEach(({ vilkårFraConfig, vilkårResultater }) => {
-        const status = utledVilkårstatus(vilkårResultater);
-        const anker = lagVilkårHash(personHash, vilkårFraConfig);
-        const undertittel = `${personbeskrivelse} • ${vilkårstatusVisningsnavn[status]}`;
-
-        elementer.push({
-            nøkkel: anker,
-            tittel: vilkårFraConfig.tittel,
-            undertittel,
-            anker,
-            erOppgave: status === Vilkårstatus.IKKE_VURDERT,
-        });
-
-        // Det automatiske løpet ber saksbehandler kontrollere enkelte preutfylte vilkår, f.eks. «Avklar barnets bosted»
-        if (erPåVilkårsvurdering) {
-            vilkårResultater
-                .filter(vr => vr.erOpprinneligPreutfyltIBehandling === behandling.behandlingId)
-                .forEach(vr => {
-                    if (vr.begrunnelseForManuellKontroll) {
-                        elementer.push({
-                            nøkkel: `${anker}_${vr.id}`,
-                            tittel: vr.begrunnelseForManuellKontroll,
-                            undertittel,
-                            anker,
-                            erOppgave: true,
-                        });
-                    }
-                });
-        }
-    });
-
-    return { nøkkel: personHash, etikett, elementer };
-}
-
 export function Oppgavemeny() {
-    const fagsakId = useFagsakId();
     const behandling = useBehandling();
     const { hash } = useLocation();
 
     const [erÅpen, settErÅpen] = useVenstremeny();
     const [visning, settVisning] = useState(Visning.OPPGAVER);
 
-    const grupper = useMemo(() => {
-        const vilkårsvurdering = mapFraRestPersonResultatTilPersonResultat(
-            behandling.personResultater,
-            behandling.personer
-        );
-        let barnenummer = 0;
-        return vilkårsvurdering.map((personResultat, index) => {
-            if (personResultat.person.type === PersonType.BARN) {
-                barnenummer += 1;
-            }
-            return lagGruppe(personResultat, index, barnenummer, behandling);
-        });
-    }, [behandling]);
+    const grupper = useMemo(() => lagOppgavegrupper(behandling), [behandling]);
 
-    const vilkårsvurderingPath = `/fagsak/${fagsakId}/${behandling.behandlingId}/${sider.VILKÅRSVURDERING.href}`;
-    const kanNavigere = erSidenAktiv(sider.VILKÅRSVURDERING, behandling);
-    const aktivtAnker = dekodAnker(hash.replace(/^#/, ''));
+    const aktivtAnker = ankerFraHash(hash);
 
-    const alleElementer = grupper.flatMap(gruppe => gruppe.elementer);
-    const antallOppgaver = alleElementer.filter(element => element.erOppgave).length;
+    const antallOppgaver = grupper
+        .flatMap(gruppe => gruppe.menypunkter)
+        .filter(menypunkt => menypunkt.erOppgave).length;
     const antallUavklarteVilkår = behandling.personResultater
         .flatMap(personResultat => personResultat.vilkårResultater)
         .filter(vilkårResultat => vilkårResultat.resultat === Resultat.IKKE_VURDERT).length;
@@ -140,36 +38,34 @@ export function Oppgavemeny() {
     const synligeGrupper =
         visning === Visning.OPPGAVER
             ? grupper
-                  .map(gruppe => ({ ...gruppe, elementer: gruppe.elementer.filter(element => element.erOppgave) }))
-                  .filter(gruppe => gruppe.elementer.length > 0)
+                  .map(gruppe => ({
+                      ...gruppe,
+                      menypunkter: gruppe.menypunkter.filter(menypunkt => menypunkt.erOppgave),
+                  }))
+                  .filter(gruppe => gruppe.menypunkter.length > 0)
             : grupper;
 
-    function lagKort(element: Element) {
-        const className = classNames(Styles.kort, {
-            [Styles.oppgave]: element.erOppgave,
-            [Styles.aktiv]: element.anker === aktivtAnker,
-            [Styles.inaktiv]: !kanNavigere,
-        });
-        const innhold = (
-            <HStack gap="space-8" align="center" justify="space-between" wrap={false}>
-                <VStack gap="space-2">
-                    <BodyShort size="small" weight="semibold" className={Styles.tittel}>
-                        {element.tittel}
-                    </BodyShort>
-                    {visning === Visning.OPPGAVER && <Detail>{element.undertittel}</Detail>}
-                </VStack>
-                <ArrowRightIcon aria-hidden fontSize="1.25rem" className={Styles.pil} />
-            </HStack>
-        );
+    function lagKort(menypunkt: Menypunkt) {
         return (
-            <li key={element.nøkkel}>
-                {kanNavigere ? (
-                    <Link to={`${vilkårsvurderingPath}#${element.anker}`} className={className} draggable={false}>
-                        {innhold}
-                    </Link>
-                ) : (
-                    <span className={className}>{innhold}</span>
-                )}
+            <li key={menypunkt.nøkkel}>
+                <Vilkårsankerlenke
+                    anker={menypunkt.anker}
+                    className={classNames(Styles.kort, {
+                        [Styles.oppgave]: menypunkt.erOppgave,
+                        [Styles.aktiv]: menypunkt.anker === aktivtAnker,
+                    })}
+                    inaktivClassName={Styles.inaktiv}
+                >
+                    <HStack gap="space-8" align="center" justify="space-between" wrap={false}>
+                        <VStack gap="space-2">
+                            <BodyShort size="small" weight="semibold" className={Styles.tittel}>
+                                {menypunkt.tittel}
+                            </BodyShort>
+                            {visning === Visning.OPPGAVER && <Detail>{menypunkt.undertittel}</Detail>}
+                        </VStack>
+                        <ArrowRightIcon aria-hidden fontSize="1.25rem" className={Styles.pil} />
+                    </HStack>
+                </Vilkårsankerlenke>
             </li>
         );
     }
@@ -179,7 +75,7 @@ export function Oppgavemeny() {
             <Button
                 title={erÅpen ? 'Skjul venstremeny' : 'Vis venstremeny'}
                 aria-label={erÅpen ? 'Skjul venstremeny' : 'Vis venstremeny'}
-                className={Styles.knapp}
+                className={VenstremenyStyles.knapp}
                 variant="secondary"
                 size="small"
                 icon={erÅpen ? <ChevronLeftIcon aria-hidden /> : <ChevronRightIcon aria-hidden />}
@@ -207,16 +103,20 @@ export function Oppgavemeny() {
                             <Detail>{`${antallOppgaver} oppgaver · ${antallUavklarteVilkår} uavklarte vilkår`}</Detail>
                         )}
                         {synligeGrupper.length === 0 && (
-                            <Detail className={Styles.gruppeetikett}>Alle vilkår vurdert</Detail>
+                            <Detail uppercase textColor="subtle" className={Styles.gruppeetikett}>
+                                Alle vilkår vurdert
+                            </Detail>
                         )}
                         {synligeGrupper.map(gruppe => (
                             <VStack key={gruppe.nøkkel} gap="space-8">
-                                <Detail className={Styles.gruppeetikett}>{gruppe.etikett}</Detail>
-                                {gruppe.elementer.length === 0 ? (
+                                <Detail uppercase textColor="subtle" className={Styles.gruppeetikett}>
+                                    {gruppe.etikett}
+                                </Detail>
+                                {gruppe.erSkjermet ? (
                                     <Detail>Skjermet person</Detail>
                                 ) : (
                                     <VStack as="ul" gap="space-8" className={Styles.liste}>
-                                        {gruppe.elementer.map(lagKort)}
+                                        {gruppe.menypunkter.map(lagKort)}
                                     </VStack>
                                 )}
                             </VStack>

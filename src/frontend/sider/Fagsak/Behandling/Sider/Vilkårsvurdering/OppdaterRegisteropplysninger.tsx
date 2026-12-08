@@ -1,8 +1,8 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
-import { useErNyttOppsett } from '@hooks/useKonsept';
 import { useOppdaterRegisteropplysninger } from '@hooks/useOppdaterRegisteropplysninger';
+import { useOppsett } from '@hooks/useOppsett';
 import { ArrowsSquarepathIcon } from '@navikt/aksel-icons';
 import { BodyLong, Button, Detail, ErrorMessage, HStack, VStack } from '@navikt/ds-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -27,7 +27,7 @@ export function OppdaterRegisteropplysninger() {
     const queryClient = useQueryClient();
     const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
-    const erNyttOppsett = useErNyttOppsett();
+    const { erNyttOppsett } = useOppsett();
 
     const { vilkårsvurdering } = useVilkårsvurderingContext();
 

@@ -1,0 +1,12 @@
+/* Rammen er i Kortramme.module.css, som for vilkårskortene */
+.innhold {
+    padding-bottom: 0.9375rem;
+}
+
+.chevron {
+    padding: 0;
+}
+
+.skillelinje {
+    font-weight: var(--ax-font-weight-regular);
+}

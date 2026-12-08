@@ -19,31 +19,3 @@
 .dataCell {
     white-space: pre-line;
 }
-
-/* Kompakt (personkortet i konsept 2 og 3): etikett 24px, verdi 28px, og en skillelinje i et 28px høyt felt */
-.kompakt:not(:last-child)::after {
-    content: "";
-    display: block;
-    height: 1px;
-    margin-block: var(--ax-space-12) 0.9375rem;
-    background-color: var(--ax-border-neutral-subtleA);
-}
-
-.kompakt:first-child:not(:last-child)::after {
-    margin-top: var(--ax-space-16);
-}
-
-.kompaktGrid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--ax-space-12);
-    row-gap: var(--ax-space-4);
-}
-
-.kompaktIkon {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    width: 1.5rem;
-    height: 1.75rem;
-}

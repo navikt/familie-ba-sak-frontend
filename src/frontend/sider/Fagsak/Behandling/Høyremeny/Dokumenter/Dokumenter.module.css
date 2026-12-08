@@ -17,10 +17,6 @@
     border-bottom: none;
 }
 
-.dato {
-    color: var(--ax-text-neutral-subtle);
-}
-
 .tittel {
     margin-top: var(--ax-space-4);
     overflow-wrap: anywhere;
@@ -28,6 +24,4 @@
 
 .dokumenter {
     list-style: none;
-    margin: var(--ax-space-4) 0 0;
-    padding: 0;
 }

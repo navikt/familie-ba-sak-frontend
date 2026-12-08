@@ -1,0 +1,7 @@
+/* Står rett etter tittelen og branch-informasjonen, foran spaceren i header-en (se DeployetBranch.module.css) */
+.konseptvelger {
+    order: -1;
+    display: flex;
+    align-items: center;
+    padding-inline: var(--ax-space-8);
+}

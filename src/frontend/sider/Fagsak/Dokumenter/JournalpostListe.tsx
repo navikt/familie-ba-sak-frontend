@@ -1,7 +1,7 @@
 import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, MagnifyingGlassIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, Button, Heading, HStack, LocalAlert, Table, VStack } from '@navikt/ds-react';
 import { useHttp } from '@navikt/familie-http';
-import type { IJournalpost, Ressurs, Utsendingsinfo } from '@navikt/familie-typer';
+import type { Ressurs, Utsendingsinfo } from '@navikt/familie-typer';
 import {
     byggHenterRessurs,
     byggTomRessurs,
@@ -18,8 +18,8 @@ import styles from './JournalpostListe.module.css';
 import {
     formaterDatoRegistrertSendtMottatt,
     formaterFagsak,
-    hentDatoRegistrertSendt,
     hentSorterteJournalposter,
+    settRiktigDatoMottatForJournalpost,
 } from './journalpostUtils';
 import { UtsendingsinfoModal } from './UtsendingsinfoModal';
 
@@ -32,15 +32,6 @@ const hentIkonForJournalpostType = (journalposttype: Journalposttype) => {
         case Journalposttype.N:
             return <ArrowDownIcon title="Notat" fontSize={'1.3rem'} />;
     }
-};
-
-const settRiktigDatoMottatForJournalpost = (journalpost: IJournalpost): IJournalpost => {
-    return {
-        ...journalpost,
-        datoMottatt:
-            journalpost.datoMottatt ||
-            hentDatoRegistrertSendt(journalpost.relevanteDatoer, journalpost.journalposttype),
-    };
 };
 
 export function JournalpostListe() {

@@ -1,0 +1,14 @@
+/* Aksel trekker hvert innslag 8px opp; det første skal likevel starte i toppen av fanen */
+.prosess {
+    padding-top: var(--ax-space-8);
+}
+
+/* 5px mellom tidspunktet og teksten under; Process har ingen egne avstandsprops */
+.prosess :global(.aksel-process__timestamp) {
+    margin-bottom: 0.3125rem;
+}
+
+/* 134px fra innslag til innslag som i Figma, når innslaget har tittel, tidspunkt og én linje tekst */
+.prosess :global(.aksel-process__event:not(:last-child)) :global(.aksel-process__item) {
+    margin-bottom: 3.28125rem;
+}

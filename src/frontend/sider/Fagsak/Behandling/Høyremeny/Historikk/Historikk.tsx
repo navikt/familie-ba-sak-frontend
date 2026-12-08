@@ -1,9 +1,10 @@
-import { useErNyttOppsett } from '@hooks/useKonsept';
+import { useOppsett } from '@hooks/useOppsett';
 import { InformationSquareFillIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
-import { BodyShort, ErrorMessage, HStack, Loader, Process, VStack } from '@navikt/ds-react';
+import { BodyShort, ErrorMessage, HStack, Loader, VStack } from '@navikt/ds-react';
 import type { Historikkinnslag } from '../../../../../hooks/useHentHistorikkinnslag';
-import { BehandlerRolle, behandlerRoller } from '../../../../../typer/behandling';
 import Styles from './Historikk.module.css';
+import { Historikktidslinje } from './Historikktidslinje';
+import { lagRolle } from './rolle';
 
 interface Props {
     historikkinnslag?: Historikkinnslag[];
@@ -11,14 +12,8 @@ interface Props {
     feil?: Error | null;
 }
 
-function lagRolle(rolle: Historikkinnslag['rolle']) {
-    return rolle.toString() !== BehandlerRolle[BehandlerRolle.SYSTEM] && behandlerRoller[rolle]
-        ? `(${behandlerRoller[rolle].navn})`
-        : '';
-}
-
 export function Historikk({ historikkinnslag, laster, feil }: Props) {
-    const erNyttOppsett = useErNyttOppsett();
+    const { erNyttOppsett } = useOppsett();
 
     if (laster) {
         return (
@@ -48,16 +43,7 @@ export function Historikk({ historikkinnslag, laster, feil }: Props) {
     }
 
     if (erNyttOppsett) {
-        return (
-            <Process className={Styles.prosess}>
-                {historikkinnslag.map(innslag => (
-                    <Process.Event key={innslag.id} title={innslag.tittel} timestamp={innslag.dato}>
-                        {innslag.beskrivelse && <div>{innslag.beskrivelse}</div>}
-                        <div>{`${innslag.utførtAv} ${lagRolle(innslag.rolle)}`}</div>
-                    </Process.Event>
-                ))}
-            </Process>
-        );
+        return <Historikktidslinje historikkinnslag={historikkinnslag} />;
     }
 
     return (

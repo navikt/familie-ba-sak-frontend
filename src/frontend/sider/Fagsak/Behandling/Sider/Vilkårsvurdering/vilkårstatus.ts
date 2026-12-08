@@ -1,15 +1,12 @@
-import { dekodAnker } from '@hooks/useScrollTilAnker';
 import { PersonType } from '@typer/person';
 import {
     type IPersonResultat,
     type IRestVilkårResultat,
     type IVilkårConfig,
     Resultat,
+    resultatVisningsnavn,
     vilkårConfig,
 } from '@typer/vilkår';
-
-import { annenVurderingFeilmeldingId } from './GeneriskAnnenVurdering/AnnenVurderingTabell';
-import { vilkårFeilmeldingId } from './GeneriskVilkår/VilkårTabell';
 
 /** Samlet resultat for alle periodene til et vilkår (eller alle vilkårene til en person). */
 export enum Vilkårstatus {
@@ -20,23 +17,15 @@ export enum Vilkårstatus {
 }
 
 export const vilkårstatusVisningsnavn: Record<Vilkårstatus, string> = {
-    IKKE_VURDERT: 'Ikke vurdert',
-    OPPFYLT: 'Oppfylt',
-    DELVIS_OPPFYLT: 'Delvis oppfylt',
-    IKKE_OPPFYLT: 'Ikke oppfylt',
+    [Vilkårstatus.IKKE_VURDERT]: resultatVisningsnavn.IKKE_VURDERT,
+    [Vilkårstatus.OPPFYLT]: resultatVisningsnavn.OPPFYLT,
+    [Vilkårstatus.DELVIS_OPPFYLT]: 'Delvis oppfylt',
+    [Vilkårstatus.IKKE_OPPFYLT]: resultatVisningsnavn.IKKE_OPPFYLT,
 };
 
-export interface VilkårForPerson {
+interface VilkårForPerson {
     vilkårFraConfig: IVilkårConfig;
     vilkårResultater: IRestVilkårResultat[];
-}
-
-export function lagPersonHash(index: number, personResultat: IPersonResultat) {
-    return `${index}_${personResultat.person.fødselsdato}`;
-}
-
-export function lagVilkårHash(personHash: string, vilkårFraConfig: IVilkårConfig) {
-    return `${personHash}_${vilkårFraConfig.key}`;
 }
 
 export function finnVilkårForPerson(personResultat: IPersonResultat): VilkårForPerson[] {
@@ -47,7 +36,7 @@ export function finnVilkårForPerson(personResultat: IPersonResultat): VilkårFo
             vilkårResultater: personResultat.vilkårResultater.filter(vr => vr.vilkårType === vc.key),
         }))
         .filter(
-            // For barn ønsker vi alltid å vise alle vilkår slik at man evt kan legge til tom periode
+            // For barn viser vi alltid alle vilkår, så saksbehandler kan legge til en tom periode
             ({ vilkårResultater }) => vilkårResultater.length > 0 || personResultat.person.type !== PersonType.SØKER
         );
 }
@@ -69,10 +58,10 @@ export function utledVilkårstatus(vilkårResultater: IRestVilkårResultat[]): V
 }
 
 /**
- * Personen står som ikke vurdert til alle vilkårene er vurdert. Deretter vinner den mest alvorlige statusen; personen
- * er bare oppfylt når alle vilkårene er det.
+ * Samlet status for flere vilkår, f.eks. alle vilkårene til en person. Ikke vurdert til alle er vurdert; deretter vinner
+ * den mest alvorlige statusen, og samlet er det bare oppfylt når alle vilkårene er det.
  */
-export function utledPersonstatus(vilkårstatuser: Vilkårstatus[]): Vilkårstatus {
+export function samleVilkårstatuser(vilkårstatuser: Vilkårstatus[]): Vilkårstatus {
     if (vilkårstatuser.length === 0 || vilkårstatuser.some(status => status === Vilkårstatus.IKKE_VURDERT)) {
         return Vilkårstatus.IKKE_VURDERT;
     }
@@ -85,28 +74,7 @@ export function utledPersonstatus(vilkårstatuser: Vilkårstatus[]): Vilkårstat
     return Vilkårstatus.OPPFYLT;
 }
 
-export function erAutomatiskVurdert(vilkårResultater: IRestVilkårResultat[]) {
+/** Alle periodene i vilkåret er vurdert automatisk. */
+export function erAlleAutomatiskVurdert(vilkårResultater: IRestVilkårResultat[]) {
     return vilkårResultater.length > 0 && vilkårResultater.every(vr => vr.erAutomatiskVurdert);
-}
-
-/**
- * Finner hvilken person som skal vises i vilkårsvurderingen ut fra ankeret i URL-en.
- * Ankeret kan peke på personen, et av personens vilkår eller en feilmelding (fra ErrorSummary).
- * Faller tilbake til første person.
- */
-export function finnValgtPersonIndex(hash: string, vilkårsvurdering: IPersonResultat[]): number {
-    const anker = dekodAnker(hash.replace(/^#/, ''));
-    if (!anker) {
-        return 0;
-    }
-    const index = vilkårsvurdering.findIndex((personResultat, index) => {
-        const personHash = lagPersonHash(index, personResultat);
-        return (
-            anker === personHash ||
-            anker.startsWith(`${personHash}_`) ||
-            personResultat.vilkårResultater.some(vr => vilkårFeilmeldingId(vr) === anker) ||
-            personResultat.andreVurderinger.some(av => annenVurderingFeilmeldingId(av) === anker)
-        );
-    });
-    return Math.max(index, 0);
 }

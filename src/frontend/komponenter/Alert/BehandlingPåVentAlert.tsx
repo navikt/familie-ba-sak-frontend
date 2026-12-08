@@ -1,21 +1,13 @@
 import { useBehandling } from '@hooks/useBehandling';
-import { Konsept, useKonsept } from '@hooks/useKonsept';
 import { InformationSquareIcon } from '@navikt/aksel-icons';
 import { InfoCard } from '@navikt/ds-react';
 import { SettPåVentÅrsak, settPåVentÅrsaker } from '@typer/behandling';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
 
-interface Props {
-    /** Konsept 3 viser varselet øverst i behandlingen, ikke på hvert steg */
-    plassering?: 'steg' | 'topp';
-}
-
-export function BehandlingPåVentAlert({ plassering = 'steg' }: Props) {
+export function BehandlingPåVentAlert() {
     const behandling = useBehandling();
-    const konsept = useKonsept();
 
-    const erRiktigPlassering = (konsept === Konsept.KONSEPT_3) === (plassering === 'topp');
-    if (!behandling.aktivSettPåVent || !erRiktigPlassering) {
+    if (!behandling.aktivSettPåVent) {
         return null;
     }
 

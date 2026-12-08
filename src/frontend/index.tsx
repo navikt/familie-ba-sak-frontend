@@ -1,3 +1,4 @@
+import { KonseptProvider, lagreKonseptFraUrl } from '@context/KonseptContext';
 import { setDefaultOptions } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { StrictMode } from 'react';
@@ -21,10 +22,14 @@ if (erLokal()) {
     })();
 }
 
+lagreKonseptFraUrl(window.location.search);
+
 const container = document.getElementById('app');
 const root = createRoot(container!);
 root.render(
     <StrictMode>
-        <App />
+        <KonseptProvider>
+            <App />
+        </KonseptProvider>
     </StrictMode>
 );

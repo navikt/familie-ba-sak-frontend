@@ -1,5 +1,5 @@
 import { useBehandlingId } from '@hooks/useBehandlingId';
-import { Konsept, useKonsept } from '@hooks/useKonsept';
+import { useOppsett } from '@hooks/useOppsett';
 import VilkårResultatIkon from '@ikoner/VilkårResultatIkon';
 import { ClockDashedIcon, CogIcon, CogRotationIcon, PersonIcon } from '@navikt/aksel-icons';
 import { BodyShort, HStack, Table, Tooltip } from '@navikt/ds-react';
@@ -11,6 +11,7 @@ import { alleRegelverk } from '@utils/vilkår';
 import { FormProvider, useWatch } from 'react-hook-form';
 import { useVilkårResultatSkjema, VilkårResultatFelt } from './useVilkårResultatSkjema';
 import { vilkårFeilmeldingId } from './VilkårTabell';
+import NyttOppsettStyles from './VilkårTabellNyttOppsett.module.css';
 import Styles from './VilkårTabellRad.module.css';
 import { VilkårTabellRadEndre } from './VilkårTabellRadEndre';
 
@@ -23,7 +24,7 @@ interface Props {
 
 export function VilkårTabellRad({ person, vilkårFraConfig, vilkårResultat, settFokusPåKnapp }: Props) {
     const behandlingId = useBehandlingId();
-    const konsept = useKonsept();
+    const { erNyttOppsett, vurdertAvIkon } = useOppsett();
 
     const { erRadEkspandert, toggleRad } = useEkspanderbarVilkårResultatRad(vilkårResultat.id);
 
@@ -39,7 +40,8 @@ export function VilkårTabellRad({ person, vilkårFraConfig, vilkårResultat, se
     const vurderesEtter = useWatch({ control, name: VilkårResultatFelt.VURDERES_ETTER });
 
     const periodeErTom = !vilkårResultat.periodeFom && !vilkårResultat.periodeTom;
-    const ikonavstand = konsept === Konsept.DAGENS ? 'space-6' : 'space-8';
+    const ikonavstand = erNyttOppsett ? 'space-8' : 'space-6';
+    const beskrivelseKlasse = erNyttOppsett ? NyttOppsettStyles.beskrivelseToLinjer : Styles.beskrivelse;
 
     const toggleForm = (visAlert: boolean) => {
         const harUlagredeEndringer = erRadEkspandert && visAlert && isDirty;
@@ -73,7 +75,8 @@ export function VilkårTabellRad({ person, vilkårFraConfig, vilkårResultat, se
         >
             <Table.DataCell className={Styles.celle}>
                 <HStack justify={'start'} align={'center'} gap={ikonavstand} wrap={false}>
-                    {(konsept === Konsept.DAGENS || vilkårResultat.resultat !== Resultat.IKKE_VURDERT) && (
+                    {/* Konsept 2 og 3 viser ikke ikonet for «Ikke vurdert», som i Figma */}
+                    {(!erNyttOppsett || vilkårResultat.resultat !== Resultat.IKKE_VURDERT) && (
                         <VilkårResultatIkon
                             resultat={vilkårResultat.resultat}
                             resultatBegrunnelse={vilkårResultat.resultatBegrunnelse}
@@ -98,11 +101,7 @@ export function VilkårTabellRad({ person, vilkårFraConfig, vilkårResultat, se
             <Table.DataCell className={Styles.celle}>
                 {vilkårResultat.begrunnelse && (
                     <Tooltip content={vilkårResultat.begrunnelse} className={Styles.tooltip}>
-                        <BodyShort
-                            className={konsept === Konsept.DAGENS ? Styles.beskrivelse : Styles.beskrivelseToLinjer}
-                        >
-                            {vilkårResultat.begrunnelse}
-                        </BodyShort>
+                        <BodyShort className={beskrivelseKlasse}>{vilkårResultat.begrunnelse}</BodyShort>
                     </Tooltip>
                 )}
             </Table.DataCell>
@@ -123,8 +122,8 @@ export function VilkårTabellRad({ person, vilkårFraConfig, vilkårResultat, se
             </Table.DataCell>
             <Table.DataCell className={Styles.celle}>
                 <HStack justify={'start'} align={'center'} gap={ikonavstand} wrap={false}>
-                    {konsept === Konsept.KONSEPT_2 ? (
-                        // Konsept 2: klokkeikon som i Figma, bare når perioden er vurdert
+                    {vurdertAvIkon === 'klokke' ? (
+                        // Klokkeikon som i Figma, bare når perioden er vurdert
                         vilkårResultat.erVurdert && (
                             <ClockDashedIcon
                                 title={

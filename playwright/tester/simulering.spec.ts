@@ -367,11 +367,9 @@ test.describe('Simulering', () => {
         await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`);
         const nesteKnapp = page.getByRole('button', { name: 'Neste steg' });
         await expect(nesteKnapp).toBeEnabled();
-        // Prosessmenyen slår av lenker til steg behandlingen ikke har kommet til.
-        const vedtakslenke = page
-            .getByRole('navigation', { name: 'Behandlingssteg' })
-            .getByRole('link', { name: /Vedtak$/ });
-        await expect(vedtakslenke).toHaveAttribute('aria-disabled', 'false');
+        // Venstremenyen slår av lenker til steg behandlingen ikke har kommet til.
+        const vedtakslenke = page.getByRole('link', { name: /^\d+\. Vedtak$/ });
+        await expect(vedtakslenke).toHaveCSS('pointer-events', 'auto');
 
         const patchRequest = page.waitForRequest(
             erTilbakekrevingsvedtakMotregningKall('PATCH', behandling.behandlingId)
@@ -382,7 +380,7 @@ test.describe('Simulering', () => {
         expect((await patchRequest).postDataJSON()).toEqual({ heleBeløpetSkalKrevesTilbake: false });
         await expect(heleBeløpet).not.toBeChecked();
         await expect(nesteKnapp).toBeDisabled();
-        await expect(vedtakslenke).toHaveAttribute('aria-disabled', 'true');
+        await expect(vedtakslenke).toHaveCSS('pointer-events', 'none');
     });
 
     test('skal vise varselet om avregning igjen når bruk av motregning angres', async ({ page, apiMock }) => {

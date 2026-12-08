@@ -1,31 +1,24 @@
-import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
-import { useOpprettVilkårResultat } from '@hooks/useOpprettVilkårResultat';
 import { Skjermstørrelse, useSkjermstørrelse } from '@hooks/useSkjermstørrelse';
 import { PersonInformasjon } from '@komponenter/PersonInformasjon/PersonInformasjon';
-import { ChevronDownIcon, ChevronUpIcon, PlusCircleIcon, ShieldLockFillIcon } from '@navikt/aksel-icons';
-import { BodyShort, Box, Button, ErrorMessage, Heading, HStack, List, LocalAlert, Stack } from '@navikt/ds-react';
+import { ChevronDownIcon, ChevronUpIcon, PlusCircleIcon } from '@navikt/aksel-icons';
+import { Box, Button, ErrorMessage, HStack, LocalAlert, Stack } from '@navikt/ds-react';
 import { useEkspanderbareVilkårsvurderingPaneler } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårsvurderingPanelerContext';
 import { KopierVilkårFraSøkerTilBarna } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/Skjema/KopierVilkårFraSøkerTilBarna';
-import { useQueryClient } from '@tanstack/react-query';
-import {
-    BehandlingSteg,
-    erRiktigBehandlingForKopieringAvVilkårFraSøkerTilBarna,
-    kanLeggeTilUtvidetVilkår,
-} from '@typer/behandling';
 import { PersonType } from '@typer/person';
-import { annenVurderingConfig, VilkårType, vilkårConfig } from '@typer/vilkår';
 import { Activity } from 'react';
-import { GeneriskAnnenVurdering } from '../GeneriskAnnenVurdering/GeneriskAnnenVurdering';
-import { GeneriskVilkår } from '../GeneriskVilkår/GeneriskVilkår';
 import Registeropplysninger from '../Registeropplysninger/Registeropplysninger';
-import { utledVilkårSomMåKontrolleresPerPerson } from '../utils';
 import { useVilkårsvurderingContext } from '../VilkårsvurderingContext';
+import { lagPersonHash } from '../vilkårsanker';
+import { PersonensVilkår } from './PersonensVilkår';
+import { utledPersonhandlinger } from './personhandlinger';
+import { SkjermetPerson } from './SkjermetPerson';
+import { useLeggTilUtvidetVilkår } from './useLeggTilUtvidetVilkår';
+import { VilkårSomMåKontrolleresVarsel } from './VilkårSomMåKontrolleresVarsel';
 import styles from './VilkårsvurderingSkjema.module.css';
 
 export function VilkårsvurderingSkjemaNormal() {
-    const queryClient = useQueryClient();
     const skjermstørrelse = useSkjermstørrelse();
     const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
@@ -36,90 +29,28 @@ export function VilkårsvurderingSkjemaNormal() {
     const erStorSkjerm = skjermstørrelse > Skjermstørrelse['2XL'];
 
     const {
-        mutate: opprettVilkårResultat,
-        isPending: opprettVilkårResultatIsPending,
-        error: opprettVilkårResultatError,
-    } = useOpprettVilkårResultat({
-        onSuccess: oppdatertBehandling => {
-            queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-        },
-    });
-
-    const leggTilVilkårUtvidet = (personIdent: string) =>
-        opprettVilkårResultat({
-            behandlingId: behandling.behandlingId,
-            personIdent,
-            vilkårType: VilkårType.UTVIDET_BARNETRYGD,
-        });
-
-    const vilkårSomMåKontrolleresPerPerson = Object.entries(
-        utledVilkårSomMåKontrolleresPerPerson(behandling, vilkårsvurdering)
-    );
-
-    const skalViseVarselboksForVilkårSomMåKontrolleres =
-        vilkårSomMåKontrolleresPerPerson.length > 0 &&
-        (behandling.steg === BehandlingSteg.VILKÅRSVURDERING || behandling.steg === BehandlingSteg.BESLUTTE_VEDTAK);
+        leggTilUtvidetVilkår,
+        isPending: leggTilUtvidetVilkårIsPending,
+        error: leggTilUtvidetVilkårError,
+    } = useLeggTilUtvidetVilkår();
 
     return (
         <>
-            {skalViseVarselboksForVilkårSomMåKontrolleres && (
-                <LocalAlert status="warning">
-                    <LocalAlert.Header>
-                        <LocalAlert.Title>
-                            {behandling.steg === BehandlingSteg.BESLUTTE_VEDTAK
-                                ? 'Automatisk utfylte vilkår som saksbehandler 1 ikke har gjort endringer på:'
-                                : 'Vær oppmerksom:'}
-                        </LocalAlert.Title>
-                    </LocalAlert.Header>
-                    <LocalAlert.Content>
-                        <List as="ul">
-                            {vilkårSomMåKontrolleresPerPerson.map(([navn, avvik]) => (
-                                <List.Item key={navn}>
-                                    {navn}
-                                    <List as="ul" size="small">
-                                        {avvik.map(avvik => (
-                                            <List.Item key={avvik}>
-                                                <BodyShort size="small">{avvik}</BodyShort>
-                                            </List.Item>
-                                        ))}
-                                    </List>
-                                </List.Item>
-                            ))}
-                        </List>
-                    </LocalAlert.Content>
-                </LocalAlert>
-            )}
+            <VilkårSomMåKontrolleresVarsel />
             {vilkårsvurdering.map((personResultat, index) => {
-                const skrollHash = `${index}_${personResultat.person.fødselsdato}`;
+                const skrollHash = lagPersonHash(index, personResultat.person.fødselsdato);
                 const ident = personResultat.personIdent;
                 const erSøker = personResultat.person.type === PersonType.SØKER;
-                const andreVurderinger = personResultat.andreVurderinger;
                 const personSkalSkjermesForBruker = personResultat.person.skjermesForBruker;
-                const harUtvidet = personResultat.vilkårResultater.some(
-                    vilkårResultat => vilkårResultat.vilkårType === VilkårType.UTVIDET_BARNETRYGD
-                );
-
-                const skalKunneLeggeTilUtvidetBarnetrygdVilkår =
-                    !erLesevisning && erSøker && !harUtvidet && kanLeggeTilUtvidetVilkår(behandling);
-
-                const skalViseKopierVilkårFraSøkerTilBarna =
-                    !erLesevisning && erSøker && erRiktigBehandlingForKopieringAvVilkårFraSøkerTilBarna(behandling);
+                const { skalKunneLeggeTilUtvidetBarnetrygdVilkår, skalViseKopierVilkårFraSøkerTilBarna } =
+                    utledPersonhandlinger(personResultat, behandling, erLesevisning);
 
                 const erEkspandert = erPanelEkspandert(ident);
 
                 return (
                     <div key={personResultat.person.personIdent} id={skrollHash}>
                         {personSkalSkjermesForBruker ? (
-                            <HStack gap="space-24" wrap={false} align="center">
-                                <ShieldLockFillIcon
-                                    fontSize="2.5rem"
-                                    color="var(--ax-warning-500)"
-                                    style={{ margin: '-0.25rem' }}
-                                />{' '}
-                                <Heading level="2" size="medium">
-                                    {personResultat.person.navn}
-                                </Heading>
-                            </HStack>
+                            <SkjermetPerson navn={personResultat.person.navn} />
                         ) : (
                             <>
                                 <Stack
@@ -135,8 +66,8 @@ export function VilkårsvurderingSkjemaNormal() {
                                             <Button
                                                 variant={'tertiary'}
                                                 size={erStorSkjerm ? 'medium' : 'small'}
-                                                onClick={() => leggTilVilkårUtvidet(ident)}
-                                                loading={opprettVilkårResultatIsPending}
+                                                onClick={() => leggTilUtvidetVilkår(ident)}
+                                                loading={leggTilUtvidetVilkårIsPending}
                                                 icon={<PlusCircleIcon title="Legg til vilkår utvidet barnetrygd" />}
                                             >
                                                 Legg til vilkår utvidet barnetrygd
@@ -159,8 +90,8 @@ export function VilkårsvurderingSkjemaNormal() {
                                         </Button>
                                     </HStack>
                                 </Stack>
-                                {erSøker && opprettVilkårResultatError && (
-                                    <ErrorMessage>{opprettVilkårResultatError.message}</ErrorMessage>
+                                {erSøker && leggTilUtvidetVilkårError && (
+                                    <ErrorMessage>{leggTilUtvidetVilkårError.message}</ErrorMessage>
                                 )}
                                 <Activity mode={erEkspandert ? 'visible' : 'hidden'}>
                                     <Box paddingInline={erStorSkjerm ? 'space-56 space-0' : 'space-0'}>
@@ -178,45 +109,7 @@ export function VilkårsvurderingSkjemaNormal() {
                                                 </LocalAlert.Header>
                                             </LocalAlert>
                                         )}
-                                        {Object.values(vilkårConfig)
-                                            .filter(vc => vc.parterDetteGjelderFor.includes(personResultat.person.type))
-                                            .map(vc => {
-                                                const vilkårResultater = personResultat.vilkårResultater.filter(
-                                                    vilkårResultat => vilkårResultat.vilkårType === vc.key
-                                                );
-
-                                                if (
-                                                    vilkårResultater.length === 0 &&
-                                                    personResultat.person.type === PersonType.SØKER
-                                                )
-                                                    return undefined;
-                                                // For barn ønsker vi alltid å rendre alle vilkår slik at man evt kan legge til tom periode
-                                                else
-                                                    return (
-                                                        <GeneriskVilkår
-                                                            key={vc.key}
-                                                            generiskVilkårKey={`${index}_${personResultat.person.fødselsdato}_${vc.key}`}
-                                                            person={personResultat.person}
-                                                            vilkårResultater={vilkårResultater}
-                                                            vilkårFraConfig={vc}
-                                                        />
-                                                    );
-                                            })}
-                                        {andreVurderinger.length > 0 &&
-                                            Object.values(annenVurderingConfig)
-                                                .filter(annenVurderingConfig =>
-                                                    annenVurderingConfig.parterDetteGjelderFor.includes(
-                                                        personResultat.person.type
-                                                    )
-                                                )
-                                                .map(annenVurderingConfig => (
-                                                    <GeneriskAnnenVurdering
-                                                        key={annenVurderingConfig.key}
-                                                        person={personResultat.person}
-                                                        andreVurderinger={personResultat.andreVurderinger}
-                                                        annenVurderingConfig={annenVurderingConfig}
-                                                    />
-                                                ))}
+                                        <PersonensVilkår personResultat={personResultat} personHash={skrollHash} />
                                         {skalViseKopierVilkårFraSøkerTilBarna && <KopierVilkårFraSøkerTilBarna />}
                                     </Box>
                                 </Activity>

@@ -45,25 +45,21 @@ test.describe('Vilkårsvurdering', () => {
         await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
 
         await expect(page.getByRole('heading', { name: 'Vilkårsvurdering', level: 1 })).toBeVisible();
-        // Søker vises først, de andre personene velges i personmenyen til venstre
-        await expect(page.getByRole('region', { name: SØKER_NAVN })).toBeVisible();
-        await expect(page.getByRole('region', { name: BARN_NAVN })).toBeHidden();
-        await expect(page.getByRole('heading', { name: 'Bosatt i riket' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Lovlig opphold' })).toBeVisible();
-        await expect(page.getByRole('cell', { name: 'Oppfylt' })).toHaveCount(2);
+        await expect(page.getByRole('heading', { name: new RegExp(`^${SØKER_NAVN}`) })).toBeVisible();
+        await expect(page.getByRole('heading', { name: new RegExp(`^${BARN_NAVN}`) })).toBeVisible();
 
-        await page
-            .getByRole('navigation', { name: 'Personer i behandlingen' })
-            .getByRole('link', { name: /Barn \(\d+ år\)/ })
-            .click();
+        // Personer der alle vilkår er vurdert vises lukket. Knappen bytter navn når den trykkes, så .first() treffer
+        // neste person hver gang.
+        const visVilkårsvurdering = page.getByRole('button', { name: 'Vis vilkårsvurdering' });
+        await expect(visVilkårsvurdering).toHaveCount(2);
+        await visVilkårsvurdering.first().click();
+        await visVilkårsvurdering.first().click();
 
-        await expect(page.getByRole('region', { name: BARN_NAVN })).toBeVisible();
-        await expect(page.getByRole('region', { name: SØKER_NAVN })).toBeHidden();
-        await expect(page.getByRole('heading', { name: 'Bosatt i riket' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Lovlig opphold' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Bosatt i riket' })).toHaveCount(2);
+        await expect(page.getByRole('heading', { name: 'Lovlig opphold' })).toHaveCount(2);
         await expect(page.getByRole('heading', { name: 'Under 18 år' })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Bor fast hos søker' })).toBeVisible();
-        await expect(page.getByRole('cell', { name: 'Oppfylt' })).toHaveCount(5);
+        await expect(page.getByRole('cell', { name: 'Oppfylt' })).toHaveCount(7);
         await expect(page.getByText(/Saken ble migrert fra Infotrygd/)).toBeHidden();
     });
 
@@ -103,7 +99,7 @@ test.describe('Vilkårsvurdering', () => {
         });
         await expect(varsel).toBeVisible();
         await expect(varsel).toContainText('Klarte ikke å hente migreringsdatoen.');
-        await expect(page.getByRole('region', { name: SØKER_NAVN })).toBeVisible();
+        await expect(page.getByRole('heading', { name: new RegExp(`^${SØKER_NAVN}`) })).toBeVisible();
     });
 
     test('skal ikke gå videre før alle vilkår er vurdert', async ({ page, apiMock }) => {
@@ -166,8 +162,7 @@ test.describe('Vilkårsvurdering', () => {
         const behandlingsmock = lagBehandlingsmock(behandling, { fagsak });
         apiMock.use(...behandlingsmock.handlers);
 
-        // Bare dagens løsning viser personer der alt er vurdert som lukket. I konsept 2 og 3 er den valgte personen alltid åpen.
-        await page.goto(`/fagsak/${fagsak.id}/${behandling.behandlingId}/vilkaarsvurdering?konsept=dagens`);
+        await page.goto(`/fagsak/${fagsak.id}/${behandling.behandlingId}/vilkaarsvurdering`);
         await expect(page.getByRole('button', { name: 'Vis vilkårsvurdering' })).toHaveCount(2);
         await page.getByRole('button', { name: 'Neste steg' }).click();
 
@@ -231,7 +226,5 @@ test.describe('Vilkårsvurdering', () => {
             new RegExp(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse$`)
         );
         await expect(page.getByRole('heading', { name: 'Behandlingsresultat' })).toBeVisible();
-        // Personmenyen hører til vilkårsvurderingen og vises ikke på de andre stegene
-        await expect(page.getByRole('navigation', { name: 'Personer i behandlingen' })).toBeHidden();
     });
 });

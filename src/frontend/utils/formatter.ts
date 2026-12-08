@@ -1,5 +1,5 @@
 import { YtelseType } from '@typer/beregning';
-import { type IGrunnlagPerson, type IPersonInfo, PersonType, sorterPersoner } from '@typer/person';
+import { type IGrunnlagPerson, type IPersonInfo, PersonType, personTypeMap, sorterPersoner } from '@typer/person';
 import type { IBarnMedOpplysninger } from '@typer/søknad';
 import type { IUtbetalingsperiodeDetalj } from '@typer/vedtaksperiode';
 import { dagensDato, isoStringTilDate } from '@utils/dato';
@@ -60,6 +60,9 @@ export const formaterNavnAlderOgIdent = (person: {
 }): string => {
     return `${person.navn} (${hentAlder(person.fødselsdato)} år) ${formaterIdent(person.personIdent)}`;
 };
+
+export const formaterPersontypeOgAlder = (person: { type: PersonType; fødselsdato: string }): string =>
+    `${personTypeMap[person.type]} (${hentAlder(person.fødselsdato)} år)`;
 
 export const lagPersonLabel = (ident: string, personer: IGrunnlagPerson[]): string => {
     const person = personer.find(p => p.personIdent === ident);

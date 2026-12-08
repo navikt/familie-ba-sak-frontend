@@ -1,0 +1,16 @@
+/* Etikett 24px, verdi 28px, og en skillelinje i et 28px høyt felt */
+.opplysning:not(:last-child)::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-block: var(--ax-space-12) 0.9375rem;
+    background-color: var(--ax-border-neutral-subtleA);
+}
+
+.opplysning:first-child:not(:last-child)::after {
+    margin-top: var(--ax-space-16);
+}
+
+.verdi {
+    white-space: pre-line;
+}

@@ -1,13 +1,10 @@
 import { hentJournalposterForBruker } from '@api/hentJournalposterForBruker';
+import { queryKeys } from '@hooks/keys/queryKeys';
 import { useQuery } from '@tanstack/react-query';
-
-export const HentJournalposterForBrukerQueryKeyFactory = {
-    journalposterForBruker: (ident: string) => ['journalposterForBruker', ident],
-};
 
 export function useHentJournalposterForBruker(ident: string) {
     return useQuery({
-        queryKey: HentJournalposterForBrukerQueryKeyFactory.journalposterForBruker(ident),
+        queryKey: queryKeys.journalposter(ident),
         queryFn: () => hentJournalposterForBruker(ident),
     });
 }

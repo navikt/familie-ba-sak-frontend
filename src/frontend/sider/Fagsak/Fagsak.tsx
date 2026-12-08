@@ -2,14 +2,14 @@ import { useFagsakIdParam } from '@hooks/useFagsakIdParam';
 import { useHentDistribusjonskanal } from '@hooks/useHentDistribusjonskanal';
 import { useHentFagsak } from '@hooks/useHentFagsak';
 import { useHentPerson } from '@hooks/useHentPerson';
-import { useErNyttOppsett } from '@hooks/useKonsept';
 import { useScrollTilAnker } from '@hooks/useScrollTilAnker';
 import { useSyncModiaContext } from '@hooks/useSyncModiaContext';
 import { NotFound } from '@komponenter/Error/NotFound';
 import { Personlinje } from '@komponenter/Personlinje/Personlinje';
 import { Box, GlobalAlert, HStack, Loader } from '@navikt/ds-react';
+import { useSkalBehandlingenTegnePersonlinjen } from '@sider/Fagsak/Behandling/BehandlingOppsett';
 import { FagsakType } from '@typer/fagsak';
-import { Outlet, useMatch } from 'react-router';
+import { Outlet } from 'react-router';
 import { BrevmottakereFagsakProvider } from './BrevmottakereFagsakContext';
 import { BrukerProvider } from './BrukerContext';
 import { DistribusjonskanalProvider } from './DistribusjonskanalProvider';
@@ -31,10 +31,7 @@ export function Fagsak() {
         error: distribusjonskanalError,
     } = useHentDistribusjonskanal(bruker?.personIdent);
 
-    // I konsept 2 og 3 ligger personlinjen inne i behandlingen, sammen med behandlingens handlinger
-    const erNyttOppsett = useErNyttOppsett();
-    const behandlingMatch = useMatch('/fagsak/:fagsakId/:behandlingId/*');
-    const erPåBehandling = !Number.isNaN(Number(behandlingMatch?.params.behandlingId));
+    const skalBehandlingenTegnePersonlinjen = useSkalBehandlingenTegnePersonlinjen();
 
     useScrollTilAnker();
     useSyncModiaContext(bruker);
@@ -106,7 +103,7 @@ export function Fagsak() {
                 <BrukerProvider key={bruker.personIdent} bruker={bruker}>
                     <DistribusjonskanalProvider context={distribusjonskanalContext}>
                         <BrevmottakereFagsakProvider>
-                            {!(erNyttOppsett && erPåBehandling) && <Personlinje bruker={bruker} fagsak={fagsak} />}
+                            {!skalBehandlingenTegnePersonlinjen && <Personlinje bruker={bruker} fagsak={fagsak} />}
                             <Outlet />
                         </BrevmottakereFagsakProvider>
                     </DistribusjonskanalProvider>

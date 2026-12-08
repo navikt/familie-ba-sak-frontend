@@ -1,10 +1,11 @@
-import { useErNyttOppsett } from '@hooks/useKonsept';
+import { useOppsett } from '@hooks/useOppsett';
 import { VStack } from '@navikt/ds-react';
 import { Resultat } from '@typer/vilkår';
 import classNames from 'classnames';
 import type { PropsWithChildren } from 'react';
 
 import styles from './SkjemaRamme.module.css';
+import nyttOppsettStyles from './SkjemaRammeNyttOppsett.module.css';
 
 interface Props extends PropsWithChildren {
     lesevisning: boolean;
@@ -12,12 +13,12 @@ interface Props extends PropsWithChildren {
 }
 
 export function SkjemaRamme({ lesevisning, resultat, children }: Props) {
-    const erNyttOppsett = useErNyttOppsett();
+    const { erNyttOppsett } = useOppsett();
 
     if (erNyttOppsett) {
-        // Konsept 2 og 3: skjemaet ligger flatt i vilkårskortet, uten innrykk og farget kantlinje
+        // Konsept 2 og 3: skjemaet ligger flatt i vilkårskortet, uten innrykk og uten farget kantlinje
         return (
-            <VStack gap={'space-32'} className={styles.flat}>
+            <VStack gap={'space-32'} maxWidth="28.75rem" className={nyttOppsettStyles.flat}>
                 {children}
             </VStack>
         );

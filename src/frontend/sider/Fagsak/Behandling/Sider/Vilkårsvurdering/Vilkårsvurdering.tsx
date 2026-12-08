@@ -4,8 +4,8 @@ import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
 import { useFeatureToggles } from '@hooks/useFeatureToggles';
 import { useHentMigreringsdato } from '@hooks/useHentMigreringsdato';
-import { useErNyttOppsett } from '@hooks/useKonsept';
 import { useOppdaterVilkårsvurdering } from '@hooks/useOppdaterVilkårsvurdering';
+import { useOppsett } from '@hooks/useOppsett';
 import { InformationSquareIcon } from '@navikt/aksel-icons';
 import {
     BodyShort,
@@ -50,7 +50,7 @@ export function Vilkårsvurdering() {
     const fagsak = useFagsak();
     const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
-    const erNyttOppsett = useErNyttOppsett();
+    const { erNyttOppsett } = useOppsett();
 
     const { erVilkårsvurderingenGyldig, vilkårMedFeil, andreVurderingerMedFeil, vilkårsvurdering } =
         useVilkårsvurderingContext();

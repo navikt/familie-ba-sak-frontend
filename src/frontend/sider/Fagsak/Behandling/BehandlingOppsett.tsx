@@ -1,15 +1,14 @@
 import { useBehandling } from '@hooks/useBehandling';
+import { useBehandlingIdParam } from '@hooks/useBehandlingIdParam';
 import { useBruker } from '@hooks/useBruker';
 import { useFagsak } from '@hooks/useFagsak';
-import { erNyttOppsett, Konsept, useKonsept } from '@hooks/useKonsept';
+import { useOppsett } from '@hooks/useOppsett';
 import { BehandlingPåVentAlert } from '@komponenter/Alert/BehandlingPåVentAlert';
 import { Personlinje } from '@komponenter/Personlinje/Personlinje';
 import { Behandlingshandlinger } from '@komponenter/Saklinje/Behandlingshandlinger';
-import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { Box, HStack, VStack } from '@navikt/ds-react';
-import classNames from 'classnames';
-import { ViewTransition } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { type PropsWithChildren, type ReactNode, ViewTransition } from 'react';
+import { Outlet, useMatch } from 'react-router';
 
 import Styles from './Behandling.module.css';
 import { Høyremeny } from './Høyremeny/Høyremeny';
@@ -19,51 +18,39 @@ import { Oppgavemeny } from './Oppgavemeny/Oppgavemeny';
 import { Personmeny } from './Personmeny/Personmeny';
 import { sider } from './Sider/sider';
 import { Stegvelger } from './Stegvelger/Stegvelger';
-import {
-    HØYRE_KOLONNE,
-    HØYREMENY_TRANSITION,
-    MENY_TRANSITION,
-    MIDTRE_KOLONNE,
-    VENSTRE_KOLONNE,
-    VENSTREMENY_TRANSITION,
-} from './transitions';
+import { HØYRE_KOLONNE, HØYREMENY_TRANSITION, MIDTRE_KOLONNE } from './transitions';
 import { UgyldigSideAdvarsel } from './UgyldigSideAdvarsel';
-import { Venstremeny } from './Venstremeny/Venstremeny';
 
-function Høyrekolonne() {
-    return (
-        <ViewTransition name={HØYRE_KOLONNE} default={HØYREMENY_TRANSITION}>
-            <Box className={Styles.høyreKolonne}>
-                <TotrinnskontrollModalContextProvider>
-                    <TabContextProvider>
-                        <Høyremeny />
-                    </TabContextProvider>
-                </TotrinnskontrollModalContextProvider>
-            </Box>
-        </ViewTransition>
-    );
+/**
+ * Om behandlingen tegner personlinjen selv (konsept 2 og 3, med en behandling i URL-en). Da gjør ikke Fagsak det.
+ * Personlinjen tegnes da av BehandlingNyttOppsett (med behandlingens handlinger), eller av medPersonlinje mens
+ * behandlingen lastes eller har feilet (uten handlinger).
+ */
+export function useSkalBehandlingenTegnePersonlinjen() {
+    const { erNyttOppsett } = useOppsett();
+    const erPåBehandling = useBehandlingIdParam() !== undefined;
+    return erNyttOppsett && erPåBehandling;
 }
 
-/** Dagens løsning: stegene i venstremenyen og behandlingslinjen under personlinjen. */
-function DagensOppsett() {
+function PersonlinjeUtenHandlinger() {
+    const fagsak = useFagsak();
+    const bruker = useBruker();
+    const skalBehandlingenTegnePersonlinjen = useSkalBehandlingenTegnePersonlinjen();
+
+    if (!skalBehandlingenTegnePersonlinjen) {
+        return null;
+    }
+
+    return <Personlinje bruker={bruker} fagsak={fagsak} />;
+}
+
+/** Innholdet mens behandlingen lastes eller har feilet, med personlinjen over i konsept 2 og 3. */
+export function medPersonlinje(innhold: ReactNode) {
     return (
-        <VStack className={Styles.skrollbarStack}>
-            <Behandlingslinje />
-            <UgyldigSideAdvarsel />
-            <HStack className={Styles.skrollbarStack}>
-                <ViewTransition name={VENSTRE_KOLONNE} default={VENSTREMENY_TRANSITION}>
-                    <Box className={Styles.venstreKolonne}>
-                        <Venstremeny />
-                    </Box>
-                </ViewTransition>
-                <ViewTransition name={MIDTRE_KOLONNE} default={MENY_TRANSITION}>
-                    <Box className={Styles.midtreKolonne}>
-                        <Outlet />
-                    </Box>
-                </ViewTransition>
-                <Høyrekolonne />
-            </HStack>
-        </VStack>
+        <>
+            <PersonlinjeUtenHandlinger />
+            {innhold}
+        </>
     );
 }
 
@@ -71,30 +58,31 @@ function DagensOppsett() {
  * Konsept 2 og 3: personlinjen med behandlingens handlinger og stegene øverst. Venstremenyen viser personer
  * (konsept 2) eller oppgaver (konsept 3), og vises bare på vilkårsvurderingen.
  */
-function NyttOppsett({ konsept }: { konsept: Konsept }) {
+function BehandlingNyttOppsett() {
     const behandling = useBehandling();
     const fagsak = useFagsak();
     const bruker = useBruker();
-    const { pathname } = useLocation();
+    const { venstremeny, påVentVarsel } = useOppsett();
 
-    const erPåVilkårsvurdering = pathname.endsWith(sider.VILKÅRSVURDERING.href);
+    const erPåVilkårsvurdering = useMatch(`/fagsak/:fagsakId/:behandlingId/${sider.VILKÅRSVURDERING.href}`) !== null;
 
     return (
         <HStack className={Styles.skrollbarStack} wrap={false}>
+            {/* Personlinjen, stegene og innholdet glir sammen når høyremenyen skjules (konsept 3) */}
             <ViewTransition name={MIDTRE_KOLONNE} default={HØYREMENY_TRANSITION}>
-                <VStack className={classNames(Styles.skrollbarStack, Styles.hovedområde)}>
+                <VStack className={Styles.skrollbarStack} flexGrow="1" flexBasis="0%" minWidth="0">
                     <Personlinje bruker={bruker} fagsak={fagsak} handlinger={<Behandlingshandlinger />} />
                     <Stegvelger />
                     <UgyldigSideAdvarsel />
-                    {konsept === Konsept.KONSEPT_3 && behandling.aktivSettPåVent && (
+                    {påVentVarsel === 'topp' && behandling.aktivSettPåVent && (
                         <Box padding="space-16" borderWidth="0 0 1 0" borderColor="neutral-subtle">
-                            <BehandlingPåVentAlert plassering="topp" />
+                            <BehandlingPåVentAlert />
                         </Box>
                     )}
                     <HStack className={Styles.skrollbarStack} wrap={false}>
                         {erPåVilkårsvurdering && behandling.personResultater.length > 0 && (
                             <Box className={Styles.venstreKolonne}>
-                                {konsept === Konsept.KONSEPT_3 ? <Oppgavemeny /> : <Personmeny />}
+                                {venstremeny === 'oppgaver' ? <Oppgavemeny /> : <Personmeny />}
                             </Box>
                         )}
                         <Box className={Styles.midtreKolonne}>
@@ -103,30 +91,27 @@ function NyttOppsett({ konsept }: { konsept: Konsept }) {
                     </HStack>
                 </VStack>
             </ViewTransition>
-            <Høyrekolonne />
+            {/* Samme høyre kolonne som dagens løsning i BehandlingInnhold */}
+            <ViewTransition name={HØYRE_KOLONNE} default={HØYREMENY_TRANSITION}>
+                <Box className={Styles.høyreKolonne}>
+                    <TotrinnskontrollModalContextProvider>
+                        <TabContextProvider>
+                            <Høyremeny />
+                        </TabContextProvider>
+                    </TotrinnskontrollModalContextProvider>
+                </Box>
+            </ViewTransition>
         </HStack>
     );
 }
 
-/** Oppsettet av en lastet behandling, etter konseptet som er valgt i headeren. */
-export function BehandlingOppsett() {
-    const konsept = useKonsept();
+/** Dagens løsning får oppsettet i BehandlingInnhold som children. Konsept 2 og 3 tegner sitt eget. */
+export function BehandlingOppsett({ children }: PropsWithChildren) {
+    const { erNyttOppsett } = useOppsett();
 
-    return konsept === Konsept.DAGENS ? <DagensOppsett /> : <NyttOppsett konsept={konsept} />;
-}
-
-/**
- * Personlinjen mens behandlingen lastes eller har feilet. I dagens løsning rendrer Fagsak personlinjen selv, så her
- * vises den bare i det nye oppsettet.
- */
-export function PersonlinjeUtenBehandling() {
-    const fagsak = useFagsak();
-    const bruker = useBruker();
-    const konsept = useKonsept();
-
-    if (!erNyttOppsett(konsept)) {
-        return null;
+    if (erNyttOppsett) {
+        return <BehandlingNyttOppsett />;
     }
 
-    return <Personlinje bruker={bruker} fagsak={fagsak} />;
+    return <VStack className={Styles.skrollbarStack}>{children}</VStack>;
 }

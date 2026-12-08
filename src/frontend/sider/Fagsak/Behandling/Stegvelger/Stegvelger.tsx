@@ -9,31 +9,31 @@ import {
 import { BodyShort, HStack } from '@navikt/ds-react';
 import classNames from 'classnames';
 import { NavLink } from 'react-router';
-import { erSidenAktiv, finnSideForBehandlingssteg, finnSiderForBehandling } from '../Sider/sider';
+import { erSidenAktiv, finnSiderForBehandling } from '../Sider/sider';
 import Styles from './Stegvelger.module.css';
 import { Stegstatus, utledStegstatus } from './stegstatus';
 
 const stegstatusVisningsnavn: Record<Stegstatus, string> = {
-    INNVILGET: 'Utført',
-    AKSJONSPUNKT: 'Krever handling',
-    AVSLAG: 'Avslag',
-    IKKE_FULLFØRT: 'Ikke fullført',
-    DELVIS_INNVILGET: 'Delvis innvilget',
-    LÅST_INNVILGET: 'Utført og låst',
-    LÅST_AVSLAG: 'Avslag og låst',
+    [Stegstatus.INNVILGET]: 'Utført',
+    [Stegstatus.AKSJONSPUNKT]: 'Krever handling',
+    [Stegstatus.AVSLAG]: 'Avslag',
+    [Stegstatus.IKKE_FULLFØRT]: 'Ikke fullført',
+    [Stegstatus.DELVIS_INNVILGET]: 'Delvis innvilget',
+    [Stegstatus.LÅST_INNVILGET]: 'Utført og låst',
+    [Stegstatus.LÅST_AVSLAG]: 'Avslag og låst',
 };
 
 const stegstatusKlasse: Record<Stegstatus, string> = {
-    INNVILGET: Styles.innvilget,
-    AKSJONSPUNKT: Styles.aksjonspunkt,
-    AVSLAG: Styles.avslag,
-    IKKE_FULLFØRT: Styles.ikkeFullført,
-    DELVIS_INNVILGET: Styles.delvisInnvilget,
-    LÅST_INNVILGET: Styles.innvilget,
-    LÅST_AVSLAG: Styles.avslag,
+    [Stegstatus.INNVILGET]: Styles.innvilget,
+    [Stegstatus.AKSJONSPUNKT]: Styles.aksjonspunkt,
+    [Stegstatus.AVSLAG]: Styles.avslag,
+    [Stegstatus.IKKE_FULLFØRT]: Styles.ikkeFullført,
+    [Stegstatus.DELVIS_INNVILGET]: Styles.delvisInnvilget,
+    [Stegstatus.LÅST_INNVILGET]: Styles.innvilget,
+    [Stegstatus.LÅST_AVSLAG]: Styles.avslag,
 };
 
-/** Ikonet for delvis innvilget i Figma: en sirkel der halvparten er fylt. */
+/** Ikonet for delvis innvilget i Figma: en sirkel der halvparten er fylt, dreid 90°. */
 function DelvisInnvilgetIkon({ title }: { title: string }) {
     return (
         <svg
@@ -41,8 +41,7 @@ function DelvisInnvilgetIkon({ title }: { title: string }) {
             height="1.5rem"
             viewBox="0 0 24 24"
             role="img"
-            className={Styles.ikonInnvilget}
-            style={{ transform: 'rotate(90deg)' }}
+            className={classNames(Styles.ikonInnvilget, Styles.snudd)}
         >
             <title>{title}</title>
             <path
@@ -79,12 +78,11 @@ export function Stegvelger() {
     const behandling = useBehandling();
 
     const sider = finnSiderForBehandling(behandling);
-    const gjeldendeSide = finnSideForBehandlingssteg(behandling);
 
     return (
         <HStack as="nav" aria-label="Behandlingssteg" wrap={false} gap="space-16" className={Styles.stegvelger}>
             {sider.map(side => {
-                const status = utledStegstatus(side, behandling, gjeldendeSide);
+                const status = utledStegstatus(side, behandling);
                 const erTilgjengelig = erSidenAktiv(side, behandling);
                 return (
                     <NavLink

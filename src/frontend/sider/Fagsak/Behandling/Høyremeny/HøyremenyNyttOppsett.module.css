@@ -1,0 +1,18 @@
+/* Konsept 2 og 3: 30px mellom behandlingskortet, fanene og innholdet i fanen */
+.høyremeny {
+    gap: 1.875rem;
+}
+
+/* Tabs.List gir className til listen inne i wrapperen; streken under fanene er på wrapperen */
+.høyremeny :global(.aksel-tabs__tablist-wrapper) {
+    margin-bottom: 1.875rem;
+}
+
+/* Ingen luft på sidene og lite luft i fanene, så 18px tekst får plass ned til 1600px */
+.høyremeny .faneliste {
+    padding-inline: 0;
+}
+
+.faneliste > button {
+    padding-inline: var(--ax-space-4);
+}

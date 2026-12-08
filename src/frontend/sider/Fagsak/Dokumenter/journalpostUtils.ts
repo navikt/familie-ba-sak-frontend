@@ -1,4 +1,4 @@
-import type { IJournalpostRelevantDato } from '@navikt/familie-typer';
+import type { IJournalpost, IJournalpostRelevantDato } from '@navikt/familie-typer';
 
 import { JournalpostDatotype } from '@navikt/familie-typer';
 import { isAfter } from 'date-fns';
@@ -55,6 +55,15 @@ export const hentDatoRegistrertSendt = (relevanteDatoer: IJournalpostRelevantDat
             return dato.datotype === JournalpostDatotype.DATO_JOURNALFOERT;
         }
     })?.dato;
+};
+
+export const settRiktigDatoMottatForJournalpost = (journalpost: IJournalpost): IJournalpost => {
+    return {
+        ...journalpost,
+        datoMottatt:
+            journalpost.datoMottatt ||
+            hentDatoRegistrertSendt(journalpost.relevanteDatoer, journalpost.journalposttype),
+    };
 };
 
 export const formaterDatoRegistrertSendtMottatt = (dato: string | undefined): string =>

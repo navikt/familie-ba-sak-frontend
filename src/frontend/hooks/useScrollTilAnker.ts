@@ -1,17 +1,8 @@
+import { ankerFraHash } from '@utils/anker';
 import { useEffect } from 'react';
-
 import { useLocation } from 'react-router';
 
 const MAX_OBSERVASJONSTID = 3000;
-
-/** Ankere med æøå (f.eks. vilkårtyper) ligger URL-kodet i location.hash. */
-export function dekodAnker(anker: string) {
-    try {
-        return decodeURIComponent(anker);
-    } catch {
-        return anker;
-    }
-}
 
 export function useScrollTilAnker() {
     const { hash, key } = useLocation();
@@ -21,7 +12,7 @@ export function useScrollTilAnker() {
             return;
         }
 
-        const targetId = dekodAnker(hash.slice(1)); // Fjerner '#'
+        const targetId = ankerFraHash(hash);
 
         function scrollToElement() {
             const element = document.getElementById(targetId);

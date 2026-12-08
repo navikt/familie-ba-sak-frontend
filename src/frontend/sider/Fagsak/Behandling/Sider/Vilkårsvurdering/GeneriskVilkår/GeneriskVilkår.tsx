@@ -1,9 +1,9 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
-import { Konsept, useKonsept } from '@hooks/useKonsept';
 import { useOpprettVilkårResultat } from '@hooks/useOpprettVilkårResultat';
-import { ChevronDownIcon, ChevronUpIcon, LightBulbFillIcon, PlusCircleIcon } from '@navikt/aksel-icons';
+import { useOppsett } from '@hooks/useOppsett';
+import { LightBulbFillIcon, PlusCircleIcon } from '@navikt/aksel-icons';
 import { Box, Button, Fieldset, Heading, HStack } from '@navikt/ds-react';
 import { useEkspanderbareVilkårResultatRader } from '@sider/Fagsak/Behandling/Sider/Vilkårsvurdering/EkspanderbareVilkårResultatRaderContext';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,19 +12,11 @@ import type { IGrunnlagPerson } from '@typer/person';
 import { PersonType } from '@typer/person';
 import type { IRestVilkårResultat, IVilkårConfig } from '@typer/vilkår';
 import { Resultat, VilkårType } from '@typer/vilkår';
-import classNames from 'classnames';
-import { Activity, useState } from 'react';
-import { utledVilkårstatus, type Vilkårstatus } from '../vilkårstatus';
+import { utledVilkårstatus } from '../vilkårstatus';
 import { FjernUtvidetBarnetrygdVilkår } from './FjernUtvidetBarnetrygdVilkår';
 import styles from './GeneriskVilkår.module.css';
+import { Vilkårskort } from './Vilkårskort';
 import { VilkårTabell } from './VilkårTabell';
-
-const statusklasse: Record<Vilkårstatus, string> = {
-    IKKE_VURDERT: styles.ikkeVurdert,
-    OPPFYLT: styles.oppfylt,
-    DELVIS_OPPFYLT: styles.delvisOppfylt,
-    IKKE_OPPFYLT: styles.ikkeOppfylt,
-};
 
 interface Props {
     person: IGrunnlagPerson;
@@ -37,10 +29,7 @@ export function GeneriskVilkår({ person, vilkårFraConfig, vilkårResultater, g
     const queryClient = useQueryClient();
     const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
-    const konsept = useKonsept();
-    const [erÅpen, settErÅpen] = useState(true);
-
-    const vilkårstatus = utledVilkårstatus(vilkårResultater);
+    const { erNyttOppsett } = useOppsett();
 
     const { ekspanderRad } = useEkspanderbareVilkårResultatRader();
 
@@ -122,51 +111,32 @@ export function GeneriskVilkår({ person, vilkårFraConfig, vilkårResultater, g
         </>
     );
 
-    if (konsept === Konsept.DAGENS) {
+    if (erNyttOppsett) {
         return (
-            <div className={styles.container}>
+            <Vilkårskort
+                id={generiskVilkårKey}
+                tittel={vilkårFraConfig.tittel}
+                status={utledVilkårstatus(vilkårResultater)}
+                skalViseLyspære={skalViseLyspære}
+            >
                 <Fieldset error={opprettVilkårResultatError?.message} legend={vilkårFraConfig.tittel} hideLegend>
-                    <HStack gap="space-16" align="center">
-                        {skalViseLyspære && <LightBulbFillIcon fontSize="1.5rem" color="var(--ax-warning-500)" />}
-                        <Heading size="medium" level="3">
-                            {vilkårFraConfig.tittel}
-                        </Heading>
-                    </HStack>
                     {tabellOgKnapper}
                 </Fieldset>
-            </div>
+            </Vilkårskort>
         );
     }
 
     return (
-        <section id={generiskVilkårKey} className={classNames(styles.kort, statusklasse[vilkårstatus])}>
-            <Heading size="medium" level="3" className={styles.kortTittel}>
-                <button
-                    type="button"
-                    className={styles.kortHeader}
-                    aria-expanded={erÅpen}
-                    onClick={() => settErÅpen(forrige => !forrige)}
-                >
-                    <HStack as="span" gap="space-8" align="center" wrap={false}>
-                        {skalViseLyspære && (
-                            <LightBulbFillIcon aria-hidden fontSize="1.5rem" color="var(--ax-warning-500)" />
-                        )}
+        <div className={styles.container}>
+            <Fieldset error={opprettVilkårResultatError?.message} legend={vilkårFraConfig.tittel} hideLegend>
+                <HStack gap="space-16" align="center">
+                    {skalViseLyspære && <LightBulbFillIcon fontSize="1.5rem" color="var(--ax-warning-500)" />}
+                    <Heading size="medium" level="3">
                         {vilkårFraConfig.tittel}
-                    </HStack>
-                    {erÅpen ? (
-                        <ChevronDownIcon aria-hidden fontSize="2rem" />
-                    ) : (
-                        <ChevronUpIcon aria-hidden fontSize="2rem" />
-                    )}
-                </button>
-            </Heading>
-            <Activity mode={erÅpen ? 'visible' : 'hidden'}>
-                <div className={styles.kortInnhold}>
-                    <Fieldset error={opprettVilkårResultatError?.message} legend={vilkårFraConfig.tittel} hideLegend>
-                        {tabellOgKnapper}
-                    </Fieldset>
-                </div>
-            </Activity>
-        </section>
+                    </Heading>
+                </HStack>
+                {tabellOgKnapper}
+            </Fieldset>
+        </div>
     );
 }

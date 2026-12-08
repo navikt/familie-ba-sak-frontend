@@ -1,9 +1,9 @@
 import { ChevronDownIcon, ChevronUpIcon } from '@navikt/aksel-icons';
-import { BodyLong, Button, HStack, Label, Table } from '@navikt/ds-react';
+import { Button, HStack, Table } from '@navikt/ds-react';
 
 import { differenceInMilliseconds } from 'date-fns';
 import type { ReactNode } from 'react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import type { IRestRegisteropplysning } from '../../../../../../typer/person';
 import { Registeropplysning, registeropplysning } from '../../../../../../typer/registeropplysning';
 import {
@@ -13,14 +13,14 @@ import {
     isoStringTilFormatertString,
     tidenesMorgen,
 } from '../../../../../../utils/dato';
+import { KompaktRegisteropplysning } from './KompaktRegisteropplysning';
+import { useErKompaktVisning } from './KompaktVisningContext';
 import styles from './RegisteropplysningerTabell.module.css';
 
 interface IRegisteropplysningerTabellProps {
     opplysningstype: Registeropplysning;
     ikon: ReactNode;
     historikk: IRestRegisteropplysning[];
-    /** Etikett over verdien og ikonet foran verdien, i to like brede kolonner uten tabellstil. */
-    kompakt?: boolean;
 }
 
 const hentDatoHeader = (opplysningstype: Registeropplysning): string => {
@@ -62,12 +62,8 @@ const sorterPerioderSynkende = (a: IRestRegisteropplysning, b: IRestRegisteroppl
 
 const GRENSE_FOR_EKSPANDERBAR_HISTORIKK = 3;
 
-const RegisteropplysningerTabell = ({
-    opplysningstype,
-    ikon,
-    historikk,
-    kompakt = false,
-}: IRegisteropplysningerTabellProps) => {
+const RegisteropplysningerTabell = ({ opplysningstype, ikon, historikk }: IRegisteropplysningerTabellProps) => {
+    const kompakt = useErKompaktVisning();
     const [erEkspandert, settEkspandert] = useState<boolean>(false);
     const manglerOpplysninger = historikk.length === 0;
     const skalVæreEkspanderbar =
@@ -95,24 +91,22 @@ const RegisteropplysningerTabell = ({
     );
 
     if (kompakt) {
-        const rader = manglerOpplysninger ? [{ verdi: 'Ingen opplysninger' }] : synligHistorikk;
         return (
-            <div className={styles.kompakt}>
-                <div className={styles.kompaktGrid}>
-                    <Label as="p">{registeropplysning[opplysningstype]}</Label>
-                    <Label as="p">{hentDatoHeader(opplysningstype)}</Label>
-                    {rader.map((periode, index) => (
-                        <Fragment key={`${periode.fom}_${periode.tom}_${periode.verdi}`}>
-                            <HStack gap="space-8" align="start" wrap={false}>
-                                <span className={styles.kompaktIkon}>{index === 0 && ikon}</span>
-                                <BodyLong className={styles.dataCell}>{periode.verdi}</BodyLong>
-                            </HStack>
-                            <BodyLong>{manglerOpplysninger ? '-' : hentDatoVerdi(opplysningstype, periode)}</BodyLong>
-                        </Fragment>
-                    ))}
-                </div>
-                {ekspanderKnapp}
-            </div>
+            <KompaktRegisteropplysning
+                etikett={registeropplysning[opplysningstype]}
+                datoetikett={hentDatoHeader(opplysningstype)}
+                ikon={ikon}
+                rader={
+                    manglerOpplysninger
+                        ? [{ nøkkel: 'ukjent', verdi: 'Ingen opplysninger', dato: '-' }]
+                        : synligHistorikk.map(periode => ({
+                              nøkkel: `${periode.fom}_${periode.tom}_${periode.verdi}`,
+                              verdi: periode.verdi,
+                              dato: hentDatoVerdi(opplysningstype, periode),
+                          }))
+                }
+                visFlereKnapp={ekspanderKnapp}
+            />
         );
     }
 

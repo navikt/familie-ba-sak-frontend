@@ -1,8 +1,10 @@
-import { BehandlingSteg, type IBehandling } from '@typer/behandling';
+import type { IBehandling } from '@typer/behandling';
 import { type IGrunnlagPerson, PersonTypeVisningsRangering, sorterPersoner } from '@typer/person';
 import type { IPersonResultat, IRestPersonResultat, IRestVilkårResultat } from '@typer/vilkår';
 import { type IIsoDatoPeriode, isoStringTilDateMedFallback, nyIsoDatoPeriode, tidenesEnde } from '@utils/dato';
 import { differenceInMilliseconds } from 'date-fns';
+
+import { finnVilkårSomMåKontrolleres, skalKontrollereRelasjonTilSøker } from './kontrollpunkter';
 
 const periodeDiff = (periodeA: IIsoDatoPeriode, periodeB: IIsoDatoPeriode) => {
     if (!periodeA.fom && !periodeA.tom) {
@@ -80,19 +82,15 @@ export function utledVilkårSomMåKontrolleresPerPerson(
     return vilkårsvurdering.reduce((acc: Record<string, string[]>, personResultat) => {
         const navn = personResultat.person.navn;
 
-        if (
-            behandling.steg === BehandlingSteg.VILKÅRSVURDERING &&
-            behandling.søknadsgrunnlag?.erAutomatiskRegistrert &&
-            personResultat.person.erManueltLagtTilISøknad
-        ) {
+        if (skalKontrollereRelasjonTilSøker(personResultat.person, behandling)) {
             acc[navn] = acc[navn] || [];
             acc[navn].push(`Har ikke relasjon til søker i PDL.`);
         }
 
-        const vilkårSomMåKontrolleres = personResultat.vilkårResultater
-            .filter(v => v.erOpprinneligPreutfyltIBehandling === behandling.behandlingId)
-            .map(v => v.begrunnelseForManuellKontroll)
-            .filter(bfmk => bfmk !== null);
+        const vilkårSomMåKontrolleres = finnVilkårSomMåKontrolleres(
+            personResultat.vilkårResultater,
+            behandling.behandlingId
+        ).map(v => v.begrunnelseForManuellKontroll);
 
         if (vilkårSomMåKontrolleres.length > 0) {
             acc[navn] = acc[navn] || [];

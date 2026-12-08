@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('hentJournalposterForBruker', () => {
-    test('kaller apiClient.post med riktig URL og ident', async () => {
+    test('skal hente journalpostene til brukeren', async () => {
         vi.mocked(apiClient.post).mockResolvedValue([]);
 
         const result = await hentJournalposterForBruker('12345678903');
@@ -26,7 +26,7 @@ describe('hentJournalposterForBruker', () => {
         expect(result).toEqual([]);
     });
 
-    test('kaster feil ved avvist promise', async () => {
+    test('skal håndtere feil', async () => {
         vi.mocked(apiClient.post).mockRejectedValue(new Error('Noe gikk galt'));
 
         await expect(hentJournalposterForBruker('12345678903')).rejects.toThrow('Noe gikk galt');

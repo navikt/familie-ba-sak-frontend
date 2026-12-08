@@ -14,13 +14,18 @@
     position: relative;
     flex: 1 1 0;
     min-width: 8rem;
-    /* Etikettrad (24px) + mellomrom (4px) + stripe (6px) */
+    /* Under etikettraden: 4px luft og stripen (6px) */
     padding: var(--ax-space-4) var(--ax-space-4) 0.625rem;
     border-radius: var(--ax-radius-4);
     color: var(--ax-text-neutral);
     text-decoration: none;
     white-space: nowrap;
     user-select: text;
+}
+
+.steg:focus-visible {
+    outline: 3px solid var(--ax-border-focus);
+    outline-offset: -3px;
 }
 
 .steg::after {
@@ -38,11 +43,6 @@
 
 .steg:hover:not(.utilgjengelig) {
     background-color: var(--ax-bg-neutral-soft);
-}
-
-.steg:focus-visible {
-    outline: 3px solid var(--ax-border-focus);
-    outline-offset: -3px;
 }
 
 .valgt .navn {
@@ -72,7 +72,7 @@
     --stripefarge-valgt: var(--ax-bg-danger-strong);
 }
 
-/* Delvis innvilget: skrå striper som i Figma (8px brede og 16,3px fra start til start, målt vannrett) */
+/* Delvis innvilget: skrå striper som i Figma (8px brede og 16,2px fra start til start, målt vannrett) */
 .delvisInnvilget {
     --stripefarge: repeating-linear-gradient(
         130deg,
@@ -89,6 +89,10 @@
 .ikonInnvilget {
     flex-shrink: 0;
     color: var(--ax-text-success-decoration);
+}
+
+.snudd {
+    transform: rotate(90deg);
 }
 
 .ikonAksjonspunkt {

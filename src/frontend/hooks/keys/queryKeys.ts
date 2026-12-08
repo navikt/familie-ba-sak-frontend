@@ -53,6 +53,9 @@ export const queryKeys = {
     fagsaker: (personIdent: string) => {
         return [...personQueryKey(personIdent), 'fagsaker'] as const;
     },
+    journalposter: (personIdent: string) => {
+        return [...personQueryKey(personIdent), 'journalposter'] as const;
+    },
 
     // Fagsak
     fagsak: fagsakQueryKey,

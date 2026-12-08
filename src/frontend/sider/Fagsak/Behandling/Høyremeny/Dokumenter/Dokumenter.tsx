@@ -7,10 +7,9 @@ import { Journalposttype } from '@navikt/familie-typer';
 import { JournalpostDokument } from '@sider/Fagsak/Dokumenter/JournalpostDokument';
 import {
     formaterDatoRegistrertSendtMottatt,
-    hentDatoRegistrertSendt,
     hentSorterteJournalposter,
+    settRiktigDatoMottatForJournalpost,
 } from '@sider/Fagsak/Dokumenter/journalpostUtils';
-import type { ITilgangsstyrtJournalpost } from '@typer/journalpost';
 import { Sorteringsrekkefølge } from '@utils/tabell';
 import { Link as ReactRouterLink } from 'react-router';
 
@@ -25,18 +24,6 @@ function Journalposttypeikon({ journalposttype }: { journalposttype: Journalpost
         case Journalposttype.N:
             return <ArrowDownIcon title="Notat" fontSize="1.25rem" />;
     }
-}
-
-function medDatoMottatt({ journalpost, journalpostTilgang }: ITilgangsstyrtJournalpost): ITilgangsstyrtJournalpost {
-    return {
-        journalpostTilgang,
-        journalpost: {
-            ...journalpost,
-            datoMottatt:
-                journalpost.datoMottatt ||
-                hentDatoRegistrertSendt(journalpost.relevanteDatoer, journalpost.journalposttype),
-        },
-    };
 }
 
 /** Kompakt dokumentoversikt for høyremenyen. Hele oversikten med alle kolonner ligger på Dokumenter-siden. */
@@ -68,7 +55,13 @@ export function Dokumenter() {
         );
     }
 
-    const sorterte = hentSorterteJournalposter(journalposter.map(medDatoMottatt), Sorteringsrekkefølge.SYNKENDE);
+    const sorterte = hentSorterteJournalposter(
+        journalposter.map(({ journalpost, journalpostTilgang }) => ({
+            journalpostTilgang,
+            journalpost: settRiktigDatoMottatForJournalpost(journalpost),
+        })),
+        Sorteringsrekkefølge.SYNKENDE
+    );
 
     return (
         <VStack gap="space-8" padding="space-16">
@@ -83,7 +76,7 @@ export function Dokumenter() {
                         <li key={journalpost.journalpostId} className={Styles.journalpost}>
                             <HStack gap="space-8" align="center" wrap={false}>
                                 <Journalposttypeikon journalposttype={journalpost.journalposttype} />
-                                <Detail className={Styles.dato}>
+                                <Detail textColor="subtle">
                                     {formaterDatoRegistrertSendtMottatt(journalpost.datoMottatt)}
                                 </Detail>
                             </HStack>
@@ -91,7 +84,13 @@ export function Dokumenter() {
                                 {journalpost.tittel || 'Uten tittel'}
                             </BodyShort>
                             {journalpost.dokumenter?.length ? (
-                                <VStack as="ul" gap="space-4" className={Styles.dokumenter}>
+                                <VStack
+                                    as="ul"
+                                    gap="space-4"
+                                    marginBlock="space-4 space-0"
+                                    padding="space-0"
+                                    className={Styles.dokumenter}
+                                >
                                     {journalpost.dokumenter.map(dokument => (
                                         <JournalpostDokument
                                             key={dokument.dokumentInfoId}

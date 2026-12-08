@@ -1,5 +1,5 @@
 import { useErLesevisning } from '@hooks/useErLesevisning';
-import { Konsept, useKonsept } from '@hooks/useKonsept';
+import { useOppsett } from '@hooks/useOppsett';
 import VilkårResultatIkon from '@ikoner/VilkårResultatIkon';
 import { PersonIcon } from '@navikt/aksel-icons';
 import { BodyShort, HStack, Table } from '@navikt/ds-react';
@@ -21,7 +21,7 @@ interface Props {
 
 export function AnnenVurderingTabellRad({ person, annenVurderingConfig, annenVurdering }: Props) {
     const erLesevisning = useErLesevisning();
-    const konsept = useKonsept();
+    const { erNyttOppsett } = useOppsett();
 
     const [erEkspandert, settErEkspandert] = useState(
         erLesevisning || annenVurdering.resultat === Resultat.IKKE_VURDERT
@@ -69,7 +69,8 @@ export function AnnenVurderingTabellRad({ person, annenVurderingConfig, annenVur
         >
             <Table.DataCell>
                 <HStack justify={'start'} align={'center'} gap={'space-6'} wrap={false}>
-                    {(konsept === Konsept.DAGENS || annenVurdering.resultat !== Resultat.IKKE_VURDERT) && (
+                    {/* Konsept 2 og 3 viser ikke ikonet for «Ikke vurdert», som i Figma */}
+                    {(!erNyttOppsett || annenVurdering.resultat !== Resultat.IKKE_VURDERT) && (
                         <VilkårResultatIkon resultat={annenVurdering.resultat} />
                     )}
                     <BodyShort>{resultatVisningsnavn[annenVurdering.resultat]}</BodyShort>

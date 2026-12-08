@@ -1,9 +1,11 @@
-import { useErNyttOppsett } from '@hooks/useKonsept';
+import { useOppsett } from '@hooks/useOppsett';
 import { useScrollOnMount } from '@hooks/useScrollOnMount';
 import { BehandlingPåVentAlert } from '@komponenter/Alert/BehandlingPåVentAlert';
 import { MidlertidigEnhetAlert } from '@komponenter/Alert/MidlertidigEnhetAlert';
-import { Box, type BoxProps, Heading, VStack } from '@navikt/ds-react';
+import { Box, type BoxProps, VStack } from '@navikt/ds-react';
 import type { PropsWithChildren } from 'react';
+
+import { Stegtittel, useStegpadding } from './Stegtittel';
 
 interface Props extends PropsWithChildren {
     tittel: string;
@@ -12,23 +14,16 @@ interface Props extends PropsWithChildren {
 
 export function Steg({ tittel, maxWidth, children }: Props) {
     const ref = useScrollOnMount<HTMLDivElement>();
-    const erNyttOppsett = useErNyttOppsett();
+    const { påVentVarsel } = useOppsett();
+    const stegpadding = useStegpadding();
 
     return (
         <Box ref={ref} marginBlock={'space-0 space-128'} maxWidth={maxWidth}>
-            <VStack
-                paddingInline={erNyttOppsett ? 'space-20' : 'space-32'}
-                paddingBlock={erNyttOppsett ? 'space-12' : 'space-24'}
-                gap={'space-16'}
-            >
-                <BehandlingPåVentAlert />
+            <VStack {...stegpadding} gap={'space-16'}>
+                {påVentVarsel === 'steg' && <BehandlingPåVentAlert />}
                 <MidlertidigEnhetAlert />
                 <Box position={'relative'} marginBlock={'space-8'}>
-                    <Box marginBlock={erNyttOppsett ? 'space-0 space-12' : undefined}>
-                        <Heading size={'large'} level={'1'} spacing={!erNyttOppsett}>
-                            {tittel}
-                        </Heading>
-                    </Box>
+                    <Stegtittel tittel={tittel} />
                     {children}
                 </Box>
             </VStack>

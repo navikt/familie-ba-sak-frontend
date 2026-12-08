@@ -1,11 +1,8 @@
-import { useSaksbehandler } from '@hooks/useSaksbehandler';
-import { BrevmottakerDialogProvider } from '@komponenter/Brevmottaker/Felles/BrevmottakerDialogContext';
 import { FileTextIcon, HouseIcon, MagnifyingGlassIcon } from '@navikt/aksel-icons';
 import { Box, Button, HStack } from '@navikt/ds-react';
 import { useFagsakContext } from '@sider/Fagsak/FagsakContext';
-import { FagsakStatus } from '@typer/fagsak';
 import { Link as ReactRouterLink, useLocation } from 'react-router';
-import { Behandlingsmeny } from './Meny/Behandlingsmeny';
+import { BehandlingsmenyMedTilgang } from './Meny/BehandlingsmenyMedTilgang';
 
 function lagAktivFaneStyle(fanenavn: string, pathname: string) {
     const urlSplit = pathname.split('/');
@@ -16,7 +13,6 @@ function lagAktivFaneStyle(fanenavn: string, pathname: string) {
 export function Behandlingslinje() {
     const { fagsak } = useFagsakContext();
     const { pathname } = useLocation();
-    const saksbehandler = useSaksbehandler();
 
     return (
         <Box borderWidth={'0 0 1 0'} borderColor={'neutral-subtle'}>
@@ -53,11 +49,7 @@ export function Behandlingslinje() {
                         Dokumenter
                     </Button>
                 </HStack>
-                {saksbehandler.harSkrivetilgang && fagsak.status !== FagsakStatus.LÅST && (
-                    <BrevmottakerDialogProvider>
-                        <Behandlingsmeny />
-                    </BrevmottakerDialogProvider>
-                )}
+                <BehandlingsmenyMedTilgang />
             </HStack>
         </Box>
     );

@@ -1,12 +1,5 @@
-/* Menyen er 280px bred i Figma; innholdet er 279px, med 1px luft mot skillelinjen */
-.meny {
-    padding-right: 1px;
-}
-
 .overskrift {
-    text-transform: uppercase;
     letter-spacing: 0.075em;
-    color: var(--ax-text-neutral-subtle);
     padding: 1.4rem var(--ax-space-20) 0.6rem;
 }
 
@@ -36,6 +29,21 @@
     cursor: pointer;
 }
 
+.personlenke {
+    flex: 1;
+    min-width: 0;
+    color: var(--ax-text-neutral);
+    text-decoration: none;
+    border-radius: var(--ax-radius-4);
+}
+
+.underlenke {
+    display: block;
+    color: var(--ax-text-neutral);
+    text-decoration: none;
+    border-radius: var(--ax-radius-4);
+}
+
 .caret:hover {
     background-color: var(--ax-bg-neutral-moderate-hover);
 }
@@ -45,14 +53,6 @@
 .underlenke:focus-visible {
     outline: 3px solid var(--ax-border-focus);
     outline-offset: -3px;
-}
-
-.personlenke {
-    flex: 1;
-    min-width: 0;
-    color: var(--ax-text-neutral);
-    text-decoration: none;
-    border-radius: var(--ax-radius-4);
 }
 
 .personlenke:hover,
@@ -66,15 +66,6 @@
 
 .liste {
     list-style: none;
-    margin: var(--ax-space-4) 0 0;
-    padding: 0 0 0 var(--ax-space-24);
-}
-
-.underlenke {
-    display: block;
-    color: var(--ax-text-neutral);
-    text-decoration: none;
-    border-radius: var(--ax-radius-4);
 }
 
 .vilkårnavn {
@@ -89,7 +80,7 @@
     color: var(--ax-text-neutral-decoration);
 }
 
-.ikonVurdert {
+.ikonOppfylt {
     flex-shrink: 0;
     color: var(--ax-text-success-decoration);
 }

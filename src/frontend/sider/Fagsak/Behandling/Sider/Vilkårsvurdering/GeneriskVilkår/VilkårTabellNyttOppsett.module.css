@@ -1,0 +1,100 @@
+/*
+ * Konsept 2 og 3: radene er rykket inn 8px på hver side og har fem like brede kolonner (195,6px av 994px).
+ * Knappen som åpner raden har ingen egen kolonne i Figma, så den ligger oppå høyre ende av den siste.
+ * Kolonnene velges etter plass, siden col1–col6 er lokale klasser i mains VilkårTabell.module.css.
+ */
+.likeKolonner :global(.aksel-table__header-cell):nth-child(1),
+.likeKolonner :global(.aksel-table__header-cell):nth-child(5) {
+    width: 20.48%;
+}
+
+.likeKolonner :global(.aksel-table__header-cell):nth-child(2),
+.likeKolonner :global(.aksel-table__header-cell):nth-child(3),
+.likeKolonner :global(.aksel-table__header-cell):nth-child(4) {
+    width: 19.68%;
+}
+
+.likeKolonner :global(.aksel-table__header-cell):first-child,
+.likeKolonner :global(.aksel-table__data-cell):first-child {
+    padding-left: var(--ax-space-16);
+}
+
+/* Lange ord får brytes, så teksten ikke renner over i neste kolonne eller under knappen på smale skjermer */
+.likeKolonner :global(.aksel-table__header-cell),
+.likeKolonner :global(.aksel-table__data-cell) {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+
+.likeKolonner :global(.aksel-table__data-cell):nth-child(5) {
+    padding-right: var(--ax-space-40);
+}
+
+.likeKolonner :global(.aksel-table__toggle-expand-button) {
+    margin-left: calc(var(--ax-space-40) * -1);
+}
+
+/*
+ * 11px under teksten som i Figma, så rader med to tekstlinjer blir 72px. Hodet blir 49px, ikke 48px, fordi Aksels
+ * linje under hodet er 2px.
+ */
+.likeKolonner :global(.aksel-table__header-cell),
+.likeKolonner :global(.aksel-table__data-cell):not(:global(.aksel-table__toggle-expand-cell)) {
+    padding-bottom: 0.6875rem;
+}
+
+/* Den tomme kolonnen over knappen tar ingen plass */
+.likeKolonner :global(.aksel-table__header-cell):nth-child(6) {
+    width: 0;
+    padding: 0;
+}
+
+/* Linjen under raden beholdes når raden er åpen */
+.likeKolonner :global(.aksel-table__expandable-row--open) :global(.aksel-table__data-cell) {
+    border-bottom-color: var(--ax-border-neutral-subtleA);
+}
+
+/*
+ * Skjemaet starter 32px under linjen, helt til venstre i kortet. Aksel har ingen contentGutter uten innrykk
+ * («none» gir 8px), så innrykket nulles her.
+ */
+.likeKolonner :global(.aksel-table__expanded-row-content) {
+    padding-block-start: var(--ax-space-32);
+    padding-inline-start: 0;
+}
+
+/* Kortets nederste kant avslutter det siste åpne skjemaet; Aksels linje ville stått rett over den */
+.likeKolonner :global(.aksel-table__expanded-row):last-child :global(.aksel-table__expanded-row-collapse) {
+    border-bottom: none;
+}
+
+/*
+ * Figma viser bare 1920px. Under 1600px får «Vurdert av» mer av bredden, mest fra «Vurdering» og «Vurderes etter»,
+ * så ordet «behandlingen» ikke deles over to linjer.
+ */
+@media (max-width: 1599px) {
+    .likeKolonner :global(.aksel-table__header-cell):nth-child(1),
+    .likeKolonner :global(.aksel-table__header-cell):nth-child(4) {
+        width: 17.5%;
+    }
+
+    .likeKolonner :global(.aksel-table__header-cell):nth-child(2) {
+        width: 19.5%;
+    }
+
+    .likeKolonner :global(.aksel-table__header-cell):nth-child(3) {
+        width: 18.5%;
+    }
+
+    .likeKolonner :global(.aksel-table__header-cell):nth-child(5) {
+        width: 27%;
+    }
+}
+
+/* Begrunnelsen går over inntil to linjer, som i Figma */
+.beskrivelseToLinjer {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
