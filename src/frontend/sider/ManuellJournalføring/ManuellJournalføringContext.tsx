@@ -239,9 +239,9 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
         skjema.felter.behandlingstema.validerOgSettFelt(finnBehandlingstemaFraOppgave(oppgave));
         skjema.felter.avsenderNavn.validerOgSettFelt(journalpost.avsenderMottaker?.navn ?? '');
         skjema.felter.avsenderIdent.validerOgSettFelt(journalpost.avsenderMottaker?.id ?? '');
-        skjema.felter.bruker.validerOgSettFelt(person);
+        skjema.felter.bruker.validerOgSettFelt(person ?? undefined);
 
-        settMinimalFagsak(minimalFagsak);
+        settMinimalFagsak(minimalFagsak ?? undefined);
 
         const førsteDokument = journalpost.dokumenter?.[0];
 

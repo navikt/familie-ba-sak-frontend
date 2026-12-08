@@ -104,6 +104,38 @@ describe('ManuellJournalføring', () => {
         );
     });
 
+    test.each([undefined, null])('skal kunne knytte til ny behandling når minimalFagsak er %s', async minimalFagsak => {
+        const dataForManuellJournalføring = lagDataForManuellJournalføring({ minimalFagsak });
+        const { screen, user } = renderJournalføring(dataForManuellJournalføring);
+
+        await user.click(await screen.findByRole('checkbox', { name: 'Knytt til ny behandling' }));
+
+        const behandlingstype = screen.getByRole('combobox', { name: 'Velg type behandling' });
+        expect(within(behandlingstype).getByRole('option', { name: 'Førstegangsbehandling' })).toBeInTheDocument();
+        expect(within(behandlingstype).queryByRole('option', { name: 'Klage' })).not.toBeInTheDocument();
+    });
+
+    test.each([undefined, null])('skal kreve at bruker velges når person er %s', async person => {
+        const dataForManuellJournalføring = lagDataForManuellJournalføring({ person, minimalFagsak: null });
+        const journalfør = vi.fn(() => HttpResponse.json(byggSuksessRessurs('')));
+        const { screen, user } = renderJournalføring(dataForManuellJournalføring, {
+            handlers: [
+                http.post(
+                    encodeURI('/familie-ba-sak/api/journalpost/:journalpostId/journalfør/:oppgaveId'),
+                    journalfør
+                ),
+            ],
+        });
+
+        const bruker = await screen.findByRole('region', { name: 'Brukerpanel' });
+        expect(within(bruker).getByRole('heading', { name: /Ukjent bruker/, level: 2 })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Journalfør' }));
+
+        expect(await screen.findByRole('link', { name: 'Bruker er ikke satt' })).toBeInTheDocument();
+        expect(journalfør).not.toHaveBeenCalled();
+    });
+
     test('skal vise skjemaet uten dokumenthenting når journalposten mangler dokumenter', async () => {
         const dataForManuellJournalføring = lagDataForManuellJournalføring();
         const { screen, hentDokument } = renderJournalføring({
