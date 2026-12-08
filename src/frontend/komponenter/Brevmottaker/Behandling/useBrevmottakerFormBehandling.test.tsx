@@ -13,7 +13,7 @@ import { TestProviders } from '@testutils/testrender';
 import { Brevmottakertype } from '@typer/brevmottaker';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { BrevmottakerField, type BrevmottakerTransformedFormValues } from '../Felles/Form/useBrevmottakerForm';
 import { useBrevmottakerFormBehandling } from './useBrevmottakerFormBehandling';
 
@@ -48,10 +48,6 @@ describe('useBrevmottakerFormBehandling', () => {
             settToasts: vi.fn(),
             toasts: {},
         });
-    });
-
-    afterEach(() => {
-        vi.restoreAllMocks();
     });
 
     test('skal lagre brevmottakeren på behandlingen, oppdatere brevmottakerne, invalidere historikkinnslag og vise en suksessmelding', async () => {
