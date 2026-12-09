@@ -45,7 +45,7 @@
     },
     "dependencies": {
         "@dotenvx/dotenvx": "2.38.2",
-        "@nais/apm": "0.7.3",
+        "@nais/apm": "0.7.5",
         "@navikt/aksel-icons": "8.23.2",
         "@navikt/ds-css": "8.23.2",
         "@navikt/ds-react": "8.23.2",
