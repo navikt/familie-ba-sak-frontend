@@ -21,12 +21,12 @@ describe('låsOppFagsak', () => {
         vi.mocked(apiClient.patch).mockResolvedValueOnce(fagsak);
 
         // Act
-        const svar = await låsOppFagsak(FAGSAK_ID, payload);
+        const svar = await låsOppFagsak(fagsak.id, payload);
 
         // Assert
         expect(apiClient.patch).toHaveBeenCalledTimes(1);
         expect(apiClient.patch).toHaveBeenCalledWith({
-            url: `/familie-ba-sak/api/fagsaker/${FAGSAK_ID}/laas-opp`,
+            url: `/familie-ba-sak/api/fagsaker/${fagsak.id}/laas-opp`,
             data: payload,
         });
         expect(svar).toEqual(fagsak);
