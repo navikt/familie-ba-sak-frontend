@@ -1,13 +1,13 @@
 import { Box, Heading, Table } from '@navikt/ds-react';
-import type { IBehandling } from '@typer/behandling';
+import type { IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
 import { EndretUtbetalingAndelProvider } from './EndretUtbetalingAndelContext';
 import { EndretUtbetalingAndelRad } from './EndretUtbetalingAndelRad';
 
 interface IEndretUtbetalingAndelTabellProps {
-    åpenBehandling: IBehandling;
+    endretUtbetalingAndeler: IRestEndretUtbetalingAndel[];
 }
 
-const EndretUtbetalingAndelTabell = ({ åpenBehandling }: IEndretUtbetalingAndelTabellProps) => (
+const EndretUtbetalingAndelTabell = ({ endretUtbetalingAndeler }: IEndretUtbetalingAndelTabellProps) => (
     <Box marginBlock={'space-96 space-0'}>
         <Heading spacing size="medium" level="3">
             Endrede utbetalingsperioder
@@ -23,7 +23,7 @@ const EndretUtbetalingAndelTabell = ({ åpenBehandling }: IEndretUtbetalingAndel
                 </Table.Row>
             </Table.Header>
             <Table.Body>
-                {åpenBehandling.endretUtbetalingAndeler.map(endretUtbetalingAndel => (
+                {endretUtbetalingAndeler.map(endretUtbetalingAndel => (
                     <EndretUtbetalingAndelProvider endretUtbetalingAndel={endretUtbetalingAndel}>
                         <EndretUtbetalingAndelRad key={endretUtbetalingAndel.id} />
                     </EndretUtbetalingAndelProvider>
