@@ -1,11 +1,10 @@
+import { useHentDataForManuellJournalføring } from '@hooks/useHentDataForManuellJournalføring';
 import { useKlageApi } from '@hooks/useKlageApi';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { useHttp } from '@navikt/familie-http';
 import type { Avhengigheter, FeiloppsummeringFeil, Felt, FeltState, ISkjema } from '@navikt/familie-skjema';
 import { feil, ok, useFelt, useSkjema } from '@navikt/familie-skjema';
 import {
-    byggFeiletRessurs,
-    byggHenterRessurs,
     byggTomRessurs,
     hentDataFraRessurs,
     type IDokumentInfo,
@@ -24,11 +23,7 @@ import {
 } from '@typer/journalføringsbehandling';
 import type { IKlagebehandling } from '@typer/klage';
 import { Klagebehandlingstype } from '@typer/klage';
-import type {
-    IDataForManuellJournalføring,
-    IRestJournalføring,
-    TilknyttetBehandling,
-} from '@typer/manuell-journalføring';
+import type { IRestJournalføring, TilknyttetBehandling } from '@typer/manuell-journalføring';
 import { JournalpostKanal } from '@typer/manuell-journalføring';
 import {
     finnBehandlingstemaFraOppgave,
@@ -43,12 +38,9 @@ import { hentDefaultBehandlingstema } from '@utils/behandling';
 import { isoStringTilDate } from '@utils/dato';
 import { lagJournalpostDokumenterForJournalføring } from '@utils/dokumentinfo';
 import { hentAktivBehandlingPåMinimalFagsak } from '@utils/fagsak';
-import type { AxiosError } from 'axios';
 import { differenceInMilliseconds } from 'date-fns';
-import type { PropsWithChildren } from 'react';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, type PropsWithChildren, useContext, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-
 import useDokument from '../../hooks/useDokument';
 import type { VisningBehandling } from '../Fagsak/Saksoversikt/visningBehandling';
 
@@ -71,7 +63,8 @@ export interface ManuellJournalføringSkjemaFelter extends IOpprettBehandlingSkj
 }
 
 interface ManuellJournalføringContextValue {
-    dataForManuellJournalføring: Ressurs<IDataForManuellJournalføring>;
+    dataForManuellJournalføring: ReturnType<typeof useHentDataForManuellJournalføring>;
+    erSkjemaInitialisert: boolean;
     hentetDokument: Ressurs<string>;
     endreBrukerOgSettNormalFagsak: (personIdent: string) => Promise<string | void>;
     erLesevisning: () => boolean;
@@ -105,27 +98,25 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
 
     const navigate = useNavigate();
     const { request } = useHttp();
-    const { oppgaveId } = useParams<{ oppgaveId: string }>();
 
     const { hentForhåndsvisning, nullstillDokument, hentetDokument } = useDokument();
     const { hentKlagebehandlingerPåFagsak } = useKlageApi();
 
+    const [valgtDokumentId, settValgtDokumentId] = useState<string | undefined>(undefined);
     const [minimalFagsak, settMinimalFagsak] = useState<IMinimalFagsak | undefined>(undefined);
     const [klagebehandlinger, settKlagebehandlinger] = useState<Ressurs<IKlagebehandling[]>>(byggTomRessurs());
-    const [dataForManuellJournalføring, settDataForManuellJournalføring] = useState(
-        byggTomRessurs<IDataForManuellJournalføring>()
-    );
-    const [erDigitaltInnsendtDokument, settErDigialtInnsendtDokument] = useState<boolean | undefined>(undefined);
     const [institusjonsfagsaker, settInstitusjonsfagsaker] = useState<Ressurs<IMinimalFagsak[]>>(
         byggTomRessurs<IMinimalFagsak[]>()
     );
 
-    useEffect(() => {
-        if (oppgaveId) {
-            hentDataForManuellJournalføring(oppgaveId);
-            nullstillDokument();
-        }
-    }, [oppgaveId]);
+    const { oppgaveId } = useParams<{ oppgaveId: string }>();
+    const [initialisertOppgaveId, settInitialisertOppgaveId] = useState<string | undefined>(undefined);
+    const erSkjemaInitialisert = oppgaveId !== undefined && initialisertOppgaveId === oppgaveId;
+
+    const dataForManuellJournalføring = useHentDataForManuellJournalføring(oppgaveId);
+    const erDigitaltInnsendtDokument = dataForManuellJournalføring.isSuccess
+        ? dataForManuellJournalføring.data.journalpost.kanal === JournalpostKanal.NAV_NO
+        : undefined;
 
     const knyttTilNyBehandling = useFelt<boolean>({
         verdi: false,
@@ -160,7 +151,6 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
         },
     });
 
-    const [valgtDokumentId, settValgtDokumentId] = useState<string | undefined>(undefined);
     const { skjema, nullstillSkjema, onSubmit, hentFeilTilOppsummering } = useSkjema<
         ManuellJournalføringSkjemaFelter,
         string
@@ -227,32 +217,45 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
     });
 
     useEffect(() => {
-        if (dataForManuellJournalføring.status === RessursStatus.SUKSESS) {
-            skjema.felter.dokumenter.validerOgSettFelt(dataForManuellJournalføring.data.journalpost.dokumenter ?? []);
+        settInitialisertOppgaveId(undefined);
+        settValgtDokumentId(undefined);
+        nullstillDokument();
+    }, [oppgaveId]);
 
-            skjema.felter.journalpostTittel.validerOgSettFelt(
-                dataForManuellJournalføring.data.journalpost.tittel ?? ''
-            );
-
-            skjema.felter.behandlingstema.validerOgSettFelt(
-                finnBehandlingstemaFraOppgave(dataForManuellJournalføring.data.oppgave)
-            );
-
-            skjema.felter.avsenderNavn.validerOgSettFelt(
-                dataForManuellJournalføring.data.journalpost.avsenderMottaker?.navn ?? ''
-            );
-
-            skjema.felter.avsenderIdent.validerOgSettFelt(
-                dataForManuellJournalføring.data.journalpost.avsenderMottaker?.id ?? ''
-            );
-
-            skjema.felter.bruker.validerOgSettFelt(dataForManuellJournalføring.data.person);
-
-            if (dataForManuellJournalføring.data.minimalFagsak) {
-                settMinimalFagsak(dataForManuellJournalføring.data.minimalFagsak);
-            }
+    useEffect(() => {
+        if (
+            oppgaveId === undefined ||
+            !dataForManuellJournalføring.isSuccess ||
+            dataForManuellJournalføring.isFetching ||
+            initialisertOppgaveId === oppgaveId
+        ) {
+            return;
         }
-    }, [dataForManuellJournalføring]);
+
+        const { journalpost, oppgave, person, minimalFagsak } = dataForManuellJournalføring.data;
+
+        skjema.felter.dokumenter.validerOgSettFelt(journalpost.dokumenter ?? []);
+        skjema.felter.journalpostTittel.validerOgSettFelt(journalpost.tittel ?? '');
+        skjema.felter.behandlingstema.validerOgSettFelt(finnBehandlingstemaFraOppgave(oppgave));
+        skjema.felter.avsenderNavn.validerOgSettFelt(journalpost.avsenderMottaker?.navn ?? '');
+        skjema.felter.avsenderIdent.validerOgSettFelt(journalpost.avsenderMottaker?.id ?? '');
+        skjema.felter.bruker.validerOgSettFelt(person ?? undefined);
+
+        settMinimalFagsak(minimalFagsak ?? undefined);
+
+        const førsteDokument = journalpost.dokumenter?.[0];
+
+        settValgtDokumentId(førsteDokument?.dokumentInfoId);
+        hentOgVisDokument(journalpost.journalpostId, førsteDokument?.dokumentInfoId);
+
+        settInitialisertOppgaveId(oppgaveId);
+    }, [
+        oppgaveId,
+        initialisertOppgaveId,
+        dataForManuellJournalføring.isSuccess,
+        dataForManuellJournalføring.isFetching,
+        dataForManuellJournalføring.data,
+    ]);
 
     useEffect(() => {
         if (skjema.felter.bruker.verdi) {
@@ -322,38 +325,6 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
         return settMinimalFagsakTilNormalFagsakForPerson(hentetPerson.data.personIdent);
     };
 
-    const hentDataForManuellJournalføring = async (oppgaveId: string) => {
-        settDataForManuellJournalføring(byggHenterRessurs());
-        return request<void, IDataForManuellJournalføring>({
-            method: 'GET',
-            url: `/familie-ba-sak/api/oppgave/${oppgaveId}`,
-            påvirkerSystemLaster: true,
-        })
-            .then((hentetDataForManuellJournalføring: Ressurs<IDataForManuellJournalføring>) => {
-                settDataForManuellJournalføring(hentetDataForManuellJournalføring);
-
-                if (hentetDataForManuellJournalføring.status === RessursStatus.SUKSESS) {
-                    settErDigialtInnsendtDokument(
-                        hentetDataForManuellJournalføring.data.journalpost.kanal === JournalpostKanal.NAV_NO
-                    );
-                    const førsteDokument = hentetDataForManuellJournalføring.data.journalpost.dokumenter?.find(
-                        () => true
-                    );
-                    settValgtDokumentId(førsteDokument?.dokumentInfoId);
-                    hentOgVisDokument(
-                        hentetDataForManuellJournalføring.data.journalpost.journalpostId,
-                        førsteDokument?.dokumentInfoId
-                    );
-                } else {
-                    settErDigialtInnsendtDokument(undefined);
-                }
-            })
-            .catch((_error: AxiosError) => {
-                settDataForManuellJournalføring(byggFeiletRessurs('Ukjent feil ved henting av oppgave'));
-                settErDigialtInnsendtDokument(undefined);
-            });
-    };
-
     const hentOgVisDokument = async (journalpostId: string | undefined, dokumentInfoId: string | undefined) => {
         if (!journalpostId || !dokumentInfoId) {
             return;
@@ -367,7 +338,7 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
     };
 
     const velgOgHentDokumentData = (dokumentInfoId: string) => {
-        if (dataForManuellJournalføring.status === RessursStatus.SUKSESS) {
+        if (dataForManuellJournalføring.isSuccess) {
             hentOgVisDokument(dataForManuellJournalføring.data.journalpost.journalpostId, dokumentInfoId);
             settValgtDokumentId(dokumentInfoId);
         }
@@ -375,10 +346,7 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
 
     const hentAktivBehandlingForJournalføring = (): VisningBehandling | undefined => {
         let aktivBehandling: VisningBehandling | undefined;
-        if (
-            dataForManuellJournalføring.status === RessursStatus.SUKSESS &&
-            dataForManuellJournalføring.data.minimalFagsak
-        ) {
+        if (dataForManuellJournalføring.isSuccess && dataForManuellJournalføring.data.minimalFagsak) {
             aktivBehandling = hentAktivBehandlingPåMinimalFagsak(dataForManuellJournalføring.data.minimalFagsak);
         }
         return aktivBehandling;
@@ -407,7 +375,7 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
     };
 
     const journalfør = () => {
-        if (dataForManuellJournalføring.status === RessursStatus.SUKSESS) {
+        if (dataForManuellJournalføring.isSuccess) {
             const nyBehandlingstype = skjema.felter.behandlingstype.verdi;
             const nyBehandlingsårsak = skjema.felter.behandlingsårsak.verdi;
             const { verdi: behandlingstema } = skjema.felter.behandlingstema;
@@ -467,7 +435,7 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
     };
 
     const lukkOppgaveOgKnyttJournalpostTilBehandling = () => {
-        if (dataForManuellJournalføring.status === RessursStatus.SUKSESS) {
+        if (dataForManuellJournalføring.isSuccess) {
             const nyBehandlingstype = skjema.felter.behandlingstype.verdi;
             const nyBehandlingsårsak = skjema.felter.behandlingsårsak.verdi;
             const { verdi: behandlingstema } = skjema.felter.behandlingstema;
@@ -527,19 +495,19 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
     };
 
     const erTilordnetInnloggetSaksbehandler = () =>
-        dataForManuellJournalføring.status === RessursStatus.SUKSESS &&
+        dataForManuellJournalføring.isSuccess &&
         dataForManuellJournalføring.data.oppgave.tilordnetRessurs === saksbehandler.navIdent;
 
     const erLesevisning = () => {
         return (
-            dataForManuellJournalføring.status === RessursStatus.SUKSESS &&
+            dataForManuellJournalføring.isSuccess &&
             (dataForManuellJournalføring.data.journalpost.journalstatus !== Journalstatus.MOTTATT ||
                 !erTilordnetInnloggetSaksbehandler())
         );
     };
 
     const kanKnytteJournalpostTilBehandling = () => {
-        if (dataForManuellJournalføring.status !== RessursStatus.SUKSESS) {
+        if (!dataForManuellJournalføring.isSuccess) {
             return false;
         }
         if (
@@ -552,21 +520,21 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
     };
 
     const kanKnyttesTilInstitusjonsfagsak = () => {
-        if (dataForManuellJournalføring.status === RessursStatus.SUKSESS) {
+        if (dataForManuellJournalføring.isSuccess) {
             return dataForManuellJournalføring.data.oppgave.oppgavetype === OppgavetypeFilter.JFR;
         }
         return false;
     };
 
     const settAvsenderLikBruker = () => {
-        if (dataForManuellJournalføring.status === RessursStatus.SUKSESS) {
+        if (dataForManuellJournalføring.isSuccess) {
             skjema.felter.avsenderNavn.validerOgSettFelt(dataForManuellJournalføring.data.person?.navn ?? '');
             skjema.felter.avsenderIdent.validerOgSettFelt(dataForManuellJournalføring.data.person?.personIdent ?? '');
         }
     };
 
     const tilbakestillAvsender = () => {
-        if (dataForManuellJournalføring.status === RessursStatus.SUKSESS) {
+        if (dataForManuellJournalføring.isSuccess) {
             skjema.felter.avsenderNavn.validerOgSettFelt(
                 dataForManuellJournalføring.data.journalpost.avsenderMottaker?.navn ?? ''
             );
@@ -606,6 +574,7 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
         <ManuellJournalføringContext.Provider
             value={{
                 dataForManuellJournalføring,
+                erSkjemaInitialisert,
                 hentetDokument,
                 endreBrukerOgSettNormalFagsak,
                 erLesevisning,

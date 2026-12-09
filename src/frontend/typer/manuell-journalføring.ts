@@ -9,8 +9,8 @@ import type { IPersonInfo } from './person';
 export interface IDataForManuellJournalføring {
     journalpost: IJournalpost;
     oppgave: IOppgave;
-    person?: IPersonInfo;
-    minimalFagsak?: IMinimalFagsak;
+    person?: IPersonInfo | null;
+    minimalFagsak?: IMinimalFagsak | null;
 }
 
 export interface IRestJournalpostDokument {
