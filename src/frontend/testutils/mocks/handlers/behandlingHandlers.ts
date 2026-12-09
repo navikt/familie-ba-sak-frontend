@@ -1,16 +1,18 @@
 import { byggSuksessRessurs } from '@navikt/familie-typer';
-import { BehandlingId } from '@typer/behandling';
 import { HttpResponse, http } from 'msw';
 
-import { BehandlingTestdata } from '../../testdata/behandlingTestdata';
+import { lagBehandling, lagVisningBehandling } from '../../testdata/behandlingTestdata';
+import { hentBehandlingIdFraParams } from '../parametere';
 
 export const behandlingHandlers = [
     http.get<{ fagsakId: string }>('/familie-ba-sak/api/behandlinger/fagsak/:fagsakId', () => {
-        return HttpResponse.json(byggSuksessRessurs([BehandlingTestdata.lagVisningBehandling()]));
+        const visningBehandling = lagVisningBehandling();
+        return HttpResponse.json(byggSuksessRessurs([visningBehandling]));
     }),
     http.get<{ behandlingId: string }>('/familie-ba-sak/api/behandlinger/:behandlingId', ({ params }) => {
-        const behandlingId = BehandlingId.fra(Number(params.behandlingId));
-        return HttpResponse.json(byggSuksessRessurs(BehandlingTestdata.lagBehandling({ behandlingId })));
+        const behandlingId = hentBehandlingIdFraParams(params);
+        const behandling = lagBehandling({ behandlingId });
+        return HttpResponse.json(byggSuksessRessurs(behandling));
     }),
     http.get<{ behandlingId: string }>(
         '/familie-ba-sak/api/behandlinger/:behandlingId/personer-med-ugyldig-etterbetalingsperiode',
