@@ -2,6 +2,7 @@ import { ainntektHandlers } from './ainntektHandlers';
 import { behandlingHandlers } from './behandlingHandlers';
 import { brevmottakerHandlers } from './brevmottakerHandlers';
 import { dokumentHandlers } from './dokumentHandlers';
+import { endretUtbetalingAndelHandlers } from './endretUtbetalingAndelHandlers';
 import { fagsakHandlers } from './fagsakHandlers';
 import { featureToggleHandlers } from './featureToggleHandlers';
 import { historikkinnslagHandlers } from './historikkinnslagHandlers';
@@ -33,6 +34,7 @@ export const handlers = [
     ...loggHandlers,
     ...oppgaveHandlers,
     ...dokumentHandlers,
+    ...endretUtbetalingAndelHandlers,
     ...modiaContextHandlers,
     ...journalpostHandlers,
     ...historikkinnslagHandlers,

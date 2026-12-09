@@ -23,6 +23,7 @@ describe('queryClient', () => {
             queryClient = new QueryClient();
             queryClient.setQueryData(queryKeys.fagsak(fagsak.id), fagsak);
             queryClient.setQueryData(queryKeys.fagsak(annenFagsak.id), annenFagsak);
+            queryClient.setQueryData(queryKeys.endretUtbetalingAndeler(behandling.behandlingId), []);
             queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
             queryClient.setQueryData(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId), []);
             queryClient.setQueryData(queryKeys.historikkinnslag(annenBehandling.behandlingId), []);
@@ -36,6 +37,7 @@ describe('queryClient', () => {
             });
 
             expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(false);
+            expect(erInvalidert(queryKeys.endretUtbetalingAndeler(behandling.behandlingId))).toBe(false);
             expect(erInvalidert(queryKeys.historikkinnslag(behandling.behandlingId))).toBe(false);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(
                 false
@@ -47,6 +49,7 @@ describe('queryClient', () => {
             queryClient.setQueryData(queryKeys.behandling(behandling.behandlingId), behandling);
 
             expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(true);
+            expect(erInvalidert(queryKeys.endretUtbetalingAndeler(behandling.behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.historikkinnslag(behandling.behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.behandling(behandling.behandlingId))).toBe(false);
@@ -63,6 +66,7 @@ describe('queryClient', () => {
 
             expect(queryClient.getQueryState(queryKeys.behandling(behandling.behandlingId))?.dataUpdateCount).toBe(1);
             expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(true);
+            expect(erInvalidert(queryKeys.endretUtbetalingAndeler(behandling.behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.historikkinnslag(behandling.behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(true);
         });
@@ -76,6 +80,7 @@ describe('queryClient', () => {
 
             expect(queryFn).toHaveBeenCalledTimes(2);
             expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(true);
+            expect(erInvalidert(queryKeys.endretUtbetalingAndeler(behandling.behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.historikkinnslag(behandling.behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(true);
             expect(erInvalidert(queryKeys.behandling(behandling.behandlingId))).toBe(false);
@@ -94,6 +99,7 @@ describe('queryClient', () => {
             queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
 
             expect(erInvalidert(queryKeys.fagsak(fagsak.id))).toBe(false);
+            expect(erInvalidert(queryKeys.endretUtbetalingAndeler(behandling.behandlingId))).toBe(false);
             expect(erInvalidert(queryKeys.personerMedUgyldigEtterbetalingsperiode(behandling.behandlingId))).toBe(
                 false
             );

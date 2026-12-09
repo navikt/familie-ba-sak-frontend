@@ -122,7 +122,7 @@ the "Legacy" column exists in older files and is being phased out — do not ext
   Mark queries/mutations that should trigger the global spinner with `meta: { [MetaKey.VIS_SYSTEMET_LASTER]: true }`.
   When the behandling in the cache is updated (any `setQueryData`, or a refetch — not the first fetch),
   `registrerQueryClientLyttere` (`src/frontend/queryClient.ts`) automatically invalidates queries that depend on it
-  (the fagsak, `historikkinnslag`, `personerMedUgyldigEtterbetalingsperiode`). Add new dependencies there.
+  (the fagsak, `endretUtbetalingAndeler`, `historikkinnslag`, `personerMedUgyldigEtterbetalingsperiode`). Add new dependencies there.
   When a request returns an updated behandling, call
   `queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling)` — `BehandlingContext`
   reads the behandling from the query cache (`queryKeys.behandling` accepts a behandling or a behandlingId).
