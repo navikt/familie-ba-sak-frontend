@@ -54,14 +54,14 @@ importers:
         specifier: 8.0.9
         version: 8.0.9
       '@navikt/flagg-ikoner':
-        specifier: 16.0.8
-        version: 16.0.8(@navikt/ds-css@8.23.2)(@navikt/ds-react@8.23.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@navikt/land-verktoy@16.0.8(lodash@4.18.1))(classnames@2.5.1)(lodash@4.18.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 16.0.10
+        version: 16.0.10(@navikt/ds-css@8.23.2)(@navikt/ds-react@8.23.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@navikt/land-verktoy@16.0.10(lodash@4.18.1))(classnames@2.5.1)(lodash@4.18.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@navikt/fnrvalidator':
         specifier: 2.2.1
         version: 2.2.1
       '@navikt/land-verktoy':
-        specifier: 16.0.8
-        version: 16.0.8(lodash@4.18.1)
+        specifier: 16.0.10
+        version: 16.0.10(lodash@4.18.1)
       '@navikt/pino-logger':
         specifier: 5.0.2
         version: 5.0.2(pino@10.4.0)
@@ -121,20 +121,20 @@ importers:
         specifier: 2.6.9
         version: 2.6.9
       '@playwright/test':
-        specifier: 1.65.1
-        version: 1.65.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
       '@testing-library/jest-dom':
         specifier: 8.0.0
-        version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))
+        version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@testing-library/user-event':
-        specifier: 14.6.13
-        version: 14.6.13(@testing-library/dom@10.4.2)
+        specifier: 14.6.14
+        version: 14.6.14(@testing-library/dom@10.4.2)
       '@types/express':
         specifier: 5.0.6
         version: 5.0.6
@@ -151,8 +151,8 @@ importers:
         specifier: 1.11.18
         version: 1.11.18(supports-color@7.2.0)
       '@vitejs/plugin-react':
-        specifier: 6.3.0
-        version: 6.3.0(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
+        specifier: 6.3.1
+        version: 6.3.1(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
       husky:
         specifier: 9.1.7
         version: 9.1.7
@@ -164,7 +164,7 @@ importers:
         version: 17.6.3
       msw:
         specifier: 3.0.8
-        version: 3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
+        version: 3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
       pino-pretty:
         specifier: 13.2.0
         version: 13.2.0
@@ -172,11 +172,11 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
       vite:
-        specifier: 8.4.0
-        version: 8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
+        specifier: 8.4.1
+        version: 8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
 
 packages:
 
@@ -615,12 +615,12 @@ packages:
   '@navikt/familie-typer@8.0.9':
     resolution: {integrity: sha512-bP3YfOg56PijcaB4Z9PVjZcxXMdGYzv0ynmpZ7E2tsBj1QRFc0RyWWm3qn1fwkmT7lu98P15xfyZ/wvaoEW0CQ==, tarball: https://npm.pkg.github.com/download/@navikt/familie-typer/8.0.9/1719367c9efad063d892c02e63db74eb5c6e17e5}
 
-  '@navikt/flagg-ikoner@16.0.8':
-    resolution: {integrity: sha512-QJoi2h5Bv74Ig7aNZMa66FqM/hx0Hv0x3wNMIiKSP3DVhfBvE/vL/JUQ0CxByBmk9/5IUm5llG4pCIwJ1R6zlA==, tarball: https://npm.pkg.github.com/download/@navikt/flagg-ikoner/16.0.8/b62dd63aa5c4c3522cfba2bb5e9b72056bfd9781}
+  '@navikt/flagg-ikoner@16.0.10':
+    resolution: {integrity: sha512-E6xfdqgTdSWLQobeJhytWR4h6aLaUHBe2yqk6zkFEeP2qh7RpOcFusEVpCETSkeJOApoI6f9dVp+A1gPhbyV3g==, tarball: https://npm.pkg.github.com/download/@navikt/flagg-ikoner/16.0.10/c51338a44c00ede10810b1782982ec2f7f317b11}
     peerDependencies:
       '@navikt/ds-css': '>=7'
       '@navikt/ds-react': '>=7'
-      '@navikt/land-verktoy': 16.0.8||^14.0.0
+      '@navikt/land-verktoy': 16.0.10||^14.0.0
       classnames: '2'
       lodash: '4'
       react: '>=18'
@@ -632,8 +632,8 @@ packages:
   '@navikt/fnrvalidator@2.2.1':
     resolution: {integrity: sha512-R6x3MBFC0E/B7oTs+P2jAP+ym7+d6cwSpDsLeMja9IwPpJq3HV/OClFBVWm9fJZPmXfumKRMGy6gqsQPj90ftg==, tarball: https://npm.pkg.github.com/download/@navikt/fnrvalidator/2.2.1/37ed0feb23a7525139ad5512684ff6b0977112c6}
 
-  '@navikt/land-verktoy@16.0.8':
-    resolution: {integrity: sha512-O66HkPUYMJTte6kuxU6T8/2UV1vAfc3KEy96HQYy9jFO9Qr4JPqUhoMjVa4eFUuXnTCXgR9Hn04HcWkIewoLjg==, tarball: https://npm.pkg.github.com/download/@navikt/land-verktoy/16.0.8/d28495da76687c85fd59518c2a218de91151a261}
+  '@navikt/land-verktoy@16.0.10':
+    resolution: {integrity: sha512-54rlmOQCiUX7gA2vnCOC33gYMyTxt53iOWo0OLzZJmwj1eZPsVPBYPlhVve2QdgKPI2m8AnhASSkbaBl5BA6CQ==, tarball: https://npm.pkg.github.com/download/@navikt/land-verktoy/16.0.10/1b06d4b26416372c7faa5931ae33eb211008de34}
     peerDependencies:
       lodash: '4'
 
@@ -823,8 +823,8 @@ packages:
   '@piotrgorecki/i18n-currency-name@1.3.0':
     resolution: {integrity: sha512-Txbw0UmGgyvkZEFzjycmh7hEwYeRftILvx4G72PrMBHoS18PGnPODWbZvw7bi+KoV+buMezEHy8ezojc0f7YvQ==}
 
-  '@playwright/test@1.65.1':
-    resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
+  '@playwright/test@1.65.2':
+    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1126,8 +1126,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@testing-library/user-event@14.6.13':
-    resolution: {integrity: sha512-2LVZGptuB5un1Cu/u31o9adkCwbsUTMp4B4p04xupI7uobvTIpgKidSdShqZiReo/mQmvR9xjgdgTgge4oAbYA==}
+  '@testing-library/user-event@14.6.14':
+    resolution: {integrity: sha512-N2IuJHrFLa4uEpVzOqMjwoFJ26PLjbEZnX+8ogaDKRcKyKGb5WviZW4IZ1zOQZJzIZGpB0ESkG4QTjJ4ViiYtA==}
     engines: {node: '>=12', npm: '>=6'}
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
@@ -1344,8 +1344,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@vitejs/plugin-react@6.3.0':
-    resolution: {integrity: sha512-H9E955aVvD2F4zNHCw4eIZbIfF6xKldlh7MNu+hSU7xwQzh65lI/N+CJWqmfhi0PEjDXIt/H7T7J/4wU63KJiw==}
+  '@vitejs/plugin-react@6.3.1':
+    resolution: {integrity: sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
@@ -1634,8 +1634,8 @@ packages:
     resolution: {integrity: sha512-AdmX6xUzdNASswsFtmwSt7Vj8po9IuqXm0UXz7QKPuEUmPB4XyjGfaAr2PSuELMwkRMVH1EpIkX5bTZGRB3eCA==}
     engines: {node: '>=10'}
 
-  country-data-list@1.6.3:
-    resolution: {integrity: sha512-lyJkUP9bKZW4BkoM4Z3fLvrOwsFQ7bxnnPoR+xtQKbpAyAn7p1xOmnFURJ/oXWuIzDHedqTvZSOLjoRs6ccE7w==}
+  country-data-list@1.7.0:
+    resolution: {integrity: sha512-5e2SQNrOBgZoZ0RcN6xKLO9cuIxOx0bAHDGExqIzyUpk4xhKRsjhi3HospWtnZMdGSMQ9kHlAPZlTjnTcsddbg==}
 
   css.escape@1.5.1:
     resolution: {integrity: sha512-YUifsXXuknHlUsmlgyY0PKzgPOr7/FjCePfHNt0jxm83wHZi44VDMQ7/fGNkjY3/jV1MC+1CmZbaHzugyeRtpg==}
@@ -2587,13 +2587,13 @@ packages:
     resolution: {integrity: sha512-bk1ZMTwG/Vymx+zPoa28MhNzucFvXJWp3csrSuxuHPSMeUettaCoQ5Jvg07mtC4JGNpcfTwz41oVCnNgBK9+vA==}
     hasBin: true
 
-  playwright-core@1.65.1:
-    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.1:
-    resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3122,8 +3122,8 @@ packages:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
 
-  vite@8.4.0:
-    resolution: {integrity: sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw==}
+  vite@8.4.1:
+    resolution: {integrity: sha512-2bl8n3+GkKBKQQR8CZC+t+3NvjWCBNh9S0Dbfu7hr7+Jjeg71jcZk7uKF6mo8GZXjIws+Nl6jhvAfHUO320VuQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -3841,11 +3841,11 @@ snapshots:
 
   '@navikt/familie-typer@8.0.9': {}
 
-  '@navikt/flagg-ikoner@16.0.8(@navikt/ds-css@8.23.2)(@navikt/ds-react@8.23.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@navikt/land-verktoy@16.0.8(lodash@4.18.1))(classnames@2.5.1)(lodash@4.18.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@navikt/flagg-ikoner@16.0.10(@navikt/ds-css@8.23.2)(@navikt/ds-react@8.23.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@navikt/land-verktoy@16.0.10(lodash@4.18.1))(classnames@2.5.1)(lodash@4.18.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@navikt/ds-css': 8.23.2
       '@navikt/ds-react': 8.23.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@navikt/land-verktoy': 16.0.8(lodash@4.18.1)
+      '@navikt/land-verktoy': 16.0.10(lodash@4.18.1)
       classnames: 2.5.1
       lodash: 4.18.1
       react: 19.3.1
@@ -3857,10 +3857,10 @@ snapshots:
 
   '@navikt/fnrvalidator@2.2.1': {}
 
-  '@navikt/land-verktoy@16.0.8(lodash@4.18.1)':
+  '@navikt/land-verktoy@16.0.10(lodash@4.18.1)':
     dependencies:
       '@piotrgorecki/i18n-currency-name': 1.3.0
-      country-data-list: 1.6.3
+      country-data-list: 1.7.0
       i18n-iso-countries: 7.14.0
       lodash: 4.18.1
 
@@ -4066,9 +4066,9 @@ snapshots:
 
   '@piotrgorecki/i18n-currency-name@1.3.0': {}
 
-  '@playwright/test@1.65.1':
+  '@playwright/test@1.65.2':
     dependencies:
-      playwright: 1.65.1
+      playwright: 1.65.2
 
   '@redis/bloom@6.4.0(@redis/client@6.4.0(@opentelemetry/api@1.10.0))':
     dependencies:
@@ -4285,7 +4285,7 @@ snapshots:
       picocolors: 1.1.1
       pretty-format: 27.5.1
 
-  '@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))':
+  '@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))':
     dependencies:
       '@adobe/css-tools': 4.5.0
       '@testing-library/dom': 10.4.2
@@ -4295,7 +4295,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
 
   '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -4307,7 +4307,7 @@ snapshots:
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
 
-  '@testing-library/user-event@14.6.13(@testing-library/dom@10.4.2)':
+  '@testing-library/user-event@14.6.14(@testing-library/dom@10.4.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
 
@@ -4484,20 +4484,20 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vitejs/plugin-react@6.3.0(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
 
-  '@vitest/mocker@5.1.2(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
-      vite: 8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
+      msw: 3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
+      vite: 8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -4729,7 +4729,7 @@ snapshots:
       path-type: 4.0.0
       yaml: 1.10.3
 
-  country-data-list@1.6.3: {}
+  country-data-list@1.7.0: {}
 
   css.escape@1.5.1: {}
 
@@ -5469,7 +5469,7 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)):
+  msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)):
     dependencies:
       '@inquirer/confirm': 6.4.1(@types/node@26.6.11)
       '@msw/url': 0.1.3
@@ -5486,7 +5486,7 @@ snapshots:
     optionalDependencies:
       graphql: 16.14.2
       typescript: 7.0.2
-      vite: 8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - supports-color
@@ -5682,11 +5682,11 @@ snapshots:
       sonic-boom: 4.2.1
       thread-stream: 4.2.1
 
-  playwright-core@1.65.1: {}
+  playwright-core@1.65.2: {}
 
-  playwright@1.65.1:
+  playwright@1.65.2:
     dependencies:
-      playwright-core: 1.65.1
+      playwright-core: 1.65.2
 
   possible-typed-array-names@1.1.0: {}
 
@@ -6252,7 +6252,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1):
+  vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -6266,10 +6266,10 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)):
+  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(msw@3.0.8(@types/node@26.6.11)(graphql@16.14.2)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -6280,7 +6280,7 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.4.0(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.11)(less@4.9.1(supports-color@7.2.0))(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
