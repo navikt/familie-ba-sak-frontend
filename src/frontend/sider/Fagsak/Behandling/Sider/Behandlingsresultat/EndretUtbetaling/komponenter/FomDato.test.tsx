@@ -44,10 +44,6 @@ beforeEach(() => {
     vi.setSystemTime(new Date('2025-12-30T12:00:00Z'));
 });
 
-afterEach(() => {
-    vi.useRealTimers();
-});
-
 describe('FomDato', () => {
     test('skal vise felt for f.o.m.', () => {
         const { screen } = render(<UtfyltFomDato />, { wrapper: Wrapper });

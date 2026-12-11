@@ -298,7 +298,7 @@ describe('EndretUtbetalingAndelRad', () => {
         });
 
         test('skal vise alert når skjema har ulagrede endringer og bruker prøver å lukke', async () => {
-            const alertSpy = vi.spyOn(window, 'alert');
+            const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
 
             const { screen, user } = render(<EndretUtbetalingAndelRad />, { wrapper: Wrapper });
 

@@ -18,13 +18,9 @@ import type { IPersonInfo } from '@typer/person';
 import type { Saksbehandler } from '@typer/saksbehandler';
 import { Tilbakekrevingsbehandlingstype } from '@typer/tilbakekrevingsbehandling';
 import { HttpResponse, http } from 'msw';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/opprettBehandling');
-
-afterEach(() => {
-    vi.restoreAllMocks();
-});
 
 interface WrapperProps {
     fagsak?: IMinimalFagsak;
