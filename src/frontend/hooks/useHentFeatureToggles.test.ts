@@ -1,6 +1,7 @@
 import { hentFeatureToggles } from '@api/hentFeatureToggles';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { lagQueryClient } from '@testutils/queryClient';
 import { FeatureToggle, type FeatureToggles } from '@typer/featureToggles';
 import { logger } from '@utils/logger';
 import type { PropsWithChildren } from 'react';
@@ -11,12 +12,6 @@ import { useHentFeatureToggles } from './useHentFeatureToggles';
 
 vi.mock('@api/hentFeatureToggles');
 
-function makeQueryClient() {
-    return new QueryClient({
-        defaultOptions: { queries: { retry: 0 } },
-    });
-}
-
 afterEach(() => {
     vi.clearAllMocks();
     vi.restoreAllMocks();
@@ -26,7 +21,7 @@ describe('useHentFeatureToggles', () => {
     test('henter feature toggles', async () => {
         const featureToggles: FeatureToggles = { [FeatureToggle.skalObfuskereData]: true };
         vi.mocked(hentFeatureToggles).mockResolvedValue(featureToggles);
-        const queryClient = makeQueryClient();
+        const queryClient = lagQueryClient();
 
         const { result } = renderHook(() => useHentFeatureToggles(), {
             wrapper: ({ children }: PropsWithChildren) =>
@@ -42,7 +37,7 @@ describe('useHentFeatureToggles', () => {
         const feil = new Error('Noe gikk galt');
         vi.mocked(hentFeatureToggles).mockRejectedValue(feil);
         const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
-        const queryClient = makeQueryClient();
+        const queryClient = lagQueryClient();
 
         const { result } = renderHook(() => useHentFeatureToggles(), {
             wrapper: ({ children }: PropsWithChildren) =>
@@ -63,7 +58,7 @@ describe('useHentFeatureToggles', () => {
     });
 
     test('respekterer query options', () => {
-        const queryClient = makeQueryClient();
+        const queryClient = lagQueryClient();
         const { result } = renderHook(() => useHentFeatureToggles({ enabled: false }), {
             wrapper: ({ children }: PropsWithChildren) =>
                 createElement(QueryClientProvider, { client: queryClient }, children),

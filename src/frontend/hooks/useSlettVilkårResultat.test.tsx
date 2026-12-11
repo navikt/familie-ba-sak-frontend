@@ -1,8 +1,9 @@
 import { slettVilkårResultat } from '@api/slettVilkårResultat';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import type { PropsWithChildren } from 'react';
+import { type PropsWithChildren, useState } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { type Parameters, useSlettVilkårResultat } from './useSlettVilkårResultat';
@@ -12,11 +13,7 @@ vi.mock('@api/slettVilkårResultat', () => ({
 }));
 
 function Wrapper({ children }: PropsWithChildren) {
-    const queryClient = new QueryClient({
-        defaultOptions: {
-            mutations: { retry: false },
-        },
-    });
+    const [queryClient] = useState(lagQueryClient);
 
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

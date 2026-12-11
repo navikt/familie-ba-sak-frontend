@@ -1,12 +1,13 @@
 import { hentEllerOpprettTilbakekrevingsvedtaksbrev } from '@api/hentEllerOpprettTilbakekrevingsvedtaksbrev';
 import { useBehandling } from '@hooks/useBehandling';
 import { useSaksbehandler } from '@hooks/useSaksbehandler';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
 import { render } from '@testutils/testrender';
 import { BehandlerRolle, BehandlingSteg } from '@typer/behandling';
-import type { PropsWithChildren } from 'react';
+import { type PropsWithChildren, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { ForhåndsvisTilbakekrevingsvedtaksbrev } from './ForhåndsvisTilbakekrevingsvedtaksbrev';
@@ -19,7 +20,7 @@ const bytes = 'JVBERi0xLjQK'; // base64-encodet "%PDF-1.4"
 const objectUrl = 'blob:http://localhost/abc-123';
 
 function Wrapper({ children }: PropsWithChildren) {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 0 } } });
+    const [queryClient] = useState(lagQueryClient);
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }
 
