@@ -8,6 +8,8 @@ import { type ITotrinnskontroll, TotrinnskontrollBeslutning } from '@typer/totri
 import type { IRestPersonResultat } from '@typer/vilkår';
 import { HttpResponse, http, type RequestHandler } from 'msw';
 
+import { lagUtbetalingsperioder } from './behandlingsdata';
+
 const BEHANDLING_URL = '/familie-ba-sak/api/behandlinger/:behandlingId';
 
 // msw matcher mot URL-kodet sti, så æøå må kodes.
@@ -86,6 +88,9 @@ export function lagBehandlingsmock(
             HttpResponse.json(byggSuksessRessurs(hentFagsak()))
         ),
         http.get(BEHANDLING_URL, () => HttpResponse.json(byggSuksessRessurs(behandling))),
+        http.get(`${BEHANDLING_URL}/utbetalingsperioder`, () =>
+            HttpResponse.json(byggSuksessRessurs(lagUtbetalingsperioder()))
+        ),
         http.get('/familie-ba-sak/api/totrinnskontroll/behandling/:behandlingId', () =>
             HttpResponse.json(byggSuksessRessurs(totrinnskontroll))
         ),

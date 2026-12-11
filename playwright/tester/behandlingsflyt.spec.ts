@@ -40,7 +40,6 @@ test('skal behandle en søknad fra opprettelse til godkjent vedtak', async ({ pa
 
     const behandling = lagBehandlingPåSteg(BehandlingSteg.REGISTRERE_SØKNAD, {
         personResultater: [],
-        utbetalingsperioder: [],
         personerMedAndelerTilkjentYtelse: [],
     });
 

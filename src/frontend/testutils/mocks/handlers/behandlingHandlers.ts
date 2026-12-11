@@ -23,4 +23,7 @@ export const behandlingHandlers = [
     http.get<{ behandlingId: string }>('/familie-ba-sak/api/behandlinger/:behandlingId/migreringsdato', () => {
         return HttpResponse.json(byggSuksessRessurs(null));
     }),
+    http.get<{ behandlingId: string }>('/familie-ba-sak/api/behandlinger/:behandlingId/utbetalingsperioder', () => {
+        return HttpResponse.json(byggSuksessRessurs([]));
+    }),
 ];
