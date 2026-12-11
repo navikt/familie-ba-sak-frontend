@@ -3,9 +3,10 @@ import { useErLesevisning } from '@hooks/useErLesevisning';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '@testutils/testrender';
@@ -126,7 +127,7 @@ describe('EndringstidspunktDialog', () => {
         );
 
         const behandling = lagBehandling();
-        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const queryClient = lagQueryClient();
         queryClient.setQueryData(queryKeys.endringstidspunkt(behandling.behandlingId), '2024-01-01');
 
         const { screen } = render(<EndringstidspunktDialog />, {
@@ -165,7 +166,7 @@ describe('EndringstidspunktDialog', () => {
 
         const behandling = lagBehandling();
         const endringstidspunktQueryKey = queryKeys.endringstidspunkt(behandling.behandlingId);
-        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const queryClient = lagQueryClient();
 
         // React Query beholder bare feilen under ny henting dersom queryen tidligere har hatt data
         queryClient.setQueryData(endringstidspunktQueryKey, '2024-01-01');
@@ -202,7 +203,7 @@ describe('EndringstidspunktDialog', () => {
         server.use(http.get(ENDRINGSTIDSPUNKT_URL, () => HttpResponse.error()));
 
         const behandling = lagBehandling();
-        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const queryClient = lagQueryClient();
         queryClient.setQueryData(queryKeys.endringstidspunkt(behandling.behandlingId), '2024-01-01');
 
         const { screen } = render(<EndringstidspunktDialog />, {

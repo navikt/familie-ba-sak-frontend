@@ -6,7 +6,7 @@ import { ModalProvider } from '@context/ModalContext';
 import { SaksbehandlerProvider } from '@context/SaksbehandlerContext';
 import { TekniskFeilModalProvider } from '@context/TekniskFeilModalContext';
 import { ToastProvider } from '@context/ToastContext';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type RenderOptions, render as rtlRender, screen as rtlScreen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { FeatureToggles } from '@typer/featureToggles';
@@ -14,21 +14,9 @@ import type { Saksbehandler } from '@typer/saksbehandler';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 
-import { registrerQueryClientLyttere } from '../queryClient';
 import { skruPåAlleToggles } from './mocks/handlers/featureToggleHandlers';
+import { lagQueryClient } from './queryClient';
 import { lagSaksbehandler } from './testdata/saksbehandlerTestdata';
-
-export function lagTestQueryClient() {
-    const queryClient = new QueryClient({
-        defaultOptions: {
-            queries: {
-                retry: 0,
-            },
-        },
-    });
-    registrerQueryClientLyttere(queryClient);
-    return queryClient;
-}
 
 interface Props extends PropsWithChildren {
     queryClient?: QueryClient;
@@ -39,7 +27,7 @@ interface Props extends PropsWithChildren {
 }
 
 export function TestProviders({
-    queryClient = lagTestQueryClient(), // Ny instans for hver test
+    queryClient = lagQueryClient(), // Ny instans for hver test
     initialEntries = [{ pathname: '/' }],
     saksbehandler = lagSaksbehandler(),
     fjernRessursSomLasterTimeout = 0,

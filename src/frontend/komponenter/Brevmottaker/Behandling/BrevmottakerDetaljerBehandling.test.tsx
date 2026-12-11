@@ -4,9 +4,10 @@ import { useBehandlingId } from '@hooks/useBehandlingId';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { AlertType, ToastTyper } from '@komponenter/Toast/typer';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { render, TestProviders } from '@testutils/testrender';
@@ -27,7 +28,7 @@ let queryClient: QueryClient;
 describe('BrevmottakerDetaljerBehandling', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        queryClient = new QueryClient();
+        queryClient = lagQueryClient();
         vi.mocked(useErLesevisning).mockReturnValue(false);
         vi.mocked(useBehandlingId).mockReturnValue(BEHANDLING_ID);
         vi.spyOn(ToastContext, 'useToastContext').mockReturnValue({

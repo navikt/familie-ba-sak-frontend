@@ -20,7 +20,16 @@ describe('queryClient', () => {
         }
 
         beforeEach(() => {
-            queryClient = new QueryClient();
+            queryClient = new QueryClient({
+                defaultOptions: {
+                    queries: {
+                        gcTime: Number.POSITIVE_INFINITY,
+                    },
+                    mutations: {
+                        gcTime: Number.POSITIVE_INFINITY,
+                    },
+                },
+            });
             queryClient.setQueryData(queryKeys.fagsak(fagsak.id), fagsak);
             queryClient.setQueryData(queryKeys.fagsak(annenFagsak.id), annenFagsak);
             queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);

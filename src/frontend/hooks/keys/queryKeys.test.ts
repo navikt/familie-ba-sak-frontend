@@ -75,7 +75,16 @@ describe('queryKeys', () => {
     }
 
     beforeEach(() => {
-        queryClient = new QueryClient();
+        queryClient = new QueryClient({
+            defaultOptions: {
+                queries: {
+                    gcTime: Number.POSITIVE_INFINITY,
+                },
+                mutations: {
+                    gcTime: Number.POSITIVE_INFINITY,
+                },
+            },
+        });
     });
 
     test.each(Object.entries(personnøkler))('skal invalidere %s når personen invalideres', async (_, nøkkel) => {

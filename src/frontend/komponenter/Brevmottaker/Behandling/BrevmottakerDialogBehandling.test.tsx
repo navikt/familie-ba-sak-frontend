@@ -4,9 +4,10 @@ import { useErLesevisning } from '@hooks/useErLesevisning';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { BrevmottakereBehandlingProvider } from '@sider/Fagsak/Behandling/BrevmottakereBehandlingContext';
 import { BrukerProvider } from '@sider/Fagsak/BrukerContext';
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { type Screen, waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagPerson } from '@testutils/testdata/personTestdata';
@@ -46,7 +47,7 @@ function Wrapper({ brevmottakere, children }: WrapperProps) {
 describe('BrevmottakerDialogBehandling', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        queryClient = new QueryClient();
+        queryClient = lagQueryClient();
         vi.mocked(useErLesevisning).mockReturnValue(false);
         vi.mocked(useBehandlingId).mockReturnValue(BEHANDLING_ID);
     });

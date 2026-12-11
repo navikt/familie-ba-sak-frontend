@@ -203,14 +203,16 @@ the "Legacy" column exists in older files and is being phased out — do not ext
 
 - When testing fetching or mutation-driven cache updates, let the real hooks make requests intercepted by msw.
   For tests that only need already-loaded data, seeding the cache is fine.
-- Create your own client with `lagTestQueryClient()` and pass it as `<TestProviders queryClient={queryClient}>` when the
-  test needs to:
+- Create your own client with `lagQueryClient()` from `@testutils/queryClient` and pass it as
+  `<TestProviders queryClient={queryClient}>` when the test needs to:
   - seed data the component expects to be loaded already, without a request (e.g.
     `queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), [])`).
   - check cache side effects after a mutation, e.g. `queryClient.getQueryData(queryKeys.behandling(...))` or
     `queryClient.getQueryState(queryKeys.historikkinnslag(...))?.isInvalidated`.
-- Use `lagTestQueryClient()`, not `new QueryClient()`. It registers `registrerQueryClientLyttere`, so invalidation
-  of queries that depend on the behandling runs just as in the app.
+- Use `lagQueryClient()` for component and hook tests. It registers `registrerQueryClientLyttere`, so
+  invalidation of queries that depend on the behandling runs just as in the app. Use a bare `QueryClient` only
+  when testing the listener itself or isolating query and mutation keys from app behavior.
+- By default, the test client does not evict inactive queries or mutations.
 - Always build keys with `queryKeys`, never as hand-written arrays.
 
 ### Test data

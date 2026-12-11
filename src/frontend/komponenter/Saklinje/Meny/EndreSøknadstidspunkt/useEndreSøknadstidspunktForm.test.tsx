@@ -1,8 +1,9 @@
 import type { RegistrertSøknadstidspunkt } from '@api/hentRegistrerteSøknadstidspunkter';
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { kjønnType } from '@navikt/familie-typer';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { Behandlingstype, BehandlingÅrsak, type IBehandling } from '@typer/behandling';
 import { BehandlingUnderkategori } from '@typer/behandlingstema';
@@ -66,7 +67,7 @@ beforeEach(() => {
 
 const renderForm = (søknadstidspunkter: RegistrertSøknadstidspunkt[]) => {
     const lukkModal = vi.fn();
-    const queryClient = new QueryClient();
+    const queryClient = lagQueryClient();
     const invalidateQueriesSpy = vi.spyOn(queryClient, 'invalidateQueries');
     const wrapper = ({ children }: PropsWithChildren) => (
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
