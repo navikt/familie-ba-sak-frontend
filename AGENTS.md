@@ -222,6 +222,8 @@ the "Legacy" column exists in older files and is being phased out — do not ext
   time. Use `vi.setSystemTime(new Date('2025-01-15'))` in `beforeEach` and `vi.useRealTimers()` in `afterEach`.
   Without `vi.useFakeTimers()` this mocks only `Date`, so `user-event` and msw are unaffected.
 - Use fixed dates in test data (`'2025-01-15'`), not dates computed from `new Date()`.
+- The date-fns locale is set to `nb` before each test in `vitest.setup.ts`, as in the app. Tests that need
+  another locale set it with `setDefaultOptions` in `beforeEach` or in the test, not in `beforeAll`.
 
 ### Style
 
