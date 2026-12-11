@@ -7,7 +7,7 @@ interface PaginationContextValue {
     setPage: (page: number, options?: NavigateOptions) => void;
 }
 
-const PAGE_SEARCH_PARAM = 'side';
+export const PAGE_SEARCH_PARAM = 'side';
 
 const PaginationContext = createContext<PaginationContextValue | undefined>(undefined);
 

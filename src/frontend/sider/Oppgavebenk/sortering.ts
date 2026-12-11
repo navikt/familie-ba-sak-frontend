@@ -8,19 +8,90 @@ import {
     type IOppgave,
     type PrioritetFilter,
 } from '@typer/oppgave';
-import { Sorteringsrekkefølge } from '@utils/tabell';
+import { LocalStorage, LocalStorageKeyFactory } from '@utils/localStorage';
 
 export enum Sorteringsnøkkel {
-    OPPRETTET_TIDSPUNKT = 'opprettetTidspunkt',
+    REGISTRERT_DATO = 'registrertDato',
     OPPGAVETYPE = 'oppgavetype',
-    BEHANDLINGSTEMA = 'behandlingstema',
+    GJELDER = 'gjelder',
     BEHANDLINGSTYPE = 'behandlingstype',
-    FRIST_FERDIGSTILLELSE = 'fristFerdigstillelse',
+    FRIST = 'frist',
     PRIORITET = 'prioritet',
     BESKRIVELSE = 'beskrivelse',
-    IDENT = 'ident',
-    TILDELT_ENHETSNR = 'tildeltEnhetsnr',
-    TILORDNET_RESSURS = 'tilordnetRessurs',
+    BRUKER = 'bruker',
+    ENHET = 'enhet',
+    SAKSBEHANDLER = 'saksbehandler',
+}
+
+const SORTERING_SØKEPARAMETER = 'sortering';
+const RETNING_SØKEPARAMETER = 'retning';
+
+export type Retning = Exclude<SortState['direction'], 'none'>;
+
+const norskRetning: Record<Retning, string> = {
+    ascending: 'stigende',
+    descending: 'synkende',
+};
+
+function hentRetningFraNorsk(verdi: unknown): Retning | undefined {
+    const retninger = Object.keys(norskRetning) as Retning[];
+    return retninger.find(retning => norskRetning[retning] === verdi);
+}
+
+export interface Oppgavesortering {
+    orderBy: Sorteringsnøkkel;
+    direction: Retning;
+}
+
+const STANDARDSORTERING: Oppgavesortering = {
+    orderBy: Sorteringsnøkkel.REGISTRERT_DATO,
+    direction: 'ascending',
+};
+
+export function erSorteringsnøkkel(verdi: unknown): verdi is Sorteringsnøkkel {
+    return Object.values<unknown>(Sorteringsnøkkel).includes(verdi);
+}
+
+function lagOppgavesortering(sorteringsnøkkel: unknown, retning: unknown): Oppgavesortering | undefined {
+    if (!erSorteringsnøkkel(sorteringsnøkkel)) {
+        return undefined;
+    }
+    const retningFraNorsk = hentRetningFraNorsk(retning);
+    if (!retningFraNorsk) {
+        return undefined;
+    }
+    return { orderBy: sorteringsnøkkel, direction: retningFraNorsk };
+}
+
+export function hentSorteringFraURL(searchParams: URLSearchParams): Oppgavesortering | undefined {
+    const sortering = searchParams.get(SORTERING_SØKEPARAMETER);
+    const retning = searchParams.get(RETNING_SØKEPARAMETER);
+    return lagOppgavesortering(sortering, retning);
+}
+
+export function settSorteringISøkeparametere(searchParams: URLSearchParams, sortering: Oppgavesortering) {
+    searchParams.set(SORTERING_SØKEPARAMETER, sortering.orderBy);
+    searchParams.set(RETNING_SØKEPARAMETER, norskRetning[sortering.direction]);
+}
+
+function hentSorteringFraLocalStorage(): Oppgavesortering | undefined {
+    try {
+        const lagretSortering = JSON.parse(LocalStorage.get(LocalStorageKeyFactory.oppgavesortering()) ?? 'null');
+        const sortering = lagretSortering?.sortering;
+        const retning = lagretSortering?.retning;
+        return lagOppgavesortering(sortering, retning);
+    } catch {
+        return undefined;
+    }
+}
+
+export function lagreSorteringILocalStorage(sortering: Oppgavesortering) {
+    const value = { sortering: sortering.orderBy, retning: norskRetning[sortering.direction] };
+    LocalStorage.set(LocalStorageKeyFactory.oppgavesortering(), JSON.stringify(value));
+}
+
+export function hentSortering(searchParams: URLSearchParams): Oppgavesortering {
+    return hentSorteringFraURL(searchParams) ?? hentSorteringFraLocalStorage() ?? STANDARDSORTERING;
 }
 
 const collator = new Intl.Collator('nb');
@@ -36,35 +107,32 @@ const prioritetsrangering = {
 
 function hentSorteringsverdi(oppgave: IOppgave, sorteringsnøkkel: Sorteringsnøkkel): string | number | undefined {
     switch (sorteringsnøkkel) {
-        case Sorteringsnøkkel.OPPRETTET_TIDSPUNKT:
+        case Sorteringsnøkkel.REGISTRERT_DATO:
             return oppgave.opprettetTidspunkt || undefined;
         case Sorteringsnøkkel.OPPGAVETYPE:
             return oppgave.oppgavetype ? hentOppgavetypenavn(oppgave) : undefined;
-        case Sorteringsnøkkel.BEHANDLINGSTEMA:
+        case Sorteringsnøkkel.GJELDER:
             return oppgave.behandlingstema ? hentBehandlingstemanavn(oppgave) : undefined;
         case Sorteringsnøkkel.BEHANDLINGSTYPE:
             return oppgave.behandlingstype ? hentBehandlingstypenavn(oppgave) : undefined;
-        case Sorteringsnøkkel.FRIST_FERDIGSTILLELSE:
+        case Sorteringsnøkkel.FRIST:
             return oppgave.fristFerdigstillelse || undefined;
         case Sorteringsnøkkel.PRIORITET:
             return prioritetsrangering[oppgave.prioritet as Prioritet];
         case Sorteringsnøkkel.BESKRIVELSE:
             return oppgave.beskrivelse || undefined;
-        case Sorteringsnøkkel.IDENT:
+        case Sorteringsnøkkel.BRUKER:
             return hentFolkeregisterident(oppgave);
-        case Sorteringsnøkkel.TILDELT_ENHETSNR:
+        case Sorteringsnøkkel.ENHET:
             return oppgave.tildeltEnhetsnr ? hentEnhetsnavn(oppgave) : undefined;
-        case Sorteringsnøkkel.TILORDNET_RESSURS:
+        case Sorteringsnøkkel.SAKSBEHANDLER:
             return oppgave.tilordnetRessurs || undefined;
     }
 }
 
-export function sorterOppgaver(oppgaver: IOppgave[], sortering: SortState | undefined): IOppgave[] {
-    if (!sortering) {
-        return oppgaver;
-    }
-    const sorteringsnøkkel = sortering.orderBy as Sorteringsnøkkel;
-    const retning = sortering.direction === Sorteringsrekkefølge.STIGENDE ? 1 : -1;
+export function sorterOppgaver(oppgaver: IOppgave[], sortering: Oppgavesortering): IOppgave[] {
+    const sorteringsnøkkel = sortering.orderBy;
+    const retning = sortering.direction === 'ascending' ? 1 : -1;
     return oppgaver.toSorted((a, b) => {
         const sorteringsverdiA = hentSorteringsverdi(a, sorteringsnøkkel);
         const sorteringsverdiB = hentSorteringsverdi(b, sorteringsnøkkel);
