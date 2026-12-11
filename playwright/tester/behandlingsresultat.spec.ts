@@ -25,6 +25,7 @@ const BEHANDLINGSRESULTAT_STEG_URL = encodeURI(
 );
 const UFULLSTENDIG_ENDRET_UTBETALING =
     'Du har opprettet en eller flere endrede utbetalingsperioder som er ufullstendig utfylt. Disse må enten fylles ut eller slettes før du kan gå videre.';
+const ENDRET_UTBETALING_ANDELER_URL = '/familie-ba-sak/api/endretutbetalingandel/behandling/:behandlingId';
 
 function lagUtvidetBarnetrygdForSøker() {
     return PersonTestdata.lagPersonMedAndelerTilkjentYtelse({
@@ -111,28 +112,23 @@ test.describe('Behandlingsresultat', () => {
 
         const behandlingsmock = lagBehandlingsmock(behandling);
 
+        let endretUtbetalingAndeler: IRestEndretUtbetalingAndel[] = [];
+
         apiMock.use(
             ...behandlingsmock.handlers,
-            http.post('/familie-ba-sak/api/endretutbetalingandel/:behandlingId', () =>
-                HttpResponse.json(
-                    byggSuksessRessurs(
-                        behandlingsmock.oppdater({
-                            endretUtbetalingAndeler: [{ id: 1, personIdenter: [], erTilknyttetAndeler: false }],
-                        })
-                    )
-                )
+            http.get(ENDRET_UTBETALING_ANDELER_URL, () =>
+                HttpResponse.json(byggSuksessRessurs(endretUtbetalingAndeler))
             ),
+            http.post('/familie-ba-sak/api/endretutbetalingandel/:behandlingId', () => {
+                endretUtbetalingAndeler = [{ id: 1, personIdenter: [], erTilknyttetAndeler: false }];
+                return HttpResponse.json(byggSuksessRessurs(behandlingsmock.hent()));
+            }),
             http.put<never, IRestEndretUtbetalingAndel>(
                 '/familie-ba-sak/api/endretutbetalingandel/:behandlingId/:id',
                 async ({ request }) => {
                     const endretUtbetalingAndel = await request.json();
-                    return HttpResponse.json(
-                        byggSuksessRessurs(
-                            behandlingsmock.oppdater({
-                                endretUtbetalingAndeler: [{ ...endretUtbetalingAndel, erTilknyttetAndeler: true }],
-                            })
-                        )
-                    );
+                    endretUtbetalingAndeler = [{ ...endretUtbetalingAndel, erTilknyttetAndeler: true }];
+                    return HttpResponse.json(byggSuksessRessurs(behandlingsmock.hent()));
                 }
             )
         );
@@ -175,6 +171,27 @@ test.describe('Behandlingsresultat', () => {
             erTilknyttetAndeler: false,
         });
         await expect(skjema).toBeHidden();
+        await expect(page.getByRole('cell', { name: 'Ja - Delt utbetaling' })).toBeVisible();
+    });
+
+    test('skal vise feilmeldingen fra backend når de endrede utbetalingsperiodene ikke kan hentes', async ({
+        page,
+        apiMock,
+    }) => {
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT);
+        const feilmelding = 'Fant ikke de endrede utbetalingsperiodene.';
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
+        apiMock.use(
+            http.get(ENDRET_UTBETALING_ANDELER_URL, () => HttpResponse.json(byggFunksjonellFeilRessurs(feilmelding))),
+            ...behandlingsmock.handlers
+        );
+
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse`);
+
+        await expect(page.getByText('Klarte ikke å hente de endrede utbetalingsperiodene')).toBeVisible();
+        await expect(page.getByText(feilmelding)).toBeVisible();
     });
 
     test('skal vise fødselsnummeret på høyde med tidslinjeraden til personen', async ({ page, apiMock }) => {

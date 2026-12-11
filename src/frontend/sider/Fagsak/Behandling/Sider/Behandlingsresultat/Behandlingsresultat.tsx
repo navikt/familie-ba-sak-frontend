@@ -2,6 +2,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
+import { useHentEndretUtbetalingAndeler } from '@hooks/useHentEndretUtbetalingAndeler';
 import { useHentPersonerMedUgyldigEtterbetalingsperiode } from '@hooks/useHentPersonerMedUgyldigEtterbetalingsperiode';
 import { useOppdaterBehandlingsresultat } from '@hooks/useOppdaterBehandlingsresultat';
 import { useOpprettEndretUtbetalingAndel } from '@hooks/useOpprettEndretUtbetalingAndel';
@@ -56,6 +57,10 @@ const Behandlingsresultat = () => {
             }
         },
     });
+
+    const { data: endretUtbetalingAndeler = [], error: endretUtbetalingAndelerError } = useHentEndretUtbetalingAndeler(
+        behandling.behandlingId
+    );
 
     const {
         mutate: opprettEndretUtbetalingAndel,
@@ -149,6 +154,16 @@ const Behandlingsresultat = () => {
                     </LocalAlert>
                 </Box>
             )}
+            {endretUtbetalingAndelerError && (
+                <Box marginBlock={'space-0 space-16'}>
+                    <LocalAlert status="error">
+                        <LocalAlert.Header>
+                            <LocalAlert.Title>Klarte ikke å hente de endrede utbetalingsperiodene</LocalAlert.Title>
+                        </LocalAlert.Header>
+                        <LocalAlert.Content>{endretUtbetalingAndelerError.message}</LocalAlert.Content>
+                    </LocalAlert>
+                </Box>
+            )}
             {erMigreringFraInfotrygd && <MigreringInfoboks />}
             <TilkjentYtelseTidslinje
                 grunnlagPersoner={grunnlagPersoner}
@@ -181,8 +196,8 @@ const Behandlingsresultat = () => {
                     valutakurser={valutakurser}
                 />
             )}
-            {behandling.endretUtbetalingAndeler.length > 0 && (
-                <EndretUtbetalingAndelTabell åpenBehandling={behandling} />
+            {endretUtbetalingAndeler.length > 0 && (
+                <EndretUtbetalingAndelTabell endretUtbetalingAndeler={endretUtbetalingAndeler} />
             )}
             {harKompetanser && (
                 <KompetanseSkjema
