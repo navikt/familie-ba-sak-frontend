@@ -25,8 +25,7 @@ function Wrapper({ children }: PropsWithChildren) {
 }
 
 beforeEach(() => {
-    // jsdom implementerer ikke createObjectURL, så den må stubbes
-    window.URL.createObjectURL = vi.fn().mockReturnValue(objectUrl);
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue(objectUrl);
     vi.mocked(useBehandling).mockReturnValue(lagBehandling({ steg: BehandlingSteg.SEND_TIL_BESLUTTER }));
     vi.mocked(useSaksbehandler).mockReturnValue(lagSaksbehandler({ rolle: BehandlerRolle.SAKSBEHANDLER }));
 });

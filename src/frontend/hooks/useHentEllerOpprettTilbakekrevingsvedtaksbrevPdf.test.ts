@@ -15,8 +15,7 @@ const blob = new Blob([bytes], { type: 'application/pdf' });
 const objectUrl = 'blob:http://localhost/abc-123';
 
 beforeEach(() => {
-    // jsdom implementerer ikke createObjectURL, så den må stubbes
-    window.URL.createObjectURL = vi.fn().mockReturnValue(objectUrl);
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue(objectUrl);
 });
 
 afterEach(() => {
