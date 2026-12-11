@@ -118,7 +118,8 @@ describe('EndreBehandlendeEnhetModal', () => {
         const { screen, user } = render(<EndreBehandlendeEnhetModal lukkModal={lukkModal} />, { wrapper: Wrapper });
 
         await user.selectOptions(screen.getByRole('combobox', { name: 'Velg ny enhet' }), '4806');
-        await user.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Flytter saken til riktig enhet.');
+        await user.click(screen.getByRole('textbox', { name: 'Begrunnelse' }));
+        await user.paste('Flytter saken til riktig enhet.');
         await user.click(screen.getByRole('button', { name: 'Bekreft' }));
 
         await waitFor(() => expect(lukkModal).toHaveBeenCalledOnce());
@@ -135,7 +136,8 @@ describe('EndreBehandlendeEnhetModal', () => {
         const { screen, user } = render(<EndreBehandlendeEnhetModal lukkModal={lukkModal} />, { wrapper: Wrapper });
 
         await user.selectOptions(screen.getByRole('combobox', { name: 'Velg ny enhet' }), '4806');
-        await user.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Flytter saken til riktig enhet.');
+        await user.click(screen.getByRole('textbox', { name: 'Begrunnelse' }));
+        await user.paste('Flytter saken til riktig enhet.');
         await user.click(screen.getByRole('button', { name: 'Bekreft' }));
 
         expect(await screen.findByText('Kunne ikke oppdatere enhet.')).toBeInTheDocument();
