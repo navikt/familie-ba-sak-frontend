@@ -40,12 +40,7 @@ function UtfyltFomDato({ erLesevisning = false }: { erLesevisning?: boolean }) {
 }
 
 beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2025-12-30T12:00:00Z'));
-});
-
-afterEach(() => {
-    vi.useRealTimers();
 });
 
 describe('FomDato', () => {
