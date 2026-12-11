@@ -1,16 +1,10 @@
 import { lagBrevmottakerFagsak } from '@testutils/testdata/brevmottakerTestdata';
 import { Målform } from '@typer/søknad';
-import { setDefaultOptions } from 'date-fns';
-import { nb } from 'date-fns/locale';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { Informasjonsbrev, opplysningsdokumenter } from '../Behandling/Høyremeny/Brev/typer';
 import { DokumentÅrsak } from './dokumentÅrsakTyper';
 import { hentDeltBostedMultiselectVerdierForBarn, transformerSkjemaData } from './transformerSkjemaData';
 import type { DokumentutsendingBarn, DokumentutsendingFormValues } from './useDokumentutsendingSkjema';
-
-beforeAll(() => {
-    setDefaultOptions({ locale: nb });
-});
 
 const brevmottakereFagsak = [lagBrevmottakerFagsak()];
 
