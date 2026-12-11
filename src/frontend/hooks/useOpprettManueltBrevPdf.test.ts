@@ -4,7 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
 import type { IManueltBrevRequestPåBehandling } from '@typer/dokument';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { useOpprettManueltBrevPdf } from './useOpprettManueltBrevPdf';
 
@@ -13,8 +13,9 @@ vi.mock('@utils/blob', () => ({
     opprettPdfBlob: vi.fn().mockReturnValue(new Blob(['pdf'], { type: 'application/pdf' })),
 }));
 
-window.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock-url');
-window.URL.revokeObjectURL = vi.fn();
+beforeEach(() => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+});
 
 afterEach(() => {
     vi.clearAllMocks();

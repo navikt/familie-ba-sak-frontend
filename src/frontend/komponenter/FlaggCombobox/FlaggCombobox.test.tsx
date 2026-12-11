@@ -1,6 +1,6 @@
 import { fireEvent } from '@testing-library/dom';
 import { useState } from 'react';
-import { afterAll, beforeAll, vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
 import { render } from '../../testutils/testrender';
 import { FlaggCombobox, type FlaggComboboxOption } from './FlaggCombobox';
 
@@ -62,42 +62,22 @@ function MultiComboboxWrapper({ label, options, initialValue, onChangeMock }: Mu
 }
 
 describe('FlaggCombobox', () => {
-    // --- Localized Virtualizer Mocks ---
-    const originalResizeObserver = globalThis.ResizeObserver;
-    const originalOffsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
-    const originalOffsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
-    const originalClientHeight = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight');
-    const originalClientWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth');
-    const originalGetBoundingClientRect = Element.prototype.getBoundingClientRect;
+    // Virtualiseringen trenger målinger som jsdom ikke har.
+    beforeEach(() => {
+        vi.stubGlobal(
+            'ResizeObserver',
+            class ResizeObserver {
+                observe() {}
+                unobserve() {}
+                disconnect() {}
+            }
+        );
 
-    beforeAll(() => {
-        globalThis.ResizeObserver = class ResizeObserver {
-            observe() {}
-            unobserve() {}
-            disconnect() {}
-        };
-
-        Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
-            configurable: true,
-            value: 500,
-        });
-
-        Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
-            configurable: true,
-            value: 300,
-        });
-
-        Object.defineProperty(Element.prototype, 'clientHeight', {
-            configurable: true,
-            value: 500,
-        });
-
-        Object.defineProperty(Element.prototype, 'clientWidth', {
-            configurable: true,
-            value: 300,
-        });
-
-        Element.prototype.getBoundingClientRect = vi.fn(() => ({
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(500);
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300);
+        vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(500);
+        vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(300);
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
             width: 300,
             height: 500,
             top: 0,
@@ -107,27 +87,7 @@ describe('FlaggCombobox', () => {
             x: 0,
             y: 0,
             toJSON: () => {},
-        }));
-    });
-
-    afterAll(() => {
-        // Restore everything so other tests aren't impacted!
-        globalThis.ResizeObserver = originalResizeObserver;
-
-        if (originalOffsetHeight) {
-            Object.defineProperty(HTMLElement.prototype, 'offsetHeight', originalOffsetHeight);
-        }
-        if (originalOffsetWidth) {
-            Object.defineProperty(HTMLElement.prototype, 'offsetWidth', originalOffsetWidth);
-        }
-        if (originalClientHeight) {
-            Object.defineProperty(Element.prototype, 'clientHeight', originalClientHeight);
-        }
-        if (originalClientWidth) {
-            Object.defineProperty(Element.prototype, 'clientWidth', originalClientWidth);
-        }
-
-        Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+        });
     });
 
     it('should be possible to select a single currency and see it in the input', async () => {

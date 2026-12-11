@@ -4,7 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
 import { Målform } from '@typer/søknad';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { useForhåndsvisBrevPåFagsak } from './useForhåndsvisBrevPåFagsak';
 
@@ -13,8 +13,9 @@ vi.mock('../utils/blob', () => ({
     opprettPdfBlob: vi.fn().mockReturnValue(new Blob(['pdf'], { type: 'application/pdf' })),
 }));
 
-window.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock-url');
-window.URL.revokeObjectURL = vi.fn();
+beforeEach(() => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+});
 
 afterEach(() => {
     vi.clearAllMocks();
