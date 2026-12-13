@@ -122,6 +122,9 @@ export const queryKeys = {
     totrinnskontroll: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'totrinnskontroll'] as const;
     },
+    utbetalingsperioder: (behandlingId: BehandlingId) => {
+        return [...behandlingQueryKey(behandlingId), 'utbetalingsperioder'] as const;
+    },
     validerBehandlingsresultat: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'valider-behandlingsresultat'] as const;
     },

@@ -9,7 +9,11 @@ import { BehandlerRolle, type BehandlingSteg, type IBehandling } from '@typer/be
 import { YtelseType } from '@typer/beregning';
 import { PersonType } from '@typer/person';
 import { type IRestVedtakBegrunnelseTilknyttetVilkår, VedtakBegrunnelseType } from '@typer/vedtak';
-import { type IVedtaksperiodeMedBegrunnelser, Vedtaksperiodetype } from '@typer/vedtaksperiode';
+import {
+    type IVedtaksperiodeMedBegrunnelser,
+    type Utbetalingsperiode,
+    Vedtaksperiodetype,
+} from '@typer/vedtaksperiode';
 import { type IRestPersonResultat, Regelverk, Resultat, VilkårType } from '@typer/vilkår';
 import { HttpResponse, http } from 'msw';
 
@@ -97,19 +101,23 @@ export function lagPersonResultater({
     ];
 }
 
-/** Ordinær barnetrygd for barnet fra måneden etter fødsel til måneden før det fyller 18 år. */
-export function lagTilkjentYtelse(): Pick<IBehandling, 'utbetalingsperioder' | 'personerMedAndelerTilkjentYtelse'> {
+/** Utbetalingsperioden som hører til den tilkjente ytelsen i `lagTilkjentYtelse`. */
+export function lagUtbetalingsperioder(): Utbetalingsperiode[] {
     const barn = lagPersoner()[1];
+    return [
+        VedtaksperiodeTestdata.lagUtbetalingsperiode({
+            periodeFom: '2020-03-01',
+            periodeTom: '2038-01-31',
+            utbetalingsperiodeDetaljer: [
+                VedtaksperiodeTestdata.lagUtbetalingsperiodeDetalj({ person: barn, utbetaltPerMnd: ORDINÆR_SATS }),
+            ],
+        }),
+    ];
+}
+
+/** Ordinær barnetrygd for barnet fra måneden etter fødsel til måneden før det fyller 18 år. */
+export function lagTilkjentYtelse(): Pick<IBehandling, 'personerMedAndelerTilkjentYtelse'> {
     return {
-        utbetalingsperioder: [
-            VedtaksperiodeTestdata.lagUtbetalingsperiode({
-                periodeFom: '2020-03-01',
-                periodeTom: '2038-01-31',
-                utbetalingsperiodeDetaljer: [
-                    VedtaksperiodeTestdata.lagUtbetalingsperiodeDetalj({ person: barn, utbetaltPerMnd: ORDINÆR_SATS }),
-                ],
-            }),
-        ],
         personerMedAndelerTilkjentYtelse: [
             PersonTestdata.lagPersonMedAndelerTilkjentYtelse({
                 personIdent: BARN_IDENT,
