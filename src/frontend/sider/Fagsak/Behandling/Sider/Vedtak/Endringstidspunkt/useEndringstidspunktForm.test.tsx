@@ -3,9 +3,10 @@ import { byggFunksjonellFeilRessurs, byggSuksessRessurs } from '@navikt/familie-
 
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
@@ -84,7 +85,7 @@ describe('useEndringstidspunktForm', () => {
             )
         );
 
-        const queryClient = new QueryClient();
+        const queryClient = lagQueryClient();
         const { result } = renderUseEndringstidspunktForm(behandling, queryClient);
 
         act(() => result.current.form.setValue(Feltnavn.ENDRINGSTIDSPUNKT, '2024-01-01', { shouldDirty: true }));
@@ -113,7 +114,7 @@ describe('useEndringstidspunktForm', () => {
             fullførInvalidering = resolve;
         });
 
-        const queryClient = new QueryClient();
+        const queryClient = lagQueryClient();
         const invalidateQueriesSpy = vi.spyOn(queryClient, 'invalidateQueries').mockReturnValue(invalideringFullført);
 
         const { result } = renderUseEndringstidspunktForm(behandling, queryClient);
@@ -153,7 +154,7 @@ describe('useEndringstidspunktForm', () => {
 
         const endringstidspunktQueryKey = queryKeys.endringstidspunkt(oppdatertBehandling.behandlingId);
 
-        const queryClient = new QueryClient();
+        const queryClient = lagQueryClient();
         const invalidateQueriesSpy = vi
             .spyOn(queryClient, 'invalidateQueries')
             .mockImplementation(filters =>

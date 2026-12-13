@@ -2,7 +2,6 @@ import { opprettBehandling } from '@api/opprettBehandling';
 import { useOpprettBehandling } from '@hooks/useOpprettBehandling';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
 import { Behandlingstype, BehandlingÅrsak } from '@typer/behandling';
 import { BehandlingKategori, BehandlingUnderkategori } from '@typer/behandlingstema';
@@ -14,6 +13,15 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+const behandling = lagBehandling({
+    kategori: BehandlingKategori.NASJONAL,
+    underkategori: BehandlingUnderkategori.ORDINÆR,
+    type: Behandlingstype.FØRSTEGANGSBEHANDLING,
+    årsak: BehandlingÅrsak.SØKNAD,
+    endretAv: 'Z123456',
+    søknadMottattDato: '2026-08-04T00:00:00',
+});
+
 const payload = {
     kategori: BehandlingKategori.NASJONAL,
     underkategori: BehandlingUnderkategori.ORDINÆR,
@@ -23,18 +31,9 @@ const payload = {
     nyMigreringsdato: undefined,
     søknadMottattDato: '2026-08-04',
     barnasIdenter: undefined,
-    fagsakId: FAGSAK_ID,
+    fagsakId: behandling.fagsakId,
     begrunnelse: undefined,
 };
-
-const behandling = lagBehandling({
-    kategori: payload.kategori,
-    underkategori: payload.underkategori,
-    type: payload.behandlingType,
-    årsak: payload.behandlingÅrsak,
-    endretAv: payload.navIdent,
-    søknadMottattDato: '2026-08-04T00:00:00',
-});
 
 describe('useOpprettBehandling', () => {
     test('kaller opprettBehandling med riktig payload', async () => {

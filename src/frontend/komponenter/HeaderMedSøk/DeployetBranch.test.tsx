@@ -1,6 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { PropsWithChildren } from 'react';
+import { lagQueryClient } from '@testutils/queryClient';
+import { type PropsWithChildren, useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 
 import { DeployetBranch } from './DeployetBranch';
@@ -18,9 +19,10 @@ vi.mock('@api/hentVersjonsinfo', () => ({
     hentBackendVersjonsinfo: hentBackendVersjonsinfoMock,
 }));
 
-const wrapper = ({ children }: PropsWithChildren) => (
-    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
-);
+function Wrapper({ children }: PropsWithChildren) {
+    const [queryClient] = useState(lagQueryClient);
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
 
 describe('DeployetBranch', () => {
     test('viser ingenting utenfor preprod', () => {
@@ -28,7 +30,7 @@ describe('DeployetBranch', () => {
         erPreprodMock.mockReturnValue(false);
 
         // Act
-        const { container } = render(<DeployetBranch />, { wrapper });
+        const { container } = render(<DeployetBranch />, { wrapper: Wrapper });
 
         // Assert
         expect(container).toBeEmptyDOMElement();
@@ -43,7 +45,7 @@ describe('DeployetBranch', () => {
         hentBackendVersjonsinfoMock.mockResolvedValue({ branch: 'min-backend-branch', versjon: 'be:1' });
 
         // Act
-        render(<DeployetBranch />, { wrapper });
+        render(<DeployetBranch />, { wrapper: Wrapper });
 
         // Assert
         expect(await screen.findByText('Frontend: min-frontend-branch')).toBeInTheDocument();
@@ -57,7 +59,7 @@ describe('DeployetBranch', () => {
         hentBackendVersjonsinfoMock.mockReturnValue(new Promise(() => {}));
 
         // Act
-        const { container } = render(<DeployetBranch />, { wrapper });
+        const { container } = render(<DeployetBranch />, { wrapper: Wrapper });
 
         // Assert
         expect(container).toBeEmptyDOMElement();
@@ -70,7 +72,7 @@ describe('DeployetBranch', () => {
         hentBackendVersjonsinfoMock.mockRejectedValue(new Error('Backend er nede'));
 
         // Act
-        render(<DeployetBranch />, { wrapper });
+        render(<DeployetBranch />, { wrapper: Wrapper });
 
         // Assert
         expect(await screen.findByText('Frontend: min-frontend-branch')).toBeInTheDocument();

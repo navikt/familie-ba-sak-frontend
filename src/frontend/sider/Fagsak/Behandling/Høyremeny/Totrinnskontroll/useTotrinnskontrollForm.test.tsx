@@ -4,9 +4,10 @@ import { TabContextProvider } from '@sider/Fagsak/Behandling/Høyremeny/TabConte
 import { TotrinnskontrollModalContextProvider } from '@sider/Fagsak/Behandling/Høyremeny/Totrinnskontroll/TotrinnskontrollModalContextProvider';
 import { TotrinnskontrollProvider } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { act, renderHook } from '@testing-library/react';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagTotrinnskontroll } from '@testutils/testdata/totrinnskontrollTestdata';
-import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
+import { TestProviders } from '@testutils/testrender';
 import { BehandlingStatus } from '@typer/behandling';
 import { TotrinnskontrollBeslutning } from '@typer/totrinnskontroll';
 import type { PropsWithChildren } from 'react';
@@ -23,7 +24,7 @@ vi.mock('@sider/Fagsak/Behandling/KontrollsiderContext', () => ({
 }));
 
 function renderTotrinnskontrollForm() {
-    const queryClient = lagTestQueryClient();
+    const queryClient = lagQueryClient();
     const invalidateQueriesSpy = vi.spyOn(queryClient, 'invalidateQueries');
     const { result } = renderHook(() => useTotrinnskontrollForm(), {
         wrapper: ({ children }: PropsWithChildren) => (

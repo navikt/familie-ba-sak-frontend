@@ -1,7 +1,7 @@
 import { låsOppFagsak } from '@api/låsOppFagsak';
 import { useLåsOppFagsak } from '@hooks/useLåsOppFagsak';
 import { renderHook, waitFor } from '@testing-library/react';
-import { FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -11,8 +11,8 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const parameters = { fagsakId: FAGSAK_ID, begrunnelse: 'En begrunnelse' };
-const fagsak = lagFagsak({ id: FAGSAK_ID });
+const fagsak = lagFagsak();
+const parameters = { fagsakId: fagsak.id, begrunnelse: 'En begrunnelse' };
 
 describe('useLåsOppFagsak', () => {
     test('skal kalle låsOppFagsak med fagsakId og begrunnelse', async () => {
@@ -28,7 +28,7 @@ describe('useLåsOppFagsak', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(låsOppFagsak).toHaveBeenCalledWith(FAGSAK_ID, { begrunnelse: 'En begrunnelse' });
+        expect(låsOppFagsak).toHaveBeenCalledWith(fagsak.id, { begrunnelse: 'En begrunnelse' });
         expect(result.current.data).toEqual(fagsak);
     });
 

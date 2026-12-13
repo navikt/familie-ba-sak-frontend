@@ -18,6 +18,15 @@ afterEach(() => {
 
 describe('opprettBehandling', () => {
     test('skal sende forespørsel om opprettelse av behandling', async () => {
+        const behandling = lagBehandling({
+            kategori: BehandlingKategori.NASJONAL,
+            underkategori: BehandlingUnderkategori.ORDINÆR,
+            type: Behandlingstype.FØRSTEGANGSBEHANDLING,
+            årsak: BehandlingÅrsak.SØKNAD,
+            endretAv: 'Z123456',
+            søknadMottattDato: '2026-08-04T00:00:00',
+        });
+
         const payload = {
             kategori: BehandlingKategori.NASJONAL,
             underkategori: BehandlingUnderkategori.ORDINÆR,
@@ -27,18 +36,9 @@ describe('opprettBehandling', () => {
             nyMigreringsdato: undefined,
             søknadMottattDato: '2026-08-04',
             barnasIdenter: undefined,
-            fagsakId: FAGSAK_ID,
+            fagsakId: behandling.fagsakId,
             begrunnelse: undefined,
         };
-
-        const behandling = lagBehandling({
-            kategori: payload.kategori,
-            underkategori: payload.underkategori,
-            type: payload.behandlingType,
-            årsak: payload.behandlingÅrsak,
-            endretAv: payload.navIdent,
-            søknadMottattDato: '2026-08-04T00:00:00',
-        });
 
         vi.mocked(apiClient.post).mockResolvedValueOnce(behandling);
 

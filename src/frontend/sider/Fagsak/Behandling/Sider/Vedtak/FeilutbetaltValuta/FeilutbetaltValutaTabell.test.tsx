@@ -4,9 +4,10 @@ import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { VedtakContainer } from '@sider/Fagsak/Behandling/Sider/Vedtak/VedtakContainer';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { waitFor, within } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagFeilutbetaltValuta } from '@testutils/testdata/feilutbetaltValutaTestdata';
@@ -71,7 +72,7 @@ function Tabell() {
 }
 
 function renderMedProvidere(ui: ReactNode) {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const queryClient = lagQueryClient();
     queryClient.setQueryData(queryKeys.historikkinnslag(behandling.behandlingId), []);
     const result = render(ui, {
         wrapper: ({ children }) => <Wrapper queryClient={queryClient}>{children}</Wrapper>,

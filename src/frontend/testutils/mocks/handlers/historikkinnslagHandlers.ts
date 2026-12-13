@@ -1,8 +1,9 @@
 import type { HistorikkinnslagDto } from '@api/hentHistorikkinnslag';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
-import { BehandlingId } from '@typer/behandling';
 import { LoggType } from '@typer/logg';
 import { HttpResponse, http } from 'msw';
+
+import { hentBehandlingIdFraParams } from '../parametere';
 
 export const historikkinnslagHandlers = [
     http.get<{ behandlingId: string }>('/familie-ba-sak/api/logg/:behandlingId', ({ params }) => {
@@ -11,7 +12,7 @@ export const historikkinnslagHandlers = [
                 id: 1,
                 opprettetAv: 'Sak Behandler',
                 opprettetTidspunkt: '2025-01-01T13:00:00.000',
-                behandlingId: BehandlingId.fra(Number(params.behandlingId)),
+                behandlingId: hentBehandlingIdFraParams(params),
                 type: LoggType.BEHANDLING_OPPRETTET,
                 tittel: 'Behandling opprettet',
                 rolle: 'SAKSBEHANDLER',
