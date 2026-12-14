@@ -1,4 +1,5 @@
 import { NotFound } from '@komponenter/Error/NotFound';
+import { ManuellJournalføringProvider } from '@sider/ManuellJournalføring/ManuellJournalføringContext';
 import { ManuellJournalføringInnhold } from '@sider/ManuellJournalføring/ManuellJournalføringInnhold';
 import { useParams } from 'react-router';
 
@@ -8,5 +9,9 @@ export function ManuellJournalføring() {
     if (!oppgaveId) {
         return <NotFound />;
     }
-    return <ManuellJournalføringInnhold oppgaveId={oppgaveId} />;
+    return (
+        <ManuellJournalføringProvider oppgaveId={oppgaveId}>
+            <ManuellJournalføringInnhold />
+        </ManuellJournalføringProvider>
+    );
 }

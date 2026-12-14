@@ -6,13 +6,9 @@ import classNames from 'classnames';
 import { DokumentPanel } from './Dokument/DokumentPanel';
 import { JournalpostSkjema } from './JournalpostSkjema';
 import styles from './ManuellJournalføring.module.css';
-import { ManuellJournalføringProvider, useManuellJournalføringContext } from './ManuellJournalføringContext';
+import { useManuellJournalføringContext } from './ManuellJournalføringContext';
 
-interface Props {
-    oppgaveId: string;
-}
-
-export function ManuellJournalføringInnhold({ oppgaveId }: Props) {
+export function ManuellJournalføringInnhold() {
     const { dataForManuellJournalføring, minimalFagsak, skjema } = useManuellJournalføringContext();
 
     if (dataForManuellJournalføring.status === RessursStatus.IKKE_TILGANG) {
@@ -51,7 +47,7 @@ export function ManuellJournalføringInnhold({ oppgaveId }: Props) {
     const viserAlert = dataForManuellJournalføring.data.journalpost.journalstatus !== Journalstatus.MOTTATT;
 
     return (
-        <ManuellJournalføringProvider oppgaveId={oppgaveId}>
+        <>
             <Personlinje bruker={skjema.felter.bruker.verdi} fagsak={minimalFagsak} />
 
             {viserAlert && (
@@ -72,6 +68,6 @@ export function ManuellJournalføringInnhold({ oppgaveId }: Props) {
                 <JournalpostSkjema />
                 <DokumentPanel />
             </div>
-        </ManuellJournalføringProvider>
+        </>
     );
 }
