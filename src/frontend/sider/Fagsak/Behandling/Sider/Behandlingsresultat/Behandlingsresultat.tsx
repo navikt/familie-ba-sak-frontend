@@ -39,6 +39,10 @@ const Behandlingsresultat = () => {
 
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
+    const { data: endretUtbetalingAndeler = [], error: endretUtbetalingAndelerError } = useHentEndretUtbetalingAndeler(
+        behandling.behandlingId
+    );
+
     const { data: personerMedUgyldigEtterbetalingsperiode = [] } = useHentPersonerMedUgyldigEtterbetalingsperiode(
         behandling.behandlingId
     );
@@ -57,10 +61,6 @@ const Behandlingsresultat = () => {
             }
         },
     });
-
-    const { data: endretUtbetalingAndeler = [], error: endretUtbetalingAndelerError } = useHentEndretUtbetalingAndeler(
-        behandling.behandlingId
-    );
 
     const {
         mutate: opprettEndretUtbetalingAndel,
