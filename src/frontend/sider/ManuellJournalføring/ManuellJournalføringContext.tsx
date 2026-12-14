@@ -47,7 +47,7 @@ import type { AxiosError } from 'axios';
 import { differenceInMilliseconds } from 'date-fns';
 import type { PropsWithChildren } from 'react';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import useDokument from '../../hooks/useDokument';
 import type { VisningBehandling } from '../Fagsak/Saksoversikt/visningBehandling';
@@ -100,12 +100,15 @@ interface ManuellJournalføringContextValue {
 
 const ManuellJournalføringContext = createContext<ManuellJournalføringContextValue | undefined>(undefined);
 
-export function ManuellJournalføringProvider(props: PropsWithChildren) {
+interface Props extends PropsWithChildren {
+    oppgaveId: string;
+}
+
+export function ManuellJournalføringProvider({ oppgaveId, children }: Props) {
     const saksbehandler = useSaksbehandler();
 
     const navigate = useNavigate();
     const { request } = useHttp();
-    const { oppgaveId } = useParams<{ oppgaveId: string }>();
 
     const { hentForhåndsvisning, nullstillDokument, hentetDokument } = useDokument();
     const { hentKlagebehandlingerPåFagsak } = useKlageApi();
@@ -632,7 +635,7 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
                 klageStatus: klagebehandlinger.status,
             }}
         >
-            {props.children}
+            {children}
         </ManuellJournalføringContext.Provider>
     );
 }
@@ -641,7 +644,7 @@ export function useManuellJournalføringContext() {
     const context = useContext(ManuellJournalføringContext);
 
     if (context === undefined) {
-        throw new Error('useManuellJournalførContext må brukes innenfor en ManuellJournalførProvider');
+        throw new Error('useManuellJournalføringContext må brukes innenfor en ManuellJournalføringProvider');
     }
 
     return context;
