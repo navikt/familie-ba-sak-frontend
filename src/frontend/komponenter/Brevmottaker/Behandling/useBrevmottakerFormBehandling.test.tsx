@@ -6,9 +6,10 @@ import { byggSuksessRessurs } from '@navikt/familie-typer';
 import type { QueryClient } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
-import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
+import { TestProviders } from '@testutils/testrender';
 import { Brevmottakertype } from '@typer/brevmottaker';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -40,7 +41,7 @@ const values: BrevmottakerTransformedFormValues = {
 describe('useBrevmottakerFormBehandling', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        queryClient = lagTestQueryClient();
+        queryClient = lagQueryClient();
         vi.mocked(useBehandlingId).mockReturnValue(BEHANDLING_ID);
         vi.spyOn(ToastContext, 'useToastContext').mockReturnValue({
             settToast,

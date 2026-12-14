@@ -66,7 +66,16 @@ const nøkler: Record<keyof typeof mutationKeys, MutationKey[]> = {
 describe('mutationKeys', () => {
     test.each(Object.entries(nøkler))('skal kun finne egne mutasjoner for %s', (_, nøklerForOperasjon) => {
         // Arrange
-        const queryClient = new QueryClient();
+        const queryClient = new QueryClient({
+            defaultOptions: {
+                queries: {
+                    gcTime: Number.POSITIVE_INFINITY,
+                },
+                mutations: {
+                    gcTime: Number.POSITIVE_INFINITY,
+                },
+            },
+        });
 
         const mutasjoner = new Map(
             Object.values(nøkler)

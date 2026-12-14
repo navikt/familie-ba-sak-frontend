@@ -4,6 +4,7 @@ import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
 import { useHentEndretUtbetalingAndeler } from '@hooks/useHentEndretUtbetalingAndeler';
 import { useHentPersonerMedUgyldigEtterbetalingsperiode } from '@hooks/useHentPersonerMedUgyldigEtterbetalingsperiode';
+import { useHentUtbetalingsperioder } from '@hooks/useHentUtbetalingsperioder';
 import { useOppdaterBehandlingsresultat } from '@hooks/useOppdaterBehandlingsresultat';
 import { useOpprettEndretUtbetalingAndel } from '@hooks/useOpprettEndretUtbetalingAndel';
 import { useTidslinjeContext } from '@komponenter/Tidslinje/TidslinjeContext';
@@ -44,6 +45,10 @@ const Behandlingsresultat = () => {
     );
 
     const { data: personerMedUgyldigEtterbetalingsperiode = [] } = useHentPersonerMedUgyldigEtterbetalingsperiode(
+        behandling.behandlingId
+    );
+
+    const { data: utbetalingsperioder, error: utbetalingsperioderError } = useHentUtbetalingsperioder(
         behandling.behandlingId
     );
 
@@ -140,6 +145,16 @@ const Behandlingsresultat = () => {
             feilmelding={oppdaterBehandlingsresultatError?.message}
             steg={BehandlingSteg.BEHANDLINGSRESULTAT}
         >
+            {utbetalingsperioderError && (
+                <Box marginBlock={'space-0 space-16'}>
+                    <LocalAlert status="error">
+                        <LocalAlert.Header>
+                            <LocalAlert.Title>Klarte ikke å hente utbetalingsperiodene</LocalAlert.Title>
+                        </LocalAlert.Header>
+                        <LocalAlert.Content>{utbetalingsperioderError.message}</LocalAlert.Content>
+                    </LocalAlert>
+                </Box>
+            )}
             {personerMedUgyldigEtterbetalingsperiode.length > 0 && (
                 <Box marginBlock={'space-0 space-16'}>
                     <LocalAlert status="warning">
@@ -188,9 +203,9 @@ const Behandlingsresultat = () => {
                     )}
                 </HStack>
             )}
-            {aktivEtikett && (
+            {aktivEtikett && utbetalingsperioder && (
                 <Oppsummeringsboks
-                    utbetalingsperiode={finnUtbetalingsperiodeForAktivEtikett(behandling.utbetalingsperioder)}
+                    utbetalingsperiode={finnUtbetalingsperiodeForAktivEtikett(utbetalingsperioder)}
                     aktivEtikett={aktivEtikett}
                     kompetanser={kompetanser}
                     utbetaltAnnetLandBeløp={utbetaltAnnetLandBeløp}

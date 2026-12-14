@@ -1,11 +1,8 @@
-import { setDefaultOptions } from 'date-fns';
-import { nb } from 'date-fns/locale';
+import { describe, expect, test } from 'vitest';
 
 import { utledTekstTilModia } from './modiaStandardtekst';
 
 describe('utledTekstTilModia', () => {
-    setDefaultOptions({ locale: nb });
-
     test('formatering av én avregningsperiode på én måned', () => {
         const avregningsperioder = [
             {

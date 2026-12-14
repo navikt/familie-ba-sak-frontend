@@ -4,12 +4,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { skruPåAlleToggles } from '@testutils/mocks/handlers/featureToggleHandlers';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
 import { lagRegisterhistorikk } from '@testutils/testdata/registerhistorikkTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
-import { lagUtbetalingsperiode, lagUtbetalingsperiodeDetalj } from '@testutils/testdata/vedtaksperiodeTestdata';
-import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
+import { TestProviders } from '@testutils/testrender';
 import { type BehandlingId, BehandlingSteg, type IBehandling } from '@typer/behandling';
 import { BehandlingUnderkategori } from '@typer/behandlingstema';
 import { FeatureToggle, type FeatureToggles } from '@typer/featureToggles';
@@ -33,7 +33,7 @@ const BESLUTTER_GRUPPE = '9449c153-5a1e-44a7-84c6-7cc7a8867233';
 
 function renderUseHentBehandling({
     behandlingId,
-    queryClient = lagTestQueryClient(),
+    queryClient = lagQueryClient(),
     saksbehandler = lagSaksbehandler(),
     featureToggles = skruPåAlleToggles(),
 }: RenderOptions) {
@@ -106,22 +106,13 @@ function lagBehandlingMedPersondata(): IBehandling {
             ],
             endringAvOpplysningerBegrunnelse: '',
         },
-        utbetalingsperioder: [
-            lagUtbetalingsperiode({
-                utbetalingsperiodeDetaljer: [
-                    lagUtbetalingsperiodeDetalj({ person: søker }),
-                    lagUtbetalingsperiodeDetalj({ person: eldsteBarn }),
-                    lagUtbetalingsperiodeDetalj({ person: yngsteBarn }),
-                ],
-            }),
-        ],
     });
 }
 
 describe('useHentBehandling', () => {
     test('skal vente på ferskt behandlingssteg ved gjenåpning av en nylig besøkt behandling', async () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.REGISTRERE_SØKNAD });
-        const queryClient = lagTestQueryClient();
+        const queryClient = lagQueryClient();
         const queryKey = queryKeys.behandling(behandling.behandlingId);
 
         mockHentBehandling(behandling);
@@ -184,7 +175,7 @@ describe('useHentBehandling', () => {
 
     test('skal obfuskere persondata uten å endre behandlingen i cachen', async () => {
         const behandling = lagBehandlingMedPersondata();
-        const queryClient = lagTestQueryClient();
+        const queryClient = lagQueryClient();
         mockHentBehandling(behandling);
 
         const { result } = renderUseHentBehandling({
@@ -212,11 +203,6 @@ describe('useHentBehandling', () => {
         expect(obfuskert?.søknadsgrunnlag?.barnaMedOpplysninger.map(barn => [barn.ident, barn.navn])).toEqual([
             ['2', '[1] Barn Barnesen'],
             ['1', '[2] Barn Barnesen'],
-        ]);
-        expect(obfuskert?.utbetalingsperioder[0].utbetalingsperiodeDetaljer.map(detalj => detalj.person.navn)).toEqual([
-            '[1] Barn Barnesen',
-            '[2] Barn Barnesen',
-            'Søker Søkersen',
         ]);
 
         expect(queryClient.getQueryData(queryKeys.behandling(behandling.behandlingId))).toEqual(behandling);
