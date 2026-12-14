@@ -2,6 +2,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
+import { useHentEndretUtbetalingAndeler } from '@hooks/useHentEndretUtbetalingAndeler';
 import { useHentPersonerMedUgyldigEtterbetalingsperiode } from '@hooks/useHentPersonerMedUgyldigEtterbetalingsperiode';
 import { useHentUtbetalingsperioder } from '@hooks/useHentUtbetalingsperioder';
 import { useOppdaterBehandlingsresultat } from '@hooks/useOppdaterBehandlingsresultat';
@@ -39,6 +40,10 @@ const Behandlingsresultat = () => {
 
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
+    const { data: endretUtbetalingAndeler = [], error: endretUtbetalingAndelerError } = useHentEndretUtbetalingAndeler(
+        behandling.behandlingId
+    );
+
     const { data: personerMedUgyldigEtterbetalingsperiode = [] } = useHentPersonerMedUgyldigEtterbetalingsperiode(
         behandling.behandlingId
     );
@@ -70,6 +75,7 @@ const Behandlingsresultat = () => {
     } = useOpprettEndretUtbetalingAndel({
         onSuccess: (behandling: IBehandling) => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
+            queryClient.invalidateQueries({ queryKey: queryKeys.endretUtbetalingAndeler(behandling.behandlingId) });
         },
     });
 
@@ -164,6 +170,16 @@ const Behandlingsresultat = () => {
                     </LocalAlert>
                 </Box>
             )}
+            {endretUtbetalingAndelerError && (
+                <Box marginBlock={'space-0 space-16'}>
+                    <LocalAlert status="error">
+                        <LocalAlert.Header>
+                            <LocalAlert.Title>Klarte ikke å hente de endrede utbetalingsperiodene</LocalAlert.Title>
+                        </LocalAlert.Header>
+                        <LocalAlert.Content>{endretUtbetalingAndelerError.message}</LocalAlert.Content>
+                    </LocalAlert>
+                </Box>
+            )}
             {erMigreringFraInfotrygd && <MigreringInfoboks />}
             <TilkjentYtelseTidslinje
                 grunnlagPersoner={grunnlagPersoner}
@@ -196,8 +212,8 @@ const Behandlingsresultat = () => {
                     valutakurser={valutakurser}
                 />
             )}
-            {behandling.endretUtbetalingAndeler.length > 0 && (
-                <EndretUtbetalingAndelTabell åpenBehandling={behandling} />
+            {endretUtbetalingAndeler.length > 0 && (
+                <EndretUtbetalingAndelTabell endretUtbetalingAndeler={endretUtbetalingAndeler} />
             )}
             {harKompetanser && (
                 <KompetanseSkjema

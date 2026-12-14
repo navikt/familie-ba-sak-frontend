@@ -73,6 +73,7 @@ export const useEndretUtbetalingAndel = (endretUtbetalingAndel: IRestEndretUtbet
         onSuccess: (behandling: IBehandling) => {
             lukkSkjema();
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
+            queryClient.invalidateQueries({ queryKey: queryKeys.endretUtbetalingAndeler(behandling.behandlingId) });
         },
     });
 

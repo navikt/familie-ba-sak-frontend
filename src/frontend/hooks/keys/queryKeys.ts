@@ -77,6 +77,9 @@ export const queryKeys = {
     brevmottakere: (behandlingEllerId: IBehandling | BehandlingId) => {
         return [...behandlingQueryKey(behandlingEllerId), 'brevmottakere'] as const;
     },
+    endretUtbetalingAndeler: (behandlingId: BehandlingId) => {
+        return [...behandlingQueryKey(behandlingId), 'endret-utbetaling-andeler'] as const;
+    },
     endringstidspunkt: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'endringstidspunkt'] as const;
     },
