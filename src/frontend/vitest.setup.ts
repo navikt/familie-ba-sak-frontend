@@ -1,6 +1,6 @@
 import { setDefaultOptions } from 'date-fns';
 import { nb } from 'date-fns/locale';
-import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 
 import '@testing-library/jest-dom/vitest';
 
@@ -15,6 +15,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.useRealTimers();
     server.resetHandlers();
 });
 

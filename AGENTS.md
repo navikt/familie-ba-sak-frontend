@@ -221,8 +221,10 @@ the "Legacy" column exists in older files and is being phased out — do not ext
 - Read IDs from the created objects (`behandling.behandlingId`, `behandling.fagsakId`, `fagsak.id`). Use `FAGSAK_ID` /
   `BEHANDLING_ID` only when the test does not create the corresponding data with factories.
 - Tests that depend on today's date (deadlines, ages, "this month" etc.) must fix the date, otherwise they break over
-  time. Use `vi.setSystemTime(new Date('2025-01-15'))` in `beforeEach` and `vi.useRealTimers()` in `afterEach`.
-  Without `vi.useFakeTimers()` this mocks only `Date`, so `user-event` and msw are unaffected.
+  time. Use `vi.setSystemTime(new Date('2025-01-15'))` in `beforeEach`, or in the individual test if only some tests
+  need a fixed date or they need different dates. `vitest.setup.ts` calls `vi.useRealTimers()` after each test, so the
+  test files should not do it themselves. Without `vi.useFakeTimers()` this mocks only `Date`, so `user-event` and msw
+  are unaffected.
 - Use fixed dates in test data (`'2025-01-15'`), not dates computed from `new Date()`.
 - The date-fns locale is set to `nb` before each test in `vitest.setup.ts`, as in the app. Tests that need
   another locale set it with `setDefaultOptions` in `beforeEach` or in the test, not in `beforeAll`.
