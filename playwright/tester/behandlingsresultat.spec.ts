@@ -174,6 +174,45 @@ test.describe('Behandlingsresultat', () => {
         await expect(page.getByRole('cell', { name: 'Ja - Delt utbetaling' })).toBeVisible();
     });
 
+    test('skal fjerne en endret utbetalingsperiode', async ({ page, apiMock }) => {
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.BEHANDLINGSRESULTAT);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
+        let endretUtbetalingAndeler: IRestEndretUtbetalingAndel[] = [
+            {
+                id: 1,
+                personIdenter: [BARN_IDENT],
+                prosent: 50,
+                fom: '2020-03',
+                tom: '2025-11',
+                årsak: IEndretUtbetalingAndelÅrsak.ETTERBETALING_3MND,
+                begrunnelse: 'Søknaden kom mer enn tre måneder etter at retten oppstod.',
+                søknadstidspunkt: '2026-03-01',
+                erTilknyttetAndeler: true,
+            },
+        ];
+
+        apiMock.use(
+            ...behandlingsmock.handlers,
+            http.get(ENDRET_UTBETALING_ANDELER_URL, () =>
+                HttpResponse.json(byggSuksessRessurs(endretUtbetalingAndeler))
+            ),
+            http.delete('/familie-ba-sak/api/endretutbetalingandel/:behandlingId/:id', () => {
+                endretUtbetalingAndeler = [];
+                return HttpResponse.json(byggSuksessRessurs(behandlingsmock.hent()));
+            })
+        );
+
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse`);
+        await expect(page.getByRole('cell', { name: 'Ja - Delt utbetaling' })).toBeVisible();
+
+        await page.getByRole('button', { name: /Vis mer/ }).click();
+        await page.getByRole('button', { name: 'Fjern periode' }).click();
+
+        await expect(page.getByRole('cell', { name: 'Ja - Delt utbetaling' })).toBeHidden();
+    });
+
     test('skal vise feilmeldingen fra backend når de endrede utbetalingsperiodene ikke kan hentes', async ({
         page,
         apiMock,

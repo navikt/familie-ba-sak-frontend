@@ -70,6 +70,7 @@ const Behandlingsresultat = () => {
     } = useOpprettEndretUtbetalingAndel({
         onSuccess: (behandling: IBehandling) => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
+            queryClient.invalidateQueries({ queryKey: queryKeys.endretUtbetalingAndeler(behandling.behandlingId) });
         },
     });
 

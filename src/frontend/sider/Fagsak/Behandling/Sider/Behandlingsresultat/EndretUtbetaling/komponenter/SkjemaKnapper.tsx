@@ -34,6 +34,7 @@ export const SkjemaKnapper = ({ lukkSkjema, kunVisSlett = false }: SkjemaKnapper
             .then(behandling => {
                 lukkSkjema();
                 queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
+                queryClient.invalidateQueries({ queryKey: queryKeys.endretUtbetalingAndeler(behandling.behandlingId) });
             })
             .catch(error => {
                 setError('root', {

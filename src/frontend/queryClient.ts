@@ -23,9 +23,6 @@ function invaliderQueriesSomAvhengerAvBehandling(queryClient: QueryClient, behan
         queryKey: queryKeys.fagsak(behandling.fagsakId),
     });
     queryClient.invalidateQueries({
-        queryKey: queryKeys.endretUtbetalingAndeler(behandling.behandlingId),
-    });
-    queryClient.invalidateQueries({
         queryKey: queryKeys.historikkinnslag(behandling.behandlingId),
     });
     queryClient.invalidateQueries({
