@@ -1,6 +1,5 @@
 import { Box, ExpansionCard } from '@navikt/ds-react';
 import type { IDokumentInfo } from '@navikt/familie-typer';
-import { RessursStatus } from '@navikt/familie-typer';
 import { DokumentTittelFelt } from '@sider/ManuellJournalføring/felter/DokumentTittelFelt';
 import { LogiskeVedleggFelt } from '@sider/ManuellJournalføring/felter/LogiskeVedleggFelt';
 import { useEffect, useState } from 'react';
@@ -18,10 +17,9 @@ export function DokumentVelger({ dokument, visFeilmeldinger }: IDokumentVelgerPr
     const [åpen, settÅpen] = useState(false);
 
     const valgt = dokument.dokumentInfoId === valgtDokumentId;
-    const journalpostId =
-        dataForManuellJournalføring.status === RessursStatus.SUKSESS
-            ? dataForManuellJournalføring.data.journalpost.journalpostId
-            : '';
+    const journalpostId = dataForManuellJournalføring.isSuccess
+        ? dataForManuellJournalføring.data.journalpost.journalpostId
+        : '';
 
     const dokumentFraSkjema: IDokumentInfo | undefined = skjema.felter.dokumenter.verdi.find(
         findDokument => findDokument.dokumentInfoId === dokument.dokumentInfoId
