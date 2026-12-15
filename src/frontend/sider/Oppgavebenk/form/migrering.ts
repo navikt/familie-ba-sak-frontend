@@ -1,18 +1,17 @@
 import { LocalStorageKeyFactory } from '@utils/localStorage';
 
-import { OppgavefilterField } from './useOppgavefilterForm';
+import { Filter } from '../filter';
 
 const GAMMEL_LOCAL_STORAGE_NØKKEL = 'oppgaveFeltVerdier';
 
-// Strengnøkler i stedet for OppgavefilterField, siden enumen ikke er initialisert ennå ved sirkulær import.
-const gamleFeltnavn: Record<`${OppgavefilterField}`, string> = {
-    registrertDato: 'opprettetTidspunkt',
-    oppgavetype: 'oppgavetype',
-    behandlingstema: 'behandlingstema',
-    behandlingstype: 'behandlingstype',
-    frist: 'fristFerdigstillelse',
-    enhet: 'tildeltEnhetsnr',
-    saksbehandler: 'tilordnetRessurs',
+const gamleFilternavn: Record<Filter, string> = {
+    [Filter.REGISTRERT_DATO]: 'opprettetTidspunkt',
+    [Filter.OPPGAVETYPE]: 'oppgavetype',
+    [Filter.BEHANDLINGSTEMA]: 'behandlingstema',
+    [Filter.BEHANDLINGSTYPE]: 'behandlingstype',
+    [Filter.FRIST]: 'fristFerdigstillelse',
+    [Filter.ENHET]: 'tildeltEnhetsnr',
+    [Filter.SAKSBEHANDLER]: 'tilordnetRessurs',
 };
 
 /**
@@ -32,8 +31,8 @@ export const GAMLE_SØKEPARAMETERE = [
  */
 export function migrerGamleSøkeparametere(searchParams: URLSearchParams): URLSearchParams {
     const migrerteSøkeparametere = new URLSearchParams(searchParams);
-    for (const field of Object.values(OppgavefilterField)) {
-        const gammelVerdi = searchParams.get(gamleFeltnavn[field]);
+    for (const field of Object.values(Filter)) {
+        const gammelVerdi = searchParams.get(gamleFilternavn[field]);
         if (gammelVerdi !== null && !searchParams.has(field)) {
             migrerteSøkeparametere.set(field, gammelVerdi);
         }
@@ -52,9 +51,9 @@ export function migrerGamleFilterverdier() {
     }
     try {
         const gamleFilterverdier: Record<string, unknown> = JSON.parse(gammelVerdi) ?? {};
-        for (const field of Object.values(OppgavefilterField)) {
+        for (const field of Object.values(Filter)) {
             const key = LocalStorageKeyFactory.oppgavefilter(field);
-            const value = gamleFilterverdier[gamleFeltnavn[field]];
+            const value = gamleFilterverdier[gamleFilternavn[field]];
             if (typeof value === 'string' && localStorage.getItem(key) === null) {
                 localStorage.setItem(key, value);
             }

@@ -13,15 +13,3 @@ export const hentSortState = (sortering: Sorteringsrekkefølge, sortKey: string)
               orderBy: sortKey,
               direction: sortering === Sorteringsrekkefølge.STIGENDE ? 'ascending' : 'descending',
           };
-
-export const hentNesteSorteringsrekkefølge = (forrigeSorteringsrekkefølge: string): Sorteringsrekkefølge => {
-    switch (forrigeSorteringsrekkefølge) {
-        case undefined:
-            return Sorteringsrekkefølge.STIGENDE;
-        case 'ascending':
-            return Sorteringsrekkefølge.SYNKENDE;
-        case 'descending':
-        default:
-            return Sorteringsrekkefølge.INGEN_SORTERING;
-    }
-};

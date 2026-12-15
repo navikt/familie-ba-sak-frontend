@@ -1,7 +1,8 @@
-import type { OppgavefilterField } from '@sider/Oppgavebenk/form/useOppgavefilterForm';
+import type { Filter } from '@sider/Oppgavebenk/filter';
 
 export const LocalStorageKeyFactory = {
-    oppgavefilter: (field: OppgavefilterField) => `nav.barnetrygd.oppgavefilter.${field}` as const,
+    oppgavefilter: (field: Filter) => `nav.barnetrygd.oppgavefilter.${field}` as const,
+    oppgavesortering: () => 'nav.barnetrygd.oppgavetabell.sortering' as const,
 };
 
 export type LocalStorageKey = ReturnType<(typeof LocalStorageKeyFactory)[keyof typeof LocalStorageKeyFactory]>;

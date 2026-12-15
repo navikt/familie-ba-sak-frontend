@@ -4,16 +4,17 @@ import { dateTilIsoDatoString } from '@utils/dato';
 import { parseISO } from 'date-fns';
 import { type ChangeEvent, type FocusEvent, useEffect, useRef } from 'react';
 import { useController } from 'react-hook-form';
-import { useOppdaterLocalStorage } from '../useOppdaterLocalStorage';
-import { useOppdaterURL } from '../useOppdaterURL';
-import { OppgavefilterField, type OppgavefilterFormValues } from '../useOppgavefilterForm';
+import { Filter } from '../../filter';
+import type { Filterverdier } from '../../filterverdier';
+import { useOppdaterLocalStorage } from '../../useOppdaterLocalStorage';
+import { useOppdaterURL } from '../../useOppdaterURL';
 import { erGyldigDato, validerDato } from '../validering';
 
 export function FristField() {
     const typedValue = useRef('');
 
-    const { field, fieldState } = useController<OppgavefilterFormValues>({
-        name: OppgavefilterField.FRIST,
+    const { field, fieldState } = useController<Filterverdier>({
+        name: Filter.FRIST,
         rules: { validate: value => validerDato(value) },
     });
 
@@ -28,8 +29,8 @@ export function FristField() {
             const verdi = dato ? dateTilIsoDatoString(dato) : typedValue.current;
             if (verdi !== field.value) {
                 field.onChange(verdi);
-                oppdaterLocalStorage({ [OppgavefilterField.FRIST]: verdi });
-                oppdaterURL({ [OppgavefilterField.FRIST]: verdi });
+                oppdaterLocalStorage({ [Filter.FRIST]: verdi });
+                oppdaterURL({ [Filter.FRIST]: verdi });
             }
         },
     });

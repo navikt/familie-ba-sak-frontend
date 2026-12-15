@@ -2,20 +2,21 @@ import { Select } from '@navikt/ds-react';
 import { gjelderFilter } from '@typer/oppgave';
 import type { ChangeEvent } from 'react';
 import { useController } from 'react-hook-form';
-import { useOppdaterLocalStorage } from '../useOppdaterLocalStorage';
-import { useOppdaterURL } from '../useOppdaterURL';
-import { OppgavefilterField, type OppgavefilterFormValues } from '../useOppgavefilterForm';
+import { Filter } from '../../filter';
+import type { Filterverdier } from '../../filterverdier';
+import { useOppdaterLocalStorage } from '../../useOppdaterLocalStorage';
+import { useOppdaterURL } from '../../useOppdaterURL';
 
 export function BehandlingstemaField() {
-    const { field, fieldState } = useController<OppgavefilterFormValues>({ name: OppgavefilterField.BEHANDLINGSTEMA });
+    const { field, fieldState } = useController<Filterverdier>({ name: Filter.BEHANDLINGSTEMA });
 
     const oppdaterURL = useOppdaterURL();
     const oppdaterLocalStorage = useOppdaterLocalStorage();
 
     function onChange(event: ChangeEvent<HTMLSelectElement>) {
         field.onChange(event);
-        oppdaterLocalStorage({ [OppgavefilterField.BEHANDLINGSTEMA]: event.target.value });
-        oppdaterURL({ [OppgavefilterField.BEHANDLINGSTEMA]: event.target.value });
+        oppdaterLocalStorage({ [Filter.BEHANDLINGSTEMA]: event.target.value });
+        oppdaterURL({ [Filter.BEHANDLINGSTEMA]: event.target.value });
     }
 
     return (

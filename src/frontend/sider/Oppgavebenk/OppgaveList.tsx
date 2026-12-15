@@ -18,10 +18,12 @@ import { OppgavelisteNavigator } from './OppgavelisteNavigator';
 import { OppgavelisteSaksbehandler } from './OppgavelisteSaksbehandler';
 import { usePaginationContext } from './PaginationContext';
 import { Sorteringsnøkkel, sorterOppgaver } from './sortering';
+import { useSortering } from './useSortering';
 
 export function OppgaveList() {
-    const { oppgaver, sortering, settOgLagreSortering } = useOppgavebenkContext();
-    const { page, setPage } = usePaginationContext();
+    const { oppgaver } = useOppgavebenkContext();
+    const { sortering, sorter } = useSortering();
+    const { page } = usePaginationContext();
 
     const sorterteOppgaver = useMemo(
         () => (oppgaver.status === RessursStatus.SUKSESS ? sorterOppgaver(oppgaver.data.oppgaver, sortering) : []),
@@ -34,30 +36,22 @@ export function OppgaveList() {
         <Box as={'section'}>
             <OppgavelisteNavigator />
             <Box as={'div'} className={Styles.tableWrapper}>
-                <Table
-                    sort={sortering}
-                    onSortChange={(nøkkel?: string) => {
-                        if (nøkkel) {
-                            settOgLagreSortering(nøkkel as Sorteringsnøkkel);
-                            setPage(1, { replace: true });
-                        }
-                    }}
-                >
+                <Table sort={sortering} onSortChange={sorter}>
                     <Table.Header>
                         <Table.Row>
-                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.OPPRETTET_TIDSPUNKT} sortable>
+                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.REGISTRERT_DATO} sortable>
                                 Reg. dato
                             </Table.ColumnHeader>
                             <Table.ColumnHeader sortKey={Sorteringsnøkkel.OPPGAVETYPE} sortable>
                                 Oppgavetype
                             </Table.ColumnHeader>
-                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.BEHANDLINGSTEMA} sortable>
+                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.GJELDER} sortable>
                                 Gjelder
                             </Table.ColumnHeader>
                             <Table.ColumnHeader sortKey={Sorteringsnøkkel.BEHANDLINGSTYPE} sortable>
                                 Behandlingstype
                             </Table.ColumnHeader>
-                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.FRIST_FERDIGSTILLELSE} sortable>
+                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.FRIST} sortable>
                                 Frist
                             </Table.ColumnHeader>
                             <Table.ColumnHeader sortKey={Sorteringsnøkkel.PRIORITET} sortable>
@@ -66,13 +60,13 @@ export function OppgaveList() {
                             <Table.ColumnHeader sortKey={Sorteringsnøkkel.BESKRIVELSE} sortable>
                                 Beskrivelse
                             </Table.ColumnHeader>
-                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.IDENT} sortable>
+                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.BRUKER} sortable>
                                 Bruker
                             </Table.ColumnHeader>
-                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.TILDELT_ENHETSNR} sortable>
+                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.ENHET} sortable>
                                 Enhet
                             </Table.ColumnHeader>
-                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.TILORDNET_RESSURS} sortable>
+                            <Table.ColumnHeader sortKey={Sorteringsnøkkel.SAKSBEHANDLER} sortable>
                                 Saksbehandler
                             </Table.ColumnHeader>
                             <Table.ColumnHeader>Handlinger</Table.ColumnHeader>

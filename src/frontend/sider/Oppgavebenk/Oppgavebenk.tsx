@@ -1,3 +1,4 @@
+import { useOnMount } from '@hooks/useOnMount';
 import { Box, VStack } from '@navikt/ds-react';
 import { RessursStatus } from '@navikt/familie-typer';
 
@@ -6,8 +7,23 @@ import { OppgavebenkProvider, oppgaveSideLimit, useOppgavebenkContext } from './
 import { OppgaveHeader } from './OppgaveHeader';
 import { OppgaveList } from './OppgaveList';
 import { PaginationProvider } from './PaginationContext';
+import { useInitielleFilterverdier } from './useInitielleFilterverdier';
+import { useInitiellSortering } from './useInitiellSortering';
+import { useOppdaterLocalStorage } from './useOppdaterLocalStorage';
+import { useOppdaterURL } from './useOppdaterURL';
 
 export function Oppgavebenk() {
+    const filterverdier = useInitielleFilterverdier();
+    const sortering = useInitiellSortering();
+
+    const oppdaterURL = useOppdaterURL();
+    const oppdaterLocalStorage = useOppdaterLocalStorage();
+
+    useOnMount(() => {
+        oppdaterLocalStorage(filterverdier);
+        oppdaterURL(filterverdier, sortering, { replace: true });
+    });
+
     return (
         <OppgavebenkProvider>
             <OppgavebenkInnhold />
