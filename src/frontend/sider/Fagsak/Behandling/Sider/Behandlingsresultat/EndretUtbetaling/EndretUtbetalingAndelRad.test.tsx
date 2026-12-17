@@ -1,14 +1,14 @@
 import { Table } from '@navikt/ds-react';
 import { kjønnType } from '@navikt/familie-typer';
+import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { render, TestProviders } from '@testutils/testrender';
+import type { IBehandling } from '@typer/behandling';
+import { PersonType } from '@typer/person';
+import { Målform } from '@typer/søknad';
+import { IEndretUtbetalingAndelÅrsak, type IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { lagBehandling } from '../../../../../../testutils/testdata/behandlingTestdata';
-import { lagFagsak } from '../../../../../../testutils/testdata/fagsakTestdata';
-import { render, TestProviders } from '../../../../../../testutils/testrender';
-import type { IBehandling } from '../../../../../../typer/behandling';
-import { PersonType } from '../../../../../../typer/person';
-import { Målform } from '../../../../../../typer/søknad';
-import { IEndretUtbetalingAndelÅrsak, type IRestEndretUtbetalingAndel } from '../../../../../../typer/utbetalingAndel';
 import { FagsakProvider } from '../../../../FagsakContext';
 import { BehandlingProvider } from '../../../BehandlingContext';
 import { EndretUtbetalingAndelProvider } from './EndretUtbetalingAndelContext';
@@ -298,7 +298,7 @@ describe('EndretUtbetalingAndelRad', () => {
         });
 
         test('skal vise alert når skjema har ulagrede endringer og bruker prøver å lukke', async () => {
-            const alertSpy = vi.spyOn(window, 'alert');
+            const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
 
             const { screen, user } = render(<EndretUtbetalingAndelRad />, { wrapper: Wrapper });
 
