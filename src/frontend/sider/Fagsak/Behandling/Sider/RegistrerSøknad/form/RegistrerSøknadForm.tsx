@@ -19,6 +19,7 @@ import {
 } from '@sider/Fagsak/Behandling/Sider/RegistrerSøknad/form/useRegistrerSøknadForm';
 import { BehandlingÅrsak } from '@typer/behandling';
 import { erFagsakAvTypeEnsligMindreårig, erFagsakAvTypeInstitusjon, erFagsakAvTypeSkjermetBarn } from '@typer/fagsak';
+import type { SubmitEvent } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 
@@ -55,7 +56,7 @@ export function RegistrerSøknadForm() {
     const erMuligÅLeggeTilBarn =
         !erLesevisning && !gjelderInstitusjon && !gjelderEnsligMindreårig && !gjelderSkjermetBarn;
 
-    function submitEllerNaviger(event: React.FormEvent<HTMLFormElement>) {
+    function submitEllerNaviger(event: SubmitEvent<HTMLFormElement>) {
         if (erLesevisning) {
             event.preventDefault();
             const nesteSide =

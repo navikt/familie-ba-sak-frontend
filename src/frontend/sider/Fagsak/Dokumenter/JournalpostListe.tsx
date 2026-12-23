@@ -75,7 +75,6 @@ export function JournalpostListe() {
             case Sorteringsrekkefølge.STIGENDE:
                 settSortering(Sorteringsrekkefølge.SYNKENDE);
                 break;
-            case Sorteringsrekkefølge.SYNKENDE:
             default:
                 settSortering(Sorteringsrekkefølge.INGEN_SORTERING);
                 break;

@@ -31,7 +31,7 @@ const Årvelger = ({ år, settÅr, antallÅrFrem, antallÅrTilbake, lesevisning 
             value={år ?? ''}
             onChange={event => {
                 event.persist();
-                settÅr(event.target.value !== '' ? parseInt(event.target.value) : undefined);
+                settÅr(event.target.value !== '' ? parseInt(event.target.value, 10) : undefined);
             }}
             readOnly={lesevisning}
             error={feil}

@@ -21,7 +21,7 @@ interface StatusProps {
 const PeriodeStatus = ({ valutakurs, vurderingsstrategiForValutakurser }: StatusProps) => {
     const erLesevisning = useErLesevisning();
 
-    if (valutakurs.vurderingsform == Vurderingsform.AUTOMATISK) {
+    if (valutakurs.vurderingsform === Vurderingsform.AUTOMATISK) {
         if (!erLesevisning && vurderingsstrategiForValutakurser === VurderingsstrategiForValutakurser.MANUELL) {
             return (
                 <PencilWritingIcon

@@ -9,7 +9,7 @@ const Vinduvelger = () => {
         <ToggleGroup
             defaultValue={aktivtTidslinjeVindu.vindu.id.toString()}
             size="small"
-            variant="neutral"
+            data-color="neutral"
             onChange={vinduId => endreTidslinjeVindu(tidslinjeVinduer[Number(vinduId)])}
         >
             {tidslinjeVinduer.map(vindu => (

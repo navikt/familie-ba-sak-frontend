@@ -3,7 +3,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandlingId } from '@hooks/useBehandlingId';
 import { AlertType, ToastTyper } from '@komponenter/Toast/typer';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
-import type { QueryClient } from '@tanstack/react-query';
+import { noop, type QueryClient } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
 import { lagQueryClient } from '@testutils/queryClient';
@@ -107,13 +107,15 @@ describe('useBrevmottakerFormBehandling', () => {
 
         const utdaterteBrevmottakere = [lagBrevmottakerBehandling({ id: 1, navn: 'Utdatert Verge' })];
 
-        void queryClient.prefetchQuery({
-            queryKey: queryKeys.brevmottakere(BEHANDLING_ID),
-            queryFn: () =>
-                new Promise(resolve => {
-                    fullførHenting = () => resolve(utdaterteBrevmottakere);
-                }),
-        });
+        void queryClient
+            .query({
+                queryKey: queryKeys.brevmottakere(BEHANDLING_ID),
+                queryFn: () =>
+                    new Promise(resolve => {
+                        fullførHenting = () => resolve(utdaterteBrevmottakere);
+                    }),
+            })
+            .catch(noop);
 
         server.use(
             http.post(OPPRETT_BREVMOTTAKER_URL, () => HttpResponse.json(byggSuksessRessurs(oppdaterteBrevmottakere)))

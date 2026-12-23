@@ -23,7 +23,7 @@ export function FristFelt() {
             validate: value => {
                 const dateValidation = dateValidationRef.current;
 
-                if (dateValidation && dateValidation.isBefore) {
+                if (dateValidation?.isBefore) {
                     return 'Du må velge en frist som er frem i tid.';
                 }
 

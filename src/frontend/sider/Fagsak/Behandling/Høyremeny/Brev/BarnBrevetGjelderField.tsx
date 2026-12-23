@@ -47,7 +47,7 @@ export function BarnBrevetGjelderField() {
             {sorterteBarn.map((barn, index) => {
                 const barnLabel = lagBarnLabel(barn);
                 return (
-                    <Checkbox value={barn.ident} key={'barn-' + index} className={styles.checkbox}>
+                    <Checkbox value={barn.ident} key={`barn-${index}`} className={styles.checkbox}>
                         <p title={barnLabel} className={styles.labelTekst}>
                             {barnLabel}
                         </p>

@@ -32,7 +32,7 @@ export function useSamhandlerForm({ settSamhandler }: Props) {
 
     async function onSubmit(values: SamhandlerFormValues) {
         return await queryClient
-            .fetchQuery({
+            .query({
                 queryKey: queryKeys.samhandler(values.orgnr),
                 queryFn: () => hentSamhandler(values.orgnr),
             })

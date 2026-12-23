@@ -15,8 +15,8 @@ interface InfotrygdtabellerProps {
 
 const sorterSakerEtterSaksnr = (saker: IInfotrygdSak[]): IInfotrygdSak[] =>
     saker.sort((sakA, sakB) => {
-        const saksnrA = sakA.saksnr ? parseInt(sakA.saksnr) : 1000;
-        const saksnrB = sakB.saksnr ? parseInt(sakB.saksnr) : 1000;
+        const saksnrA = sakA.saksnr ? parseInt(sakA.saksnr, 10) : 1000;
+        const saksnrB = sakB.saksnr ? parseInt(sakB.saksnr, 10) : 1000;
         return saksnrA - saksnrB;
     });
 

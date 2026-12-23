@@ -40,7 +40,7 @@ const Valutakurser = ({ valutakurser, erValutakurserGyldige, åpenBehandling, vi
     const erLesevisning = useErLesevisning();
 
     const kanOverstyreAutomatiskeValutakurser =
-        åpenBehandling.type == Behandlingstype.TEKNISK_ENDRING && saksbehandler.harSuperbrukertilgang;
+        åpenBehandling.type === Behandlingstype.TEKNISK_ENDRING && saksbehandler.harSuperbrukertilgang;
 
     const hentNesteVurderingsstrategi = (
         vurderingsstrategiForValutakurser: VurderingsstrategiForValutakurser | null

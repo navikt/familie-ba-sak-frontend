@@ -1,7 +1,7 @@
+import type { ClientRequest } from 'node:http';
 import type { Configuration } from '@navikt/familie-backend';
 import { getOnBehalfOfAccessToken } from '@navikt/familie-backend';
 import type { NextFunction, Request, Response } from 'express';
-import type { ClientRequest } from 'http';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 
 import { oboConfig, proxyUrl, redirectRecords } from './config.js';
@@ -16,7 +16,7 @@ const restream = (proxyReq: ClientRequest, req: Request, _res: Response) => {
     }
 };
 
-export const doProxy: any = () => {
+export const doProxy = () => {
     return createProxyMiddleware({
         changeOrigin: true,
         on: { proxyReq: restream },

@@ -53,7 +53,7 @@ function Wrapper({ fagsak = FagsakTestdata.lagFagsak(), side, brevmottakere = []
                                         </>
                                     }
                                 />
-                                <Route path={'/fagsak/:fagsakId'} element={<>{children}</>} />
+                                <Route path={'/fagsak/:fagsakId'} element={children} />
                             </Routes>
                         </BrevmottakerDialogProvider>
                     </BrevmottakereFagsakProvider>
