@@ -7,7 +7,7 @@ import type { HenleggÅrsak } from '../typer/behandling';
 interface ModalContext {
     hentTittel: (type: ModalType) => string;
     settTittel: (type: ModalType, tittel: string) => void;
-    åpneModal: <T extends keyof typeof ModalType>(type: T, args: T extends keyof Args ? Args[T] : void) => void;
+    åpneModal: <T extends keyof typeof ModalType>(type: T, args: ModalArgs<T>) => void;
     lukkModal: (type: ModalType) => void;
     erModalÅpen: (type: ModalType) => boolean;
     hentArgs: <T extends keyof typeof ModalType>(type: T) => T extends keyof Args ? Args[T] : undefined;
@@ -29,6 +29,9 @@ export interface Args {
     [ModalType.OPPRETT_FAGSAK]: { ident: string };
     [ModalType.FORHÅNDSVIS_OPPRETTING_AV_PDF]: { mutationKey: MutationKey };
 }
+
+// biome-ignore lint/suspicious/noConfusingVoidType: void gjør args valgfritt for modaler som ikke har args, slik at åpneModal() kan kalles uten argument.
+export type ModalArgs<T extends keyof typeof ModalType> = T extends keyof Args ? Args[T] : void;
 
 interface BaseState {
     tittel: string;
@@ -90,7 +93,7 @@ interface SettTittelAction {
 
 interface ÅpneModalAction<T extends keyof typeof ModalType> {
     type: ActionType.ÅPNE_MODAL;
-    payload: { type: T; args: T extends keyof Args ? Args[T] : void };
+    payload: { type: T; args: ModalArgs<T> };
 }
 
 interface LukkModalAction {
@@ -173,7 +176,7 @@ export function ModalProvider({ children }: PropsWithChildren) {
     );
 
     const åpneModal = useCallback(
-        <T extends keyof typeof ModalType>(type: T, args: T extends keyof Args ? Args[T] : void) => {
+        <T extends keyof typeof ModalType>(type: T, args: ModalArgs<T>) => {
             dispatch({ type: ActionType.ÅPNE_MODAL, payload: { type, args } });
         },
         [dispatch]

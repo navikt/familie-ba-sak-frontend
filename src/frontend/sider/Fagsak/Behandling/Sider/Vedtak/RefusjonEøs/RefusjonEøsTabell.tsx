@@ -105,7 +105,7 @@ export function RefusjonEøsTabell() {
                     text={'Kopier tekst til NØS'}
                     copyText={lagKopieringstekstTilNØS(fagsakId, behandlingId, refusjonEøsPerioder)}
                     activeText={'Kopiert!'}
-                    variant={'action'}
+                    data-color="accent"
                     size={'small'}
                 />
             </Stack>

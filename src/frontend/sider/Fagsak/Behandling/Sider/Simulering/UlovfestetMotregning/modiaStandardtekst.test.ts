@@ -55,7 +55,7 @@ describe('utledTekstTilModia', () => {
         );
     });
 
-    test('formatering av én avregningsperiode på flere måneder', () => {
+    test('formatering av flere avregningsperioder', () => {
         const avregningsperioder = [
             {
                 fom: '2025-01-01',

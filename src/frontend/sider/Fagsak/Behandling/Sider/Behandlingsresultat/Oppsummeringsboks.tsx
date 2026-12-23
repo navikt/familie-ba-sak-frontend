@@ -111,7 +111,7 @@ const Oppsummeringsboks = ({
             date: aktivEtikett.date,
             tilFormat: Datoformat.MÅNED_ÅR_NAVN,
         });
-        return navn[0].toUpperCase() + navn.substr(1);
+        return navn[0].toUpperCase() + navn.slice(1);
     };
 
     const { mutate: fjernSmåbarnstillegg, isPending: fjernerSmåbarnstillegg } = useFjernSmåbarnstillegg({

@@ -6,7 +6,7 @@ import { useController, useFormContext } from 'react-hook-form';
 import { ValutakursFelt, type ValutakursFormValues } from './useValutakursSkjema';
 
 const validerKurs = (verdi: string | undefined): string | undefined => {
-    if (!verdi || isEmpty(verdi) || typeof verdi != 'string') {
+    if (!verdi || isEmpty(verdi) || typeof verdi !== 'string') {
         return 'Valutakurs er påkrevd, men mangler input';
     }
     const nyKurs = konverterSkjemaverdiTilDesimal(verdi);

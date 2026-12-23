@@ -24,11 +24,11 @@ export function KlageMottattDatoFelt() {
             validate: value => {
                 const dateValidation = dateValidationRef.current;
 
-                if (dateValidation && dateValidation.isAfter) {
+                if (dateValidation?.isAfter) {
                     return 'Du kan ikke sette en dato som er frem i tid.';
                 }
 
-                if (dateValidation && dateValidation.isBefore) {
+                if (dateValidation?.isBefore) {
                     return `Du må velge en dato som er etter ${format(tidligsteRelevanteDato, 'dd.MM.yyyy')}.`;
                 }
 

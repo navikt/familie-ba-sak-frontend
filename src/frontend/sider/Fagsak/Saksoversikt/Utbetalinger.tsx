@@ -18,15 +18,9 @@ const Utbetalinger = ({ vedtaksperiode }: IUtbetalingerProps) => {
         vedtaksperiode?.utbetalingsperiodeDetaljer
             .sort(sorterUtbetaling)
             .reduce((acc: { [key: string]: IUtbetalingsperiodeDetalj[] }, utbetalingsperiodeDetalj) => {
-                const utbetalingsperiodeDetaljerForPerson = acc[utbetalingsperiodeDetalj.person.personIdent] ?? [];
-
-                return {
-                    ...acc,
-                    [utbetalingsperiodeDetalj.person.personIdent]: [
-                        ...utbetalingsperiodeDetaljerForPerson,
-                        utbetalingsperiodeDetalj,
-                    ],
-                };
+                acc[utbetalingsperiodeDetalj.person.personIdent] ??= [];
+                acc[utbetalingsperiodeDetalj.person.personIdent].push(utbetalingsperiodeDetalj);
+                return acc;
             }, {}) ?? {};
 
     return (

@@ -6,7 +6,7 @@ import { useController, useFormContext } from 'react-hook-form';
 import { UtenlandskPeriodeBeløpFelt, type UtenlandskPeriodeBeløpFormValues } from './useUtenlandskPeriodeBeløpSkjema';
 
 const validerBeløp = (verdi: string | undefined): string | undefined => {
-    if (!verdi || isEmpty(verdi) || typeof verdi != 'string') {
+    if (!verdi || isEmpty(verdi) || typeof verdi !== 'string') {
         return 'Beløp er påkrevd, men mangler input';
     }
     const nyttBeløp = konverterSkjemaverdiTilDesimal(verdi);

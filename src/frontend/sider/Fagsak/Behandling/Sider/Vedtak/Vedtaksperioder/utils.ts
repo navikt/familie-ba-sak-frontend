@@ -75,29 +75,26 @@ export const grupperBegrunnelser = (
         .filter((vedtakBegrunnelseType: string) =>
             begrunnelseTyperKnyttetTilVedtaksperioden.includes(vedtakBegrunnelseType as VedtakBegrunnelseType)
         )
-        .reduce((acc: GroupBase<OptionType>[], vedtakBegrunnelseType: string) => {
-            return [
-                ...acc,
-                {
-                    label: vedtakBegrunnelseTyper[vedtakBegrunnelseType as VedtakBegrunnelseType],
-                    options: vedtaksperiodeMedBegrunnelser.gyldigeBegrunnelser
-                        .filter((vedtakBegrunnelse: VedtakBegrunnelse) => {
-                            return (
-                                alleBegrunnelser[vedtakBegrunnelseType as VedtakBegrunnelseType].find(
-                                    begrunnelse => begrunnelse.id === vedtakBegrunnelse
-                                ) !== undefined
-                            );
-                        })
-                        .map((vedtakBegrunnelse: VedtakBegrunnelse) => ({
-                            label:
-                                alleBegrunnelser[vedtakBegrunnelseType as VedtakBegrunnelseType].find(
-                                    vedtaksbegrunnelsestekst => vedtaksbegrunnelsestekst.id === vedtakBegrunnelse
-                                )?.navn ?? vedtakBegrunnelse,
-                            value: vedtakBegrunnelse,
-                        })),
-                },
-            ];
-        }, []);
+        .map((vedtakBegrunnelseType: string): GroupBase<OptionType> => {
+            return {
+                label: vedtakBegrunnelseTyper[vedtakBegrunnelseType as VedtakBegrunnelseType],
+                options: vedtaksperiodeMedBegrunnelser.gyldigeBegrunnelser
+                    .filter((vedtakBegrunnelse: VedtakBegrunnelse) => {
+                        return (
+                            alleBegrunnelser[vedtakBegrunnelseType as VedtakBegrunnelseType].find(
+                                begrunnelse => begrunnelse.id === vedtakBegrunnelse
+                            ) !== undefined
+                        );
+                    })
+                    .map((vedtakBegrunnelse: VedtakBegrunnelse) => ({
+                        label:
+                            alleBegrunnelser[vedtakBegrunnelseType as VedtakBegrunnelseType].find(
+                                vedtaksbegrunnelsestekst => vedtaksbegrunnelsestekst.id === vedtakBegrunnelse
+                            )?.navn ?? vedtakBegrunnelse,
+                        value: vedtakBegrunnelse,
+                    })),
+            };
+        });
 };
 
 export const mapBegrunnelserTilSelectOptions = (

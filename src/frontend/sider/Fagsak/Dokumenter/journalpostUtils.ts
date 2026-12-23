@@ -67,5 +67,5 @@ export const formaterDatoRegistrertSendtMottatt = (dato: string | undefined): st
 export const formaterFagsak = (fagsystemKode: string | undefined, fagsakId: string | undefined) => {
     const fagsystem = mapFagsystemkodeTilTekst(fagsystemKode);
     const saksid = fagsakId ?? '-';
-    return fagsystem + ' | ' + saksid;
+    return `${fagsystem} | ${saksid}`;
 };

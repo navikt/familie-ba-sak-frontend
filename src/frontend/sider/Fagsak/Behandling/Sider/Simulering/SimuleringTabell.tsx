@@ -122,7 +122,7 @@ const SimuleringTabell = ({ simulering }: ISimuleringProps) => {
                         </Table.DataCell>
                         {perioderSomSkalVisesITabellen.map(periode => (
                             <Table.HeaderCell
-                                key={'måned - ' + periode.fom}
+                                key={`måned - ${periode.fom}`}
                                 align={'right'}
                                 className={classNames({ [styles.nestePeriode]: erNesteUtbetalingsperiode(periode) })}
                             >
@@ -145,7 +145,7 @@ const SimuleringTabell = ({ simulering }: ISimuleringProps) => {
                                 className={classNames(styles.dataCell, {
                                     [styles.nestePeriode]: erNesteUtbetalingsperiode(periode),
                                 })}
-                                key={'nytt beløp - ' + periode.fom}
+                                key={`nytt beløp - ${periode.fom}`}
                                 align={'right'}
                             >
                                 {formaterBeløpUtenValutakode(periode.nyttBeløp)}
@@ -160,7 +160,7 @@ const SimuleringTabell = ({ simulering }: ISimuleringProps) => {
                                     className={classNames(styles.dataCell, {
                                         [styles.nestePeriode]: erNesteUtbetalingsperiode(periode),
                                     })}
-                                    key={'tidligere utbetalt - ' + periode.fom}
+                                    key={`tidligere utbetalt - ${periode.fom}`}
                                     align={'right'}
                                 >
                                     {formaterBeløpUtenValutakode(periode.tidligereUtbetalt)}
@@ -177,7 +177,7 @@ const SimuleringTabell = ({ simulering }: ISimuleringProps) => {
                                     [styles.nesteUtbetaling]: erNesteUtbetalingsperiode(periode),
                                     [styles.negativ]: !!periode.resultat && periode.resultat < 0,
                                 })}
-                                key={'resultat - ' + periode.fom}
+                                key={`resultat - ${periode.fom}`}
                                 align={'right'}
                             >
                                 {formaterBeløpUtenValutakode(periode.resultat)}
@@ -192,7 +192,7 @@ const SimuleringTabell = ({ simulering }: ISimuleringProps) => {
                                     className={classNames(styles.dataCell, {
                                         [styles.nestePeriode]: erNesteUtbetalingsperiode(periode),
                                     })}
-                                    key={'manuell postering - ' + periode.fom}
+                                    key={`manuell postering - ${periode.fom}`}
                                     align={'right'}
                                 >
                                     {formaterBeløpUtenValutakode(periode.manuellPostering)}

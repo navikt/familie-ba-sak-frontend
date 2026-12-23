@@ -49,7 +49,7 @@ export function BarnCheckboxGruppe({ barnIBrevÅrsak }: Props) {
                 const index = valgteBarn.indexOf(barn);
                 return (
                     <BarnCheckbox key={barn.id} barn={barn} onFjern={() => fjernBarn(index)}>
-                        {barnIBrevÅrsak == BarnIBrevÅrsak.DELT_BOSTED && (
+                        {barnIBrevÅrsak === BarnIBrevÅrsak.DELT_BOSTED && (
                             <DeltBostedAvtaler barn={barn} index={index} />
                         )}
                     </BarnCheckbox>

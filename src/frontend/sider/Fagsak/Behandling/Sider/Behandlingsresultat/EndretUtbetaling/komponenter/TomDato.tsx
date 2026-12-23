@@ -71,7 +71,7 @@ export const TomDato = ({ erLesevisning, tidligsteDato, senesteDato, valgfri }: 
         <MonthPicker {...monthpickerProps} dropdownCaption>
             <MonthPicker.Input
                 {...inputProps}
-                label={'T.o.m.' + (valgfri ? ' (valgfri)' : '')}
+                label={`T.o.m.${valgfri ? ' (valgfri)' : ''}`}
                 ref={ref}
                 readOnly={erLesevisning || isSubmitting}
                 error={error?.message}

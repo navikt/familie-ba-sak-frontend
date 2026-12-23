@@ -10,7 +10,7 @@ const wrapper = ({ children }: PropsWithChildren) => <ToastProvider>{children}</
 describe('ToastContext', () => {
     test('kaster feil når useToastContext brukes utenfor ToastProvider', () => {
         // Act & assert
-        expect(() => renderHook(() => useToastContext())).toThrowError(
+        expect(() => renderHook(() => useToastContext())).toThrow(
             'useToastContext må brukes innenfor en ToastProvider.'
         );
     });

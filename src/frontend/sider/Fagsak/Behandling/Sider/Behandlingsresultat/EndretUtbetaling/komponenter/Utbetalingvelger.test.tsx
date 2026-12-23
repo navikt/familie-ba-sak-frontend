@@ -56,11 +56,11 @@ describe('Utbetalingvelger', () => {
     test('skal kunne velge en utbetaling', async () => {
         const { screen, user } = render(<Utbetalingvelger />, { wrapper: Wrapper });
 
-        const { fullUtbetaling } = utbetalingVelgerRadioKnapper(screen);
+        const fullUtbetaling = screen.getByRole('radio', { name: utbetalingTilLabel(Utbetaling.FULL_UTBETALING) });
 
         expect(fullUtbetaling).not.toBeChecked();
 
-        await user.click(fullUtbetaling!);
+        await user.click(fullUtbetaling);
 
         expect(fullUtbetaling).toBeChecked();
     });
@@ -77,11 +77,12 @@ describe('Utbetalingvelger', () => {
             ),
         });
 
-        const { fullUtbetaling, ingenUtbetaling } = utbetalingVelgerRadioKnapper(screen);
+        const fullUtbetaling = screen.getByRole('radio', { name: utbetalingTilLabel(Utbetaling.FULL_UTBETALING) });
+        const ingenUtbetaling = screen.getByRole('radio', { name: utbetalingTilLabel(Utbetaling.INGEN_UTBETALING) });
 
         expect(fullUtbetaling).toBeChecked();
 
-        await user.click(ingenUtbetaling!);
+        await user.click(ingenUtbetaling);
 
         expect(fullUtbetaling).toBeChecked();
         expect(ingenUtbetaling).not.toBeChecked();
@@ -100,7 +101,8 @@ describe('Utbetalingvelger', () => {
             ),
         });
 
-        const { fullUtbetaling, ingenUtbetaling } = utbetalingVelgerRadioKnapper(screen);
+        const fullUtbetaling = screen.getByRole('radio', { name: utbetalingTilLabel(Utbetaling.FULL_UTBETALING) });
+        const ingenUtbetaling = screen.getByRole('radio', { name: utbetalingTilLabel(Utbetaling.INGEN_UTBETALING) });
 
         const submitButton = screen.getByRole('button', { name: 'Submit' });
         await user.click(submitButton);
@@ -108,7 +110,7 @@ describe('Utbetalingvelger', () => {
         expect(fullUtbetaling).toBeChecked();
         expect(ingenUtbetaling).not.toBeChecked();
 
-        await user.click(ingenUtbetaling!);
+        await user.click(ingenUtbetaling);
 
         expect(fullUtbetaling).toBeChecked();
         expect(ingenUtbetaling).not.toBeChecked();
@@ -116,11 +118,11 @@ describe('Utbetalingvelger', () => {
 
     test('skal fokusere som forventet på komponenten når brukeren klikker på komponenten for å så tabbe ut', async () => {
         const { screen, user } = render(<Utbetalingvelger />, { wrapper: Wrapper });
-        const { fullUtbetaling } = utbetalingVelgerRadioKnapper(screen);
+        const fullUtbetaling = screen.getByRole('radio', { name: utbetalingTilLabel(Utbetaling.FULL_UTBETALING) });
 
         expect(fullUtbetaling).not.toHaveFocus();
 
-        await user.click(fullUtbetaling!);
+        await user.click(fullUtbetaling);
 
         expect(fullUtbetaling).toHaveFocus();
 

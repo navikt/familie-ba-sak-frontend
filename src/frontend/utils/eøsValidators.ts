@@ -47,6 +47,6 @@ const erValutakodeGyldig = (felt: FeltState<string | undefined>): FeltState<stri
 
 const tellAntallDesimaler = (verdi: string): number => verdi.split(/,|\./)[1]?.length ?? 0;
 
-const isNumeric = (val: string): boolean => !isNaN(Number(val));
+const isNumeric = (val: string): boolean => !Number.isNaN(Number(val));
 
 export { erBarnGyldig, erEøsPeriodeGyldig, erValutakodeGyldig, isEmpty, isNumeric, tellAntallDesimaler };

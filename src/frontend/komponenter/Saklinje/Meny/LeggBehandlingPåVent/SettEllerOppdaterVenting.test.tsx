@@ -45,7 +45,7 @@ describe('SettEllerOppdaterVenting', () => {
         expect(screen.getByRole('menuitem', { name: 'Sett behandling på vent' })).toBeInTheDocument();
     });
 
-    test('skal rendre komponent når behandlingen ikke er satt på vent', () => {
+    test('skal rendre komponent når behandlingen er satt på vent', () => {
         const åpneModal = vi.fn();
         const { screen } = render(<SettEllerOppdaterVenting åpneModal={åpneModal} />, {
             wrapper: props => (

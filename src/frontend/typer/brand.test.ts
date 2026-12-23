@@ -1,8 +1,7 @@
-import { type Brand, lagBrandedIdFactory } from '@typer/brand';
+import { lagBrandedIdFactory } from '@typer/brand';
 import { describe, expect, test } from 'vitest';
 
 const TestId = lagBrandedIdFactory('TestId');
-type TestId = Brand<number, 'TestId'>;
 
 const ugyldigeIder = [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1];
 
