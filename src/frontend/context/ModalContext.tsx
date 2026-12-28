@@ -10,7 +10,7 @@ interface ModalContext {
     åpneModal: <T extends keyof typeof ModalType>(type: T, args: ModalArgs<T>) => void;
     lukkModal: (type: ModalType) => void;
     erModalÅpen: (type: ModalType) => boolean;
-    hentArgs: <T extends keyof typeof ModalType>(type: T) => T extends keyof Args ? Args[T] : undefined;
+    hentArgs: <T extends keyof typeof ModalType>(type: T) => HentetArgs<T>;
     hentBredde: (type: ModalType) => `${number}${string}`;
     settBredde: (type: ModalType, bredde: `${number}${string}`) => void;
 }
@@ -31,7 +31,15 @@ export interface Args {
 }
 
 // biome-ignore lint/suspicious/noConfusingVoidType: void gjør args valgfritt for modaler som ikke har args, slik at åpneModal() kan kalles uten argument.
-export type ModalArgs<T extends keyof typeof ModalType> = T extends keyof Args ? Args[T] : void;
+export type ModalArgs<T extends keyof typeof ModalType> = T extends keyof typeof ModalType
+    ? (typeof ModalType)[T] extends keyof Args
+        ? Args[(typeof ModalType)[T]]
+        : void
+    : never;
+
+type HentetArgs<T extends keyof typeof ModalType> = (typeof ModalType)[T] extends keyof Args
+    ? Args[(typeof ModalType)[T]]
+    : undefined;
 
 interface BaseState {
     tittel: string;
@@ -197,7 +205,7 @@ export function ModalProvider({ children }: PropsWithChildren) {
         <T extends keyof typeof ModalType>(type: T) => {
             const stateFromType = state[ModalType[type]];
             const value = 'args' in stateFromType ? stateFromType.args : undefined;
-            return value as T extends keyof Args ? Args[T] : undefined;
+            return value as HentetArgs<T>;
         },
         [state]
     );
