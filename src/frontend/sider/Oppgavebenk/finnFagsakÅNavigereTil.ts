@@ -1,9 +1,7 @@
 import { FagsakStatus, type IMinimalFagsak } from '@typer/fagsak';
 
 export type Fagsaknavigering =
-    | { status: 'FUNNET'; fagsak: IMinimalFagsak }
-    | { status: 'INGEN_FAGSAKER' }
-    | { status: 'FLERE_FAGSAKER' };
+    { status: 'FUNNET'; fagsak: IMinimalFagsak } | { status: 'INGEN_FAGSAKER' } | { status: 'FLERE_FAGSAKER' };
 
 export function finnFagsakÅNavigereTil(fagsaker: IMinimalFagsak[]): Fagsaknavigering {
     if (fagsaker.length === 0) {
