@@ -13,7 +13,7 @@ import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestd
 import { render, TestProviders } from '@testutils/testrender';
 import type { BrevmottakerBehandling } from '@typer/brevmottaker';
 import { HttpResponse, http } from 'msw';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { BrevmottakerDetaljerBehandling } from './BrevmottakerDetaljerBehandling';
 
 vi.mock('@hooks/useErLesevisning');
@@ -36,10 +36,6 @@ describe('BrevmottakerDetaljerBehandling', () => {
             settToasts: vi.fn(),
             toasts: {},
         });
-    });
-
-    afterEach(() => {
-        vi.restoreAllMocks();
     });
 
     test('skal vise brevmottakeren uten fjern-knapp i lesevisning', () => {

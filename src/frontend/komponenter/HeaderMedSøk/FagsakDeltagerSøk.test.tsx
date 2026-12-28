@@ -8,14 +8,14 @@ import { render } from '@testutils/testrender';
 import generator from '@testutils/testverktøy/fnr/fnr-generator';
 import { Avvisningskode } from '@typer/tilgang';
 import { Route, Routes, useParams } from 'react-router';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { FagsakDeltagerSøk } from './FagsakDeltagerSøk';
 
 vi.mock('@api/søkFagsakDeltagere');
 vi.mock('@hooks/useSkalObfuskereData');
 
-afterEach(() => {
+beforeEach(() => {
     vi.resetAllMocks();
 });
 

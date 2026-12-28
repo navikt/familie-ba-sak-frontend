@@ -1,0 +1,37 @@
+language js
+
+// Kall til test/it og describe, også med modifikatorer som .skip, .only, .each(...) og .for(...).
+pattern testkall() {
+    JsCallExpression(callee = r"^(?:test|it)(?:\s*[.(][\s\S]*)?$")
+}
+
+pattern describekall() {
+    JsCallExpression(callee = r"^describe(?:\s*[.(][\s\S]*)?$")
+}
+
+`vi.$metode($...)` as $kall where {
+    $metode <: or { `spyOn`, `stubGlobal`, `stubEnv`, `useFakeTimers`, `setSystemTime` },
+    or {
+        $kall <: not within or { JsArrowFunctionExpression(), JsFunctionExpression(), JsFunctionDeclaration() },
+        and {
+            $kall <: within or { `beforeAll($...)`, `afterAll($...)`, `afterEach($...)`, describekall() },
+            $kall <: not within or {
+                JsFunctionDeclaration(),
+                JsMethodObjectMember(),
+                JsMethodClassMember(),
+                JsPropertyObjectMember(value = or { JsArrowFunctionExpression(), JsFunctionExpression() }),
+                JsVariableDeclarator(initializer = JsInitializerClause(expression = or {
+                    JsArrowFunctionExpression(),
+                    JsFunctionExpression()
+                })),
+                `beforeEach($...)`,
+                testkall()
+            }
+        }
+    },
+    register_diagnostic(
+        span = $kall,
+        message = "Sett opp spioner, stubber og falske timere i beforeEach eller i testen. De tilbakestilles rundt hver test, så i modulen, describe, beforeAll, afterEach eller afterAll virker de ikke, eller bare i første test.",
+        severity = "error"
+    )
+}

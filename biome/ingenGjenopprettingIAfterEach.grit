@@ -1,0 +1,33 @@
+language js
+
+// afterEach i testfilen kjøres før afterEach i vitest.setup.ts, og dermed før cleanup() avmonterer komponentene.
+// Gjenopprettes mocker, stubber eller timere her, kan avmonteringen treffe ekte eller kastende funksjoner.
+// vitest.setup.ts gjenoppretter alt dette etter cleanup(), og resetAllMocks hører hjemme i beforeEach.
+or {
+    `vi.$metode($...)` as $kall where {
+        $kall <: within `afterEach($...)`,
+        $metode <: or { `restoreAllMocks`, `resetAllMocks`, `useRealTimers`, `unstubAllGlobals`, `unstubAllEnvs` },
+        register_diagnostic(
+            span = $kall,
+            message = "Ikke gjenopprett mocker, stubber eller timere i afterEach: den kjøres før komponentene avmonteres. vitest.setup.ts gjør det etter avmonteringen. Bruk beforeEach for resetAllMocks.",
+            severity = "error"
+        )
+    },
+    `$spion.$metode()` as $kall where {
+        $kall <: within `afterEach($...)`,
+        $metode <: or { `mockRestore`, `mockReset` },
+        register_diagnostic(
+            span = $kall,
+            message = "Ikke gjenopprett eller nullstill spioner i afterEach: den kjøres før komponentene avmonteres. vitest.setup.ts gjenoppretter spioner etter avmonteringen. Trengs mockReset, bruk beforeEach.",
+            severity = "error"
+        )
+    },
+    `afterEach(vi.$metode)` as $kall where {
+        $metode <: or { `restoreAllMocks`, `resetAllMocks`, `useRealTimers`, `unstubAllGlobals`, `unstubAllEnvs` },
+        register_diagnostic(
+            span = $kall,
+            message = "Ikke gjenopprett mocker, stubber eller timere i afterEach: den kjøres før komponentene avmonteres. vitest.setup.ts gjør det etter avmonteringen. Bruk beforeEach for resetAllMocks.",
+            severity = "error"
+        )
+    }
+}

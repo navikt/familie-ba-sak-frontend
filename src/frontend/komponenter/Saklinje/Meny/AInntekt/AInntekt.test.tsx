@@ -8,7 +8,7 @@ import { render, TestProviders } from '@testutils/testrender';
 import type { IMinimalFagsak } from '@typer/fagsak';
 import { delay, HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
-import { afterEach, beforeEach, describe, expect, type MockInstance, vi } from 'vitest';
+import { beforeEach, describe, expect, type MockInstance, vi } from 'vitest';
 import { AInntekt } from './AInntekt';
 
 interface WrapperProps extends PropsWithChildren {
@@ -32,10 +32,6 @@ describe('AInntekt', () => {
 
     beforeEach(() => {
         windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-    });
-
-    afterEach(() => {
-        windowOpenSpy.mockRestore();
     });
 
     test('skal rendre komponent', () => {

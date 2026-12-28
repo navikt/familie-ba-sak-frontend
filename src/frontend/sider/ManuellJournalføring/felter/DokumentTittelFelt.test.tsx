@@ -5,7 +5,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { lagDokumentInfo } from '@testutils/testdata/dokumentInfoTestdata';
 import { render } from '@testutils/testrender';
 import { DokumentTittel } from '@typer/manuell-journalføring';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { useManuellJournalføringContext } from '../ManuellJournalføringContext';
 
 vi.mock('../ManuellJournalføringContext', () => ({
@@ -31,7 +31,7 @@ async function velgAlternativ(user: UserEvent, comboboxNavn: string, alternativ:
     await user.click(await within(alternativer).findByRole('option', { name: alternativ }));
 }
 
-afterEach(() => {
+beforeEach(() => {
     vi.resetAllMocks();
 });
 

@@ -62,6 +62,18 @@
     },
     "overrides": [
         {
+            // Testfilene deler jsdom (isolate: false), så globaler må endres med vi.stubGlobal/vi.spyOn,
+            // og spioner, stubber og falske timere må settes opp i beforeEach eller i testen. De gjenopprettes av
+            // vitest.setup.ts etter avmonteringen, ikke i testfilens afterEach.
+            // Reglene testes i src/frontend/testutils/biome/biome.test.ts.
+            "includes": ["**/*.test.ts", "**/*.test.tsx"],
+            "plugins": [
+                "./biome/ingenDirekteGlobalTilordning.grit",
+                "./biome/mockerIBeforeEach.grit",
+                "./biome/ingenGjenopprettingIAfterEach.grit"
+            ]
+        },
+        {
             // Testverktøy og testdata skal aldri havne i produksjonskoden.
             "includes": [
                 "**",
