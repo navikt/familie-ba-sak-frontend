@@ -40,7 +40,7 @@ describe('transformerSkjemaData', () => {
                 skjemaverdier: standardSkjemaverdier,
                 brevmottakere: brevmottakereFagsak,
             })
-        ).toThrowError('Årsak er ikke valgt og vi kan ikke sende inn skjema');
+        ).toThrow('Årsak er ikke valgt og vi kan ikke sende inn skjema');
     });
 
     test('DELT_BOSTED: inkluderer kun merkede barn og deres avtaledatoer', () => {
@@ -87,7 +87,7 @@ describe('transformerSkjemaData', () => {
                 },
                 brevmottakere: brevmottakereFagsak,
             })
-        ).toThrowError();
+        ).toThrow();
     });
 
     test.each([

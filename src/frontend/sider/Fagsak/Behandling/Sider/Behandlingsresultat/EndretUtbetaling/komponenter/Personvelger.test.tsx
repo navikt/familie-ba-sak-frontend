@@ -114,11 +114,11 @@ describe('Personvelger', () => {
         const personvelger = screen.getByLabelText(/Velg hvem det gjelder/);
         await user.click(personvelger);
 
-        const dropwdown = screen.queryByRole('listbox');
+        const dropwdown = screen.getByRole('listbox');
         expect(dropwdown).toHaveTextContent('Barn 1');
         expect(dropwdown).toHaveTextContent('Barn 2');
 
-        const dropdownWrapper = dropwdown!.parentElement!.parentElement!;
+        const dropdownWrapper = dropwdown.parentElement?.parentElement;
 
         // visning av dropdown styres med transform
         expect(dropdownWrapper).toHaveStyle({ transform: 'translate(0px, 8px)' });
@@ -201,8 +201,8 @@ describe('Personvelger', () => {
         const personvelger = screen.getByLabelText(/Velg hvem det gjelder/);
         await user.click(personvelger);
 
-        const dropdown = screen.queryByRole('listbox');
-        const dropdownWrapper = dropdown!.parentElement!.parentElement!;
+        const dropdown = screen.getByRole('listbox');
+        const dropdownWrapper = dropdown.parentElement?.parentElement;
 
         // dropdown blir skjult med transform når erLesevisning er true
         expect(dropdownWrapper).toHaveStyle({ transform: 'translate(0, -200%)' });
@@ -226,8 +226,8 @@ describe('Personvelger', () => {
         const submitButton = screen.getByRole('button', { name: 'Submit' });
         await user.click(submitButton);
 
-        const dropdown = screen.queryByRole('listbox');
-        const dropdownWrapper = dropdown!.parentElement!.parentElement!;
+        const dropdown = screen.getByRole('listbox');
+        const dropdownWrapper = dropdown.parentElement?.parentElement;
 
         // dropdown blir skjult med transform når erLesevisning er true
         expect(dropdownWrapper).toHaveStyle({ transform: 'translate(0, -200%)' });

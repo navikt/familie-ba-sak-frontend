@@ -4,7 +4,7 @@ import { useBehandlingId } from '@hooks/useBehandlingId';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { AlertType, ToastTyper } from '@komponenter/Toast/typer';
 import { byggSuksessRessurs } from '@navikt/familie-typer';
-import type { QueryClient } from '@tanstack/react-query';
+import { noop, type QueryClient } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
 import { lagQueryClient } from '@testutils/queryClient';
@@ -94,13 +94,15 @@ describe('BrevmottakerDetaljerBehandling', () => {
         // Arrange
         let fullførHenting: () => void = () => {};
 
-        void queryClient.prefetchQuery({
-            queryKey: queryKeys.brevmottakere(BEHANDLING_ID),
-            queryFn: () =>
-                new Promise(resolve => {
-                    fullførHenting = () => resolve([brevmottaker]);
-                }),
-        });
+        void queryClient
+            .query({
+                queryKey: queryKeys.brevmottakere(BEHANDLING_ID),
+                queryFn: () =>
+                    new Promise(resolve => {
+                        fullførHenting = () => resolve([brevmottaker]);
+                    }),
+            })
+            .catch(noop);
 
         server.use(
             http.delete(SLETT_BREVMOTTAKER_URL, () => HttpResponse.json(byggSuksessRessurs(oppdaterteBrevmottakere)))

@@ -95,7 +95,7 @@ export function harAnkeEksistertPåKlagebehandling(behandling: IKlagebehandling)
 
 export function erKlageFeilregistrertAvKA(behandling: IKlagebehandling) {
     return behandling.klageinstansResultat.some(
-        resultat => resultat.type == KlageinstansEventType.BEHANDLING_FEILREGISTRERT
+        resultat => resultat.type === KlageinstansEventType.BEHANDLING_FEILREGISTRERT
     );
 }
 

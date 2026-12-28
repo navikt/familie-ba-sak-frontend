@@ -1,9 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { renderNaisMetaTags } from '@nais/apm';
 import type { Configuration } from '@navikt/familie-backend';
 import { ensureAuthenticated, envVar } from '@navikt/familie-backend';
 import type { NextFunction, Request, Response, Router } from 'express';
-import fs from 'fs';
-import path from 'path';
 import type { ViteDevServer } from 'vite';
 
 import { frontendPath } from './config.js';

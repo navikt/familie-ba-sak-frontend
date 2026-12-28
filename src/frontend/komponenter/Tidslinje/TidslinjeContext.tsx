@@ -164,8 +164,8 @@ export const TidslinjeProvider = (props: PropsWithChildren) => {
         return personerMedAndelerTilkjentYtelse
             ? personerMedAndelerTilkjentYtelse.map(
                   (personMedAndelerTilkjentYtelse: IPersonMedAndelerTilkjentYtelse) => {
-                      return personMedAndelerTilkjentYtelse.ytelsePerioder.reduce(
-                          (acc: Periode[], ytelsePeriode: IYtelsePeriode) => {
+                      return personMedAndelerTilkjentYtelse.ytelsePerioder.flatMap(
+                          (ytelsePeriode: IYtelsePeriode): Periode[] => {
                               const fom = startOfMonth(isoStringTilDate(ytelsePeriode.stønadFom));
                               const periode: Periode = {
                                   fom,
@@ -189,24 +189,20 @@ export const TidslinjeProvider = (props: PropsWithChildren) => {
                                           )
                                   );
 
-                                  return [
-                                      ...acc,
-                                      ...splittYtelseVedEndringerPåAnnenYtelse(
-                                          periode,
-                                          ytelsePeriode,
-                                          andelerSomSkalSplitteOpp
-                                      ),
-                                  ];
+                                  return splittYtelseVedEndringerPåAnnenYtelse(
+                                      periode,
+                                      ytelsePeriode,
+                                      andelerSomSkalSplitteOpp
+                                  );
                               } else if (
                                   ytelseSomMåSplittes &&
                                   !ytelseSomMåSplittes.ytelserSomSplitterOpp.includes(ytelsePeriode.ytelseType)
                               ) {
-                                  return [...acc, periode];
+                                  return [periode];
                               } else {
-                                  return acc;
+                                  return [];
                               }
-                          },
-                          []
+                          }
                       );
                   }
               )
@@ -239,12 +235,7 @@ export const TidslinjeProvider = (props: PropsWithChildren) => {
                         person.personIdent === personMedAndelerTilkjentYtelse.personIdent
                 );
             })
-            .reduce((acc: IPersonMedAndelerTilkjentYtelse[], andelTilkjentYtelse) => {
-                if (andelTilkjentYtelse) {
-                    return [...acc, andelTilkjentYtelse];
-                }
-                return acc;
-            }, []);
+            .filter(andelTilkjentYtelse => andelTilkjentYtelse !== undefined);
     };
 
     return (

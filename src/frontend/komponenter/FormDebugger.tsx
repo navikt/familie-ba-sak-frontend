@@ -12,9 +12,5 @@ const style = {
 // noinspection JSUnusedGlobalSymbols
 export function FormDebugger() {
     const { watch } = useFormContext();
-    return (
-        <>
-            <pre style={style}>{JSON.stringify(watch(), null, 2)}</pre>
-        </>
-    );
+    return <pre style={style}>{JSON.stringify(watch(), null, 2)}</pre>;
 }

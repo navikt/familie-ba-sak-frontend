@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { type Args, ModalType, useModalContext } from '../context/ModalContext';
+import { type ModalArgs, ModalType, useModalContext } from '../context/ModalContext';
 
 export function useModal<T extends keyof typeof ModalType>(type: T) {
     const context = useModalContext();
@@ -13,7 +13,7 @@ export function useModal<T extends keyof typeof ModalType>(type: T) {
     );
 
     const åpneModal = useCallback(
-        (args: T extends keyof Args ? Args[T] : void) => {
+        (args: ModalArgs<T>) => {
             context.åpneModal(type, args);
         },
         [context.åpneModal, type]

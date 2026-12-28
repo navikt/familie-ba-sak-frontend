@@ -257,7 +257,9 @@ const Behandlingsresultat = () => {
                                 skjemaelementId: valutakursFeilmeldingId(valutakurs),
                             })),
                         ].map(item => (
-                            <ErrorSummary.Item href={`#${item.skjemaelementId}`}>{item.feilmelding}</ErrorSummary.Item>
+                            <ErrorSummary.Item key={item.skjemaelementId} href={`#${item.skjemaelementId}`}>
+                                {item.feilmelding}
+                            </ErrorSummary.Item>
                         ))}
                     </ErrorSummary>
                 </Box>

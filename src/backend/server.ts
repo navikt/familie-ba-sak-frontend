@@ -1,10 +1,10 @@
 import './konfigurerApp.js';
 
+import path from 'node:path';
 import type { IApp } from '@navikt/familie-backend';
 import { default as backend, ensureAuthenticated, envVar } from '@navikt/familie-backend';
 import type { NextFunction, Request, Response } from 'express';
 import express from 'express';
-import path from 'path';
 
 import { appConfig, frontendPath, sessionConfig } from './config.js';
 import { erLokal } from './env.js';

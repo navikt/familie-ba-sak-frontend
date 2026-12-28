@@ -312,6 +312,7 @@ describe('ApiClient', () => {
 
     describe('Timeout', () => {
         test('faller tilbake på standard timeout-melding når ingen egendefinert melding er satt', async () => {
+            // biome-ignore lint/complexity/useLiteralKeys: Klammenotasjon gir tilgang til det private feltet i testen.
             vi.spyOn(client['client'], 'request').mockRejectedValueOnce(
                 new AxiosError('timeout of 60000ms exceeded', AxiosError.ECONNABORTED)
             );
@@ -329,6 +330,7 @@ describe('ApiClient', () => {
                 timeoutErrorMessage: 'Søket tok for lang tid. Prøv et mer spesifikt søk.',
             } as unknown as InternalAxiosRequestConfig;
 
+            // biome-ignore lint/complexity/useLiteralKeys: Klammenotasjon gir tilgang til det private feltet i testen.
             vi.spyOn(client['client'], 'request').mockRejectedValueOnce(
                 new AxiosError('timeout of 60000ms exceeded', AxiosError.ECONNABORTED, config)
             );
@@ -352,6 +354,7 @@ describe('ApiClient', () => {
         });
 
         test('viser nettverksmeldingen ved ERR_NETWORK', async () => {
+            // biome-ignore lint/complexity/useLiteralKeys: Klammenotasjon gir tilgang til det private feltet i testen.
             vi.spyOn(client['client'], 'request').mockRejectedValueOnce(
                 new AxiosError('Network Error', AxiosError.ERR_NETWORK)
             );

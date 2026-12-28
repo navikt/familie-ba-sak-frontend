@@ -104,7 +104,7 @@ describe('utledTidligsteOgSenesteDato', () => {
             IEndretUtbetalingAndelÅrsak.ALLEREDE_UTBETALT
         );
 
-        expect(senesteDato.getTime()).toBeLessThanOrEqual(new Date().getTime());
+        expect(senesteDato.getTime()).toBeLessThanOrEqual(Date.now());
     });
 
     test('begrenser tidligste dato til inneværende måned når årsak er ALLEREDE_UTBETALT og fom er i fremtiden', () => {
@@ -121,7 +121,7 @@ describe('utledTidligsteOgSenesteDato', () => {
             IEndretUtbetalingAndelÅrsak.ALLEREDE_UTBETALT
         );
 
-        expect(tidligsteDato.getTime()).toBeLessThanOrEqual(new Date().getTime());
+        expect(tidligsteDato.getTime()).toBeLessThanOrEqual(Date.now());
     });
 
     test('begrenser ikke datoer når årsak ikke er ALLEREDE_UTBETALT', () => {

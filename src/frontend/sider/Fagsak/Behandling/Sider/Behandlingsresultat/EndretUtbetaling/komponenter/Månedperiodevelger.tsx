@@ -26,7 +26,7 @@ export function utledTidligsteOgSenesteDato(
     const tidligsteAndelFom = Math.min(...andeler.map(a => new Date(a.stønadFom).getTime()));
     const senesteAndelTom = Math.max(...andeler.map(a => new Date(a.stønadTom).getTime()));
 
-    const inneværendeMåned = new Date().getTime();
+    const inneværendeMåned = Date.now();
     const tidligsteDato = !ikkeSenereEnnInneværendeMåned
         ? new Date(tidligsteAndelFom)
         : new Date(Math.min(tidligsteAndelFom, inneværendeMåned));

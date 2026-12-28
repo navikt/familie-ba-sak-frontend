@@ -195,9 +195,9 @@ describe('KontrollbareSiderProvider', () => {
 
             act(() => result.current.settIkkeKontrollerteSiderTilManglerKontroll());
 
-            result.current.kontrollsider.forEach(side =>
-                expect(side.kontrollertStatus).toBe(KontrollertStatus.IKKE_KONTROLLERT)
-            );
+            for (const side of result.current.kontrollsider) {
+                expect(side.kontrollertStatus).toBe(KontrollertStatus.IKKE_KONTROLLERT);
+            }
         });
     });
 

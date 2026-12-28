@@ -19,7 +19,7 @@ export function SlettFeilutbetaltValutaError({ feilutbetaltValuta }: Props) {
     const [forrigeErrorState, settForrigeErrorState] = useState(state);
     const [visAlert, settVisAlert] = useState(state !== forrigeErrorState);
 
-    if (!state || !state.error) {
+    if (!state?.error) {
         return null;
     }
 

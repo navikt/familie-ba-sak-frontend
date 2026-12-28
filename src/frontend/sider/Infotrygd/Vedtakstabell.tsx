@@ -5,8 +5,8 @@ const seqYearMonthTilYearMonth = (seqDato: string | undefined) => {
     if (!seqDato) {
         return '';
     }
-    const yearMonth = 999999 - parseInt(seqDato);
-    return yearMonth.toString().substring(0, 4) + '-' + yearMonth.toString().substring(4, 6);
+    const yearMonth = 999999 - parseInt(seqDato, 10);
+    return `${yearMonth.toString().substring(0, 4)}-${yearMonth.toString().substring(4, 6)}`;
 };
 
 const antallBarn = (stønad: IInfotrygdStønad) => {

@@ -14,7 +14,7 @@ export const hentAlder = (fødselsdato: string): number => {
 };
 
 export const hentAlderSomString = (fødselsdato: string | undefined) => {
-    return fødselsdato ? hentAlder(fødselsdato) + ' år' : 'Alder ukjent';
+    return fødselsdato ? `${hentAlder(fødselsdato)} år` : 'Alder ukjent';
 };
 
 export const formaterBeløp = (beløp: number): string => {

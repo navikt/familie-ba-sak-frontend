@@ -63,11 +63,9 @@ function Wrapper({
                             <Route
                                 path={'/fagsak/:fagsakId/dokumentutsending'}
                                 element={
-                                    <>
-                                        <Heading level={'1'} size={'medium'}>
-                                            Dokumentutsending
-                                        </Heading>
-                                    </>
+                                    <Heading level={'1'} size={'medium'}>
+                                        Dokumentutsending
+                                    </Heading>
                                 }
                             />
                             <Route

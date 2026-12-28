@@ -65,9 +65,9 @@ export function KompetanseTabellRadEndre({
         resultat === KompetanseResultat.NASJONAL_RETT_DIFFERANSEBEREGNING &&
         barnetsBostedsland === 'NO' &&
         søkersAktivitetsland != null &&
-        søkersAktivitetsland != 'NO' &&
+        søkersAktivitetsland !== 'NO' &&
         annenForeldersAktivitetsland != null &&
-        annenForeldersAktivitetsland != 'NO' &&
+        annenForeldersAktivitetsland !== 'NO' &&
         søkersAktivitetsland !== annenForeldersAktivitetsland;
 
     const periodeFeilmeldingId = `kompetanse-periode_${kompetanse.barnIdenter.map(barn => `${barn}-`)}_${kompetanse.fom}`;

@@ -77,7 +77,7 @@ describe('Journalføringsbehandling', () => {
                 opprettJournalføringsbehandlingFraBarnetrygdbehandling(barnetrygdbehandling);
 
             // Expect
-            expect(journalføringsbehandling.id).toBe(barnetrygdbehandling.behandlingId + '');
+            expect(journalføringsbehandling.id).toBe(`${barnetrygdbehandling.behandlingId}`);
             expect(journalføringsbehandling.opprettetTidspunkt).toBe(barnetrygdbehandling.opprettetTidspunkt);
             expect(journalføringsbehandling.type).toBe(barnetrygdbehandling.type);
             expect(journalføringsbehandling.status).toBe(barnetrygdbehandling.status);
@@ -94,7 +94,7 @@ describe('Journalføringsbehandling', () => {
                     opprettJournalføringsbehandlingFraBarnetrygdbehandling(barnetrygdbehandling);
 
                 // Expect
-                expect(journalføringsbehandling.id).toBe(barnetrygdbehandling.behandlingId + '');
+                expect(journalføringsbehandling.id).toBe(`${barnetrygdbehandling.behandlingId}`);
                 expect(journalføringsbehandling.opprettetTidspunkt).toBe(barnetrygdbehandling.opprettetTidspunkt);
                 expect(journalføringsbehandling.type).toBe(barnetrygdbehandling.type);
                 expect(journalføringsbehandling.status).toBe(barnetrygdbehandling.status);

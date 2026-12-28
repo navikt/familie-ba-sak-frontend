@@ -24,16 +24,16 @@ export function EndringstidspunktField() {
         rules: {
             validate: dato => {
                 const dateValidation = dateValidationRef.current;
-                if (dateValidation && dateValidation.isBefore) {
+                if (dateValidation?.isBefore) {
                     return `Du må velge en dato som er senere enn 1. ${format(tidligsteRelevanteDato, 'MMMM yyyy')}.`;
                 }
-                if (dateValidation && dateValidation.isAfter) {
+                if (dateValidation?.isAfter) {
                     return 'Du kan ikke sette en dato som er frem i tid.';
                 }
                 if (dateValidation && (!dateValidation.isValidDate || dateValidation.isInvalid)) {
                     return 'Du må velge en gyldig dato.';
                 }
-                if (dateValidation && dateValidation.isEmpty) {
+                if (dateValidation?.isEmpty) {
                     return 'Du må velge en gyldig dato.';
                 }
                 if (!dato) {

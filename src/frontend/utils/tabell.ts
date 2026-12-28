@@ -20,7 +20,6 @@ export const hentNesteSorteringsrekkefølge = (forrigeSorteringsrekkefølge: str
             return Sorteringsrekkefølge.STIGENDE;
         case 'ascending':
             return Sorteringsrekkefølge.SYNKENDE;
-        case 'descending':
         default:
             return Sorteringsrekkefølge.INGEN_SORTERING;
     }

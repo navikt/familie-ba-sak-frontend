@@ -48,13 +48,13 @@ export const useSamhandlerRequest = (erIEnBehandling: boolean) => {
 const hentSamhandlerdataForBehandlingConfig = (behandlingId: string): FamilieRequestConfig<ISamhandlerInfoRequest> => {
     return {
         method: 'GET',
-        url: '/familie-ba-sak/api/samhandler/behandling/' + behandlingId,
+        url: `/familie-ba-sak/api/samhandler/behandling/${behandlingId}`,
     };
 };
 
 const hentSamhandlerdataForOrgNrConfig = (orgNr: string): FamilieRequestConfig<ISamhandlerInfoRequest> => {
     return {
         method: 'GET',
-        url: '/familie-ba-sak/api/samhandler/orgnr/' + orgNr,
+        url: `/familie-ba-sak/api/samhandler/orgnr/${orgNr}`,
     };
 };

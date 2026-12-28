@@ -73,6 +73,7 @@ export interface ManuellJournalføringSkjemaFelter extends IOpprettBehandlingSkj
 interface ManuellJournalføringContextValue {
     dataForManuellJournalføring: Ressurs<IDataForManuellJournalføring>;
     hentetDokument: Ressurs<string>;
+    // biome-ignore lint/suspicious/noConfusingVoidType: settMinimalFagsakTilNormalFagsakForPerson returnerer Promise<void>.
     endreBrukerOgSettNormalFagsak: (personIdent: string) => Promise<string | void>;
     erLesevisning: () => boolean;
     minimalFagsak: IMinimalFagsak | undefined;
@@ -446,13 +447,12 @@ export function ManuellJournalføringProvider(props: PropsWithChildren) {
 
                         navIdent: saksbehandler.navIdent,
                         fagsakType: skjema.felter.fagsakType.verdi,
-                        institusjon:
-                            skjema.felter.samhandler && skjema.felter.samhandler.verdi?.orgNummer
-                                ? {
-                                      orgNummer: skjema.felter.samhandler.verdi?.orgNummer,
-                                      tssEksternId: skjema.felter.samhandler.verdi?.tssEksternId,
-                                  }
-                                : null,
+                        institusjon: skjema.felter.samhandler?.verdi?.orgNummer
+                            ? {
+                                  orgNummer: skjema.felter.samhandler.verdi?.orgNummer,
+                                  tssEksternId: skjema.felter.samhandler.verdi?.tssEksternId,
+                              }
+                            : null,
                     },
                 },
                 (fagsakId: Ressurs<string>) => {

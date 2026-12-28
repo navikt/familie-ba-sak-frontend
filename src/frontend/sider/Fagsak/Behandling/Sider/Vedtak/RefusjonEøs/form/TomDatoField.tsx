@@ -33,16 +33,16 @@ export function TomDatoField({ readOnly = false }: Props) {
         rules: {
             validate: value => {
                 const monthValidation = monthValidationRef.current;
-                if (monthValidation && monthValidation.isBefore) {
+                if (monthValidation?.isBefore) {
                     return `Du må velge en måned som er senere enn ${format(fraDato, 'MMMM yyyy')}.`;
                 }
-                if (monthValidation && monthValidation.isAfter) {
+                if (monthValidation?.isAfter) {
                     return 'Du kan ikke sette en måned som er frem i tid.';
                 }
                 if (monthValidation && (!monthValidation.isValidMonth || monthValidation.isInvalid)) {
                     return 'Du må velge en gyldig måned.';
                 }
-                if (monthValidation && monthValidation.isEmpty) {
+                if (monthValidation?.isEmpty) {
                     return 'Du må velge en gyldig måned.';
                 }
                 if (!value) {

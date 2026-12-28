@@ -32,7 +32,7 @@ export function utledBehandlerRolle(iSaksbehandler: ISaksbehandler): BehandlerRo
     let rolle = BehandlerRolle.UKJENT;
     const groups = iSaksbehandler.groups ?? [];
     groups.forEach(id => {
-        rolle = rolle < gruppeIdTilRolle(id) ? gruppeIdTilRolle(id) : rolle;
+        rolle = Math.max(rolle, gruppeIdTilRolle(id));
     });
     if (rolle === BehandlerRolle.UKJENT) {
         throw new Error('Finner ikke rolle til saksbehandler.');

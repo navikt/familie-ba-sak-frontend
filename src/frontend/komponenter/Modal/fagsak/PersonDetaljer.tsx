@@ -10,5 +10,5 @@ interface Props {
 }
 
 export function PersonDetaljer({ person }: Props) {
-    return <BodyShort>{kulepunkt + ' ' + formaterNavnAlderOgIdent(person)}</BodyShort>;
+    return <BodyShort>{`${kulepunkt} ${formaterNavnAlderOgIdent(person)}`}</BodyShort>;
 }

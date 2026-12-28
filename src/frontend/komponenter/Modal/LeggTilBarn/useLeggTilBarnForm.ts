@@ -78,7 +78,7 @@ export function useLeggTilBarnForm() {
         }
         if (erFolkeregistrert) {
             try {
-                const person = await queryClient.fetchQuery({
+                const person = await queryClient.query({
                     queryKey: queryKeys.personEnkel(fødselsnummer),
                     queryFn: () => hentPersonEnkel({ ident: fødselsnummer }),
                 });

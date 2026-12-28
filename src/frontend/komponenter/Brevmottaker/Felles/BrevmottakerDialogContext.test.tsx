@@ -11,7 +11,7 @@ function lagWrapper(initialErÅpen?: boolean) {
 
 describe('BrevmottakerDialogContext', () => {
     test('skal kaste feil når useBrevmottakerDialogContext brukes utenfor BrevmottakerDialogProvider', () => {
-        expect(() => renderHook(() => useBrevmottakerDialogContext())).toThrowError(
+        expect(() => renderHook(() => useBrevmottakerDialogContext())).toThrow(
             'useBrevmottakerDialogContext må brukes innenfor en BrevmottakerDialogProvider.'
         );
     });

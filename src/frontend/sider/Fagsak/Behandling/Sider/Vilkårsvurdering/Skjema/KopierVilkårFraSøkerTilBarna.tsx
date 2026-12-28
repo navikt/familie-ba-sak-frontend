@@ -46,7 +46,9 @@ export function KopierVilkårFraSøkerTilBarna() {
 
                     if (ukompletteKopierteVilkårResultat.length > 0) {
                         ekspanderPanel(it.personIdent);
-                        ukompletteKopierteVilkårResultat.forEach(it => ekspanderRad(it));
+                        for (const vilkårResultatId of ukompletteKopierteVilkårResultat) {
+                            ekspanderRad(vilkårResultatId);
+                        }
                     } else {
                         kollapsPanel(it.personIdent);
                     }
@@ -55,7 +57,9 @@ export function KopierVilkårFraSøkerTilBarna() {
                         .filter(it => !VILKÅRTYPER_SOM_SKAL_ÅPNES.includes(it.vilkårType))
                         .map(it => it.id);
 
-                    andreVilkårResultat.forEach(it => kollapsRad(it));
+                    for (const vilkårResultatId of andreVilkårResultat) {
+                        kollapsRad(vilkårResultatId);
+                    }
                 });
         },
     });

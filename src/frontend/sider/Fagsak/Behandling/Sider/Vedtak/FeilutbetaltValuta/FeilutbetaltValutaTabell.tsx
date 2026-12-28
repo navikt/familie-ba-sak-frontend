@@ -109,7 +109,7 @@ export function FeilutbetaltValutaTabell() {
                     copyText={lagTekstTilNøs(fagsakId, behandlingId, feilutbetaltValutaPerioder)}
                     text={'Kopier tekst til NØS'}
                     activeText={'Kopiert!'}
-                    variant={'action'}
+                    data-color="accent"
                     size={'small'}
                 />
             </Stack>

@@ -125,7 +125,7 @@ export function Personlinje({ bruker, fagsak }: Props) {
                         </HStack>
                     </>
                 )}
-                {søkerData && søkerData.dødsfallDato && søkerData.dødsfallDato.length > 0 && (
+                {søkerData?.dødsfallDato && søkerData.dødsfallDato.length > 0 && (
                     <>
                         <Divider />
                         <DødsfallTag dødsfallDato={søkerData.dødsfallDato} />
