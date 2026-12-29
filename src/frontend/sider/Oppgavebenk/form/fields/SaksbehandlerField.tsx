@@ -3,22 +3,20 @@ import { Select } from '@navikt/ds-react';
 import { saksbehandlerFilter } from '@typer/oppgave';
 import type { ChangeEvent } from 'react';
 import { useController } from 'react-hook-form';
-import { useOppdaterLocalStorage } from '../useOppdaterLocalStorage';
-import { useOppdaterURL } from '../useOppdaterURL';
-import { OppgavefilterField, type OppgavefilterFormValues } from '../useOppgavefilterForm';
+import { Filter } from '../../filter';
+import type { Filterverdier } from '../../filterverdier';
+import { useLagreFilterverdi } from './useLagreFilterverdi';
 
 export function SaksbehandlerField() {
     const saksbehandler = useSaksbehandler();
 
-    const { field, fieldState } = useController<OppgavefilterFormValues>({ name: OppgavefilterField.SAKSBEHANDLER });
+    const { field, fieldState } = useController<Filterverdier>({ name: Filter.SAKSBEHANDLER });
 
-    const oppdaterURL = useOppdaterURL();
-    const oppdaterLocalStorage = useOppdaterLocalStorage();
+    const lagreFilterverdi = useLagreFilterverdi();
 
     function onChange(event: ChangeEvent<HTMLSelectElement>) {
         field.onChange(event);
-        oppdaterLocalStorage({ [OppgavefilterField.SAKSBEHANDLER]: event.target.value });
-        oppdaterURL({ [OppgavefilterField.SAKSBEHANDLER]: event.target.value });
+        lagreFilterverdi(Filter.SAKSBEHANDLER, event.target.value);
     }
 
     return (

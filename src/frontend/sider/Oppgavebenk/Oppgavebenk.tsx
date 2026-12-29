@@ -6,8 +6,11 @@ import { OppgavebenkProvider, oppgaveSideLimit, useOppgavebenkContext } from './
 import { OppgaveHeader } from './OppgaveHeader';
 import { OppgaveList } from './OppgaveList';
 import { PaginationProvider } from './PaginationContext';
+import { useSyncOppgavebenk } from './useSyncOppgavebenk';
 
 export function Oppgavebenk() {
+    useSyncOppgavebenk();
+
     return (
         <OppgavebenkProvider>
             <OppgavebenkInnhold />
