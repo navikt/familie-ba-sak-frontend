@@ -92,7 +92,7 @@
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
         "@vercel/nft": "1.11.23",
-        "@vitejs/plugin-react": "6.3.1",
+        "@vitejs/plugin-react": "6.4.0",
         "husky": "9.1.7",
         "jsdom": "31.3.0",
         "lint-staged": "17.7.1",
