@@ -56,6 +56,7 @@ export const useLeggTilBarnPåBehandlingSkjema = ({ lukkModal }: Props) => {
             });
 
             queryClient.setQueryData(queryKeys.behandling(behandlingResult), behandlingResult);
+            queryClient.invalidateQueries({ queryKey: queryKeys.manglendeMerkinger(behandlingResult.behandlingId) });
             lukkModal();
         } catch (e: unknown) {
             setError('root', {

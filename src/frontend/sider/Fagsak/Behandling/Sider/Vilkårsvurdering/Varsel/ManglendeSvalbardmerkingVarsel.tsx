@@ -1,11 +1,13 @@
-import { useBehandling } from '@hooks/useBehandling';
 import { BodyLong, LocalAlert, Table, VStack } from '@navikt/ds-react';
+import type { ManglendeFinnmarkSvalbardMerking } from '@typer/ManglendeFinnmarkSvalbardMerking';
 import { isoDatoPeriodeTilFormatertString } from '@utils/dato';
 
-export function ManglendeSvalbardmerkingVarsel() {
-    const behandling = useBehandling();
+interface Props {
+    manglendeSvalbardmerking: ManglendeFinnmarkSvalbardMerking[];
+}
 
-    const skalViseVarsel = behandling.manglendeSvalbardmerking.length > 0;
+export function ManglendeSvalbardmerkingVarsel({ manglendeSvalbardmerking }: Props) {
+    const skalViseVarsel = manglendeSvalbardmerking.length > 0;
 
     if (!skalViseVarsel) {
         return null;
@@ -30,7 +32,7 @@ export function ManglendeSvalbardmerkingVarsel() {
                             </Table.Row>
                         </Table.Header>
                         <Table.Body>
-                            {behandling.manglendeSvalbardmerking.map(manglendeSvalbardmerking => {
+                            {manglendeSvalbardmerking.map(manglendeSvalbardmerking => {
                                 return manglendeSvalbardmerking.manglendeFinnmarkSvalbardMerkingPerioder.map(
                                     (manglendeSvalbardmerkingPeriode, i) => {
                                         return (

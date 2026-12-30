@@ -2,11 +2,16 @@ import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { Page } from '@playwright/test';
 import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import {
+    lagManglendeFinnmarkSvalbardMerking,
+    lagManglendeMerkinger,
+} from '@testutils/testdata/manglendeMerkingerTestdata';
 import { type BehandlingId, BehandlingSteg } from '@typer/behandling';
 import { Regelverk, Resultat, VilkårType } from '@typer/vilkår';
 import { HttpResponse, http } from 'msw';
 
 import {
+    BARN_IDENT,
     BARN_NAVN,
     lagBehandlingPåSteg,
     lagPersonResultater,
@@ -16,6 +21,8 @@ import {
 } from '../behandlingsdata';
 import { lagBehandlingsmock } from '../behandlingsmock';
 import { expect, test } from '../fixtures';
+
+const MANGLENDE_MERKINGER_URL = '/familie-ba-sak/api/vilkaarsvurdering/:behandlingId/manglende-merkinger';
 
 function vilkårsvurderingStegUrl(behandlingId: BehandlingId) {
     return encodeURI(`/familie-ba-sak/api/behandlinger/${behandlingId}/steg/vilkårsvurdering`);
@@ -61,6 +68,10 @@ test.describe('Vilkårsvurdering', () => {
         await expect(page.getByRole('heading', { name: 'Bor fast hos søker' })).toBeVisible();
         await expect(page.getByRole('cell', { name: 'Oppfylt' })).toHaveCount(7);
         await expect(page.getByText(/Saken ble migrert fra Infotrygd/)).toBeHidden();
+        await expect(page.getByRole('heading', { name: 'Bosatt på Svalbard' })).toBeHidden();
+        await expect(
+            page.getByRole('heading', { name: 'Forretningsadresse i Finnmark eller Nord-Troms' })
+        ).toBeHidden();
     });
 
     test('skal vise når saken ble migrert fra Infotrygd', async ({ page, apiMock }) => {
@@ -100,6 +111,106 @@ test.describe('Vilkårsvurdering', () => {
         await expect(varsel).toBeVisible();
         await expect(varsel).toContainText('Klarte ikke å hente migreringsdatoen.');
         await expect(page.getByRole('heading', { name: new RegExp(`^${SØKER_NAVN}`) })).toBeVisible();
+    });
+
+    test('skal varsle om manglende Svalbard- og Finnmark-merking', async ({ page, apiMock }) => {
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
+        apiMock.use(
+            ...behandlingsmock.handlers,
+            http.get(MANGLENDE_MERKINGER_URL, () =>
+                HttpResponse.json(
+                    byggSuksessRessurs(
+                        lagManglendeMerkinger({
+                            manglendeSvalbardmerking: [
+                                lagManglendeFinnmarkSvalbardMerking({
+                                    ident: BARN_IDENT,
+                                    manglendeFinnmarkSvalbardMerkingPerioder: [
+                                        { fom: '2025-10-01', tom: '2025-12-31' },
+                                    ],
+                                }),
+                            ],
+                            manglendeFinnmarkmerking: lagManglendeFinnmarkSvalbardMerking({
+                                ident: SØKER_IDENT,
+                                manglendeFinnmarkSvalbardMerkingPerioder: [{ fom: '2026-01-01', tom: '2026-03-31' }],
+                            }),
+                        })
+                    )
+                )
+            )
+        );
+
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
+
+        const svalbardvarsel = page.getByRole('alert').filter({
+            has: page.getByRole('heading', { name: 'Bosatt på Svalbard' }),
+        });
+        await expect(svalbardvarsel.getByRole('row', { name: `${BARN_IDENT} 01.10.2025 - 31.12.2025` })).toBeVisible();
+        const finnmarkvarsel = page.getByRole('alert').filter({
+            has: page.getByRole('heading', { name: 'Forretningsadresse i Finnmark eller Nord-Troms' }),
+        });
+        await expect(finnmarkvarsel.getByRole('row', { name: `${SØKER_IDENT} 01.01.2026 - 31.03.2026` })).toBeVisible();
+    });
+
+    test('skal varsle når manglende merkinger ikke kan hentes', async ({ page, apiMock }) => {
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING);
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
+        apiMock.use(
+            ...behandlingsmock.handlers,
+            http.get(MANGLENDE_MERKINGER_URL, () =>
+                HttpResponse.json(byggFeiletRessurs('Klarte ikke å hente manglende merkinger.'))
+            )
+        );
+
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
+
+        const varsel = page.getByRole('alert').filter({
+            has: page.getByRole('heading', {
+                name: 'Klarte ikke å sjekke om «Bosatt på Svalbard» eller «Bosatt i Finnmark/Nord-Troms» mangler i vilkårene',
+            }),
+        });
+        await expect(varsel).toBeVisible();
+        await expect(varsel).toContainText('Klarte ikke å hente manglende merkinger.');
+        await expect(page.getByRole('heading', { name: new RegExp(`^${SØKER_NAVN}`) })).toBeVisible();
+    });
+
+    test('skal hente manglende merkinger på nytt når et vilkår er lagret', async ({ page, apiMock }) => {
+        const behandling = lagBehandlingPåSteg(BehandlingSteg.VILKÅRSVURDERING, {
+            personResultater: lagPersonResultater({ ikkeVurderteVilkårForSøker: [VilkårType.BOSATT_I_RIKET] }),
+        });
+
+        const behandlingsmock = lagBehandlingsmock(behandling);
+
+        let manglendeMerkinger = lagManglendeMerkinger({
+            manglendeSvalbardmerking: [lagManglendeFinnmarkSvalbardMerking({ ident: SØKER_IDENT })],
+        });
+
+        apiMock.use(
+            ...behandlingsmock.handlers,
+            http.get(MANGLENDE_MERKINGER_URL, () => HttpResponse.json(byggSuksessRessurs(manglendeMerkinger)))
+        );
+
+        await page.goto(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`);
+
+        const svalbardvarsel = page.getByRole('alert').filter({
+            has: page.getByRole('heading', { name: 'Bosatt på Svalbard' }),
+        });
+        await expect(svalbardvarsel).toBeVisible();
+
+        manglendeMerkinger = lagManglendeMerkinger();
+
+        const skjema = page.locator('form').filter({ has: page.getByRole('radiogroup', { name: /bosatt i riket/ }) });
+        await skjema.getByRole('radio', { name: 'Ja' }).check();
+        await skjema.getByLabel('F.o.m').fill('10.02.2020');
+        await skjema.getByLabel(/^Begrunnelse/).fill('Søker har bodd i Norge hele livet.');
+        await skjema.getByRole('button', { name: 'Ferdig' }).click();
+
+        await expect(skjema).toBeHidden();
+        await expect(svalbardvarsel).toBeHidden();
     });
 
     test('skal ikke gå videre før alle vilkår er vurdert', async ({ page, apiMock }) => {

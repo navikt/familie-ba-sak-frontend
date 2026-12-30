@@ -6,7 +6,6 @@ import type { INøkkelPar } from './common';
 import type { IRestKompetanse, IRestUtenlandskPeriodeBeløp, IRestValutakurs } from './eøsPerioder';
 import type { FagsakId } from './fagsak';
 import type { KlageResultat, KlageStatus, KlageÅrsak } from './klage';
-import type { ManglendeFinnmarkSvalbardMerking } from './ManglendeFinnmarkSvalbardMerking';
 import { type IGrunnlagPerson, PersonType } from './person';
 import { type ISøknadDTO, Målform } from './søknad';
 import type {
@@ -323,8 +322,6 @@ export interface IBehandling {
     utenlandskePeriodebeløp: IRestUtenlandskPeriodeBeløp[];
     valutakurser: IRestValutakurs[];
     vurderingsstrategiForValutakurser: VurderingsstrategiForValutakurser | null;
-    manglendeSvalbardmerking: ManglendeFinnmarkSvalbardMerking[];
-    manglendeFinnmarkmerking?: ManglendeFinnmarkSvalbardMerking;
 }
 
 export enum VurderingsstrategiForValutakurser {
