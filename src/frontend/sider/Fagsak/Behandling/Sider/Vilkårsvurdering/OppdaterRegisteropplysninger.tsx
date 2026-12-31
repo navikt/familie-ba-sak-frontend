@@ -32,6 +32,7 @@ export function OppdaterRegisteropplysninger() {
     const { mutate, isPending, error } = useOppdaterRegisteropplysninger({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
+            queryClient.invalidateQueries({ queryKey: queryKeys.manglendeMerkinger(behandling.behandlingId) });
         },
     });
 

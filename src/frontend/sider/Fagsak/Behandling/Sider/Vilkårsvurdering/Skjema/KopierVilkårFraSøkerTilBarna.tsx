@@ -31,6 +31,7 @@ export function KopierVilkårFraSøkerTilBarna() {
     } = useKopierVilkårFraSøkerTilBarna({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
+            queryClient.invalidateQueries({ queryKey: queryKeys.manglendeMerkinger(behandling.behandlingId) });
 
             const barnasIdenter = behandling.personer
                 .filter(it => it.type === PersonType.BARN)

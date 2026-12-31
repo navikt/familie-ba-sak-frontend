@@ -98,6 +98,9 @@ export const queryKeys = {
     korrigertVedtak: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'korrigert-vedtak'] as const;
     },
+    manglendeMerkinger: (behandlingId: BehandlingId) => {
+        return [...behandlingQueryKey(behandlingId), 'manglende-merkinger'] as const;
+    },
     migreringsdato: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'migreringsdato'] as const;
     },

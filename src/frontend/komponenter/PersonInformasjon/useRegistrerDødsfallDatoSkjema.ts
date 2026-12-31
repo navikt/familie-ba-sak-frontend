@@ -57,6 +57,7 @@ export const useRegistrerDødsfallDatoSkjema = ({ person, lukkModal }: Props) =>
         return registrerDødsfallDato(registrerDødsfallParameters)
             .then(behandling => {
                 queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
+                queryClient.invalidateQueries({ queryKey: queryKeys.manglendeMerkinger(behandling.behandlingId) });
                 lukkModal();
             })
             .catch((e: unknown) =>

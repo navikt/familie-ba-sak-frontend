@@ -60,8 +60,6 @@ export function lagBehandling(behandling: Partial<IBehandling> = {}): IBehandlin
         utenlandskePeriodebeløp: [],
         valutakurser: [],
         vurderingsstrategiForValutakurser: null,
-        manglendeSvalbardmerking: [],
-        manglendeFinnmarkmerking: undefined,
         ...behandling,
     };
 }

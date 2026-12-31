@@ -3,6 +3,7 @@ import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
 import { useFeatureToggles } from '@hooks/useFeatureToggles';
+import { useHentManglendeMerkinger } from '@hooks/useHentManglendeMerkinger';
 import { useHentMigreringsdato } from '@hooks/useHentMigreringsdato';
 import { useOppdaterVilkårsvurdering } from '@hooks/useOppdaterVilkårsvurdering';
 import { InformationSquareIcon } from '@navikt/aksel-icons';
@@ -54,6 +55,10 @@ export function Vilkårsvurdering() {
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
     const { data: migreringsdato, error: migreringsdatoError } = useHentMigreringsdato(behandling.behandlingId);
+
+    const { data: manglendeMerkinger, error: manglendeMerkingerError } = useHentManglendeMerkinger(
+        behandling.behandlingId
+    );
 
     const {
         mutate: oppdaterVilkårsvurdering,
@@ -177,8 +182,23 @@ export function Vilkårsvurdering() {
                     </ErrorSummary>
                 )}
                 {oppdaterVilkårsvurderingError && <ErrorMessage>{oppdaterVilkårsvurderingError.message}</ErrorMessage>}
-                <ManglendeSvalbardmerkingVarsel />
-                <ManglendeFinnmarkmerkingVarsel />
+                {manglendeMerkingerError && (
+                    <LocalAlert status="warning">
+                        <LocalAlert.Header>
+                            <LocalAlert.Title>
+                                Klarte ikke å sjekke om «Bosatt på Svalbard» eller «Bosatt i Finnmark/Nord-Troms»
+                                mangler i vilkårene
+                            </LocalAlert.Title>
+                        </LocalAlert.Header>
+                        <LocalAlert.Content>{manglendeMerkingerError.message}</LocalAlert.Content>
+                    </LocalAlert>
+                )}
+                <ManglendeSvalbardmerkingVarsel
+                    manglendeSvalbardmerking={manglendeMerkinger?.manglendeSvalbardmerking ?? []}
+                />
+                <ManglendeFinnmarkmerkingVarsel
+                    manglendeFinnmarkmerking={manglendeMerkinger?.manglendeFinnmarkmerking ?? null}
+                />
             </VStack>
         </Skjemasteg>
     );

@@ -116,6 +116,7 @@ export function useVilkårResultatSkjema({ vilkårResultat, person, settFokusPå
                 personResultat,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
+            queryClient.invalidateQueries({ queryKey: queryKeys.manglendeMerkinger(oppdatertBehandling.behandlingId) });
             kollapsRad();
             settFokusPåKnapp();
         } catch (error) {
