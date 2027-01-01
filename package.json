@@ -81,7 +81,7 @@
     },
     "devDependencies": {
         "@axe-core/react": "4.14.1",
-        "@biomejs/biome": "2.6.11",
+        "@biomejs/biome": "2.6.12",
         "@playwright/test": "1.66.1",
         "@testing-library/dom": "10.4.2",
         "@testing-library/jest-dom": "8.0.0",
